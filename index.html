@@ -234,7 +234,7 @@ const FEATURED = [
 const PROJECTS = [
   ["2026.09","Earth Rover Challenge: 원격 자율주행","카메라와 GPS만으로 Urban 트랙 5개 미션 중 2개를 완전 자율주행으로 완주","Robotics"],
   ["2026.08","사이버덱 포터블 컴퓨터","본체 폼팩터 설계와 키보드 PCB 자체 제작","Electronics"],
-  ["2026.06","4스위치 카운터/레지스터 논리회로","74시리즈 IC 14개로 전체 명세 구현","Electronics"],
+  ["2026.06","4스위치 카운터/레지스터 논리회로","D1 + D2 = PS를 이용해 74 시리즈 IC 13개로 구현 (ALU를 비교기로 재사용)","Electronics","work/logic-counter/"],
   ["2026.05","서스펜션 MSD 모델 + Parametric App","Simulink 모델링과 App Designer 분석 도구","Software"],
   ["2026.03","개발용 홈랩","미니PC 4대 + NAS 서버 환경","Software"],
   ["2026.03","CW Trainer","브라우저 모스 부호 연습기","Software","https://github.com/zazakbuilds/cw_trainer"],
@@ -337,7 +337,7 @@ fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 function grid(){
   document.getElementById("grid").innerHTML=PROJECTS.filter(p=>active==="전체"||p[3]===active).map(p=>{
     const inner=`<span class="c">${esc(p[3])}</span><h3>${esc(p[1])}${p[4]?" ↗":""}</h3><p>${esc(p[2])}</p><span class="d">${esc(p[0])}</span>`;
-    return p[4]?`<a class="card" href="${p[4]}" target="_blank" rel="noopener">${inner}</a>`:`<div class="card">${inner}</div>`;}).join("");
+    return p[4]?`<a class="card" href="${p[4]}"${p[4].startsWith("work/")?"":` target="_blank" rel="noopener"`}>${inner}</a>`:`<div class="card">${inner}</div>`;}).join("");
 }
 grid();
 

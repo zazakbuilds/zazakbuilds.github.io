@@ -204,6 +204,46 @@ dict(
  ]),
 ]
 
+ARCHIVE_PAGES = [
+# ───────────────────────── Archive: 논리회로
+dict(
+ slug="logic-counter", no="Archive", name="4스위치 카운터 · 레지스터", kicker="디지털논리회로실험 · 프로젝트", period="2026.06",
+ tagline="스위치 4개로 LED 3개와 7-세그먼트 2개를 제어하는 논리회로",
+ intro="기준값 PS(0–7)를 LED 3개에 2진수로, D1과 D2(각각 0–PS)를 7-세그먼트 2개에 표시하는 회로예요. 설계 기준은 IC 개수를 줄이는 것이었고, D1 + D2 = PS라는 불변식을 이용해 D2 하나만 저장하고 D1은 ALU로 계산하는 구조로 74 시리즈 IC 13개(납땜 편의상 14개)로 전체 명세를 구현했어요. LogicWorks로 설계·시뮬레이션하고 만능기판에 직접 납땜했어요.",
+ img="logic-board.jpg", alt="만능기판 위 IC와 7-세그먼트 두 개가 켜진 완성 회로", cap="완성한 회로 앞면",
+ role="설계 · 시뮬레이션 · 납땜 (개인 프로젝트)", links=[], awards=[],
+ chips=["LogicWorks","74181 × 2","7474","74157","7447 × 2","만능기판 납땜"],
+ arch=dict(title="스위치에서 표시까지", cols=[
+   ("D1","입력","스위치",[("S1 (푸시)","PS +1, D1 ← PS, D2 ← 0"),("S2 (토글)","D1 −1, D2 +1"),("S3 (토글)","D1 +1, D2 −1"),("S4 (푸시)","D1 ← 0, D2 ← PS")]),
+   ("D2","저장","7474",[("PS 카운터","7474 × 3비트 비동기 카운터"),("D2 레지스터","7474 × 3비트, 공통 CLK · CLR̄")]),
+   ("D3","다음 상태","ALU2 + 74157",[("ALU2 (74181)","D2 ± 1"),("MUX (74157)","D2 ± 1 또는 PS 선택"),("CLR̄","S̄1 · F̄3")]),
+   ("D4","계산 · 표시","ALU1 + 7447",[("ALU1 (74181)","D1 = PS − D2, F3 = (D2 > PS)"),("7447 × 2","D1 · D2 → 7-세그먼트"),("LED × 3","PS 2진 표시")]),
+ ], note="D1은 저장하지 않고 매 순간 PS − D2로 계산해요"),
+ sections=[
+  dict(h="동작 명세", lead="",
+   blocks=[("table",["스위치","형태","동작"],[["S1","푸시 버튼","PS +1, 동시에 D1 ← PS, D2 ← 0"],["S2","토글","D1 −1, D2 +1 (D1이 0이면 D1 ← PS)"],["S3","토글","D1 +1, D2 −1 (D1이 PS면 D1 ← 0)"],["S4","푸시 버튼","D1 ← 0, D2 ← PS"]])]),
+  dict(h="설계 아이디어", lead="같은 기능이면 게이트를 몇 개 더 쓰더라도 칩 수가 적은 쪽을 골랐어요.",
+   blocks=[("cards",[("Idea 1","D1 + D2 = PS","어떤 순서로 눌러도 합은 항상 PS예요. S2·S3는 두 값을 반대로 1씩 움직이고, S1·S4도 합을 PS로 만들어요. 그래서 D2만 저장하고 D1은 ALU가 PS − D2로 계산해요."),
+                     ("Idea 2","D2 관점으로 다시 쓰기","S1은 'D2 ← 0', S4는 'D2 ← PS'예요. 앞은 레지스터의 비동기 CLEAR 핀 하나로, 뒤는 어차피 wrap에 필요한 PS 로드 경로로 해결돼요."),
+                     ("Idea 3","wrap은 기존 경로 재사용","S3 wrap(D2: 0 → PS)은 S4와 같은 MUX 채널을, S2 wrap(D2: PS → 0)은 S1과 같은 CLEAR 경로를 써요. wrap에 새로 든 게이트는 AND 1개와 NOT 1개뿐이에요."),
+                     ("Idea 4","ALU의 F3를 비교기로","PS − D2를 4비트 2의 보수로 계산하면, D2 ≤ PS일 때 결과는 0–7이라 F3 = 0, D2가 PS를 넘는 순간 음수가 되어 F3 = 1이에요. 부호 비트가 그대로 'D2 > PS' 비교기가 돼요.")]),
+           ("math","D1 = PS − D2        CLR̄(D2) = S̄1 · F̄3        SEL = S4 ∨ (S3 · [D2 = 0])")]),
+  dict(h="회로도", lead="", blocks=[("fig","logic-schematic.png","LogicWorks 회로도")]),
+  dict(h="블록별 구성", lead="",
+   blocks=[("cards",[("PS","7474 비동기 카운터","D 입력을 자기 Q̄에 연결해 토글로 만들고, 앞 단의 Q̄를 다음 단 클럭에 이었어요. 자리올림용 AND가 필요 없고, 사람이 누르는 느린 입력이라 리플 지연도 문제되지 않아요. 출력은 LED와 ALU1·MUX로 나뉘어요."),
+                     ("D2","7474 3비트 레지스터","세 플립플롭이 클럭과 비동기 CLR̄을 공유하고, D 입력은 74157 출력에 물려 있어요. S1을 누르면 CLR̄로 D2 = 0이 되고, ALU가 D1 = PS − 0 = PS를 바로 계산해요."),
+                     ("ALU1","74181: PS − D2","뺄셈 모드(S3–S0 = 0110, M = 0, 캐리 인가)로 고정했어요. F0–F2가 D1이 되어 7447로 바로 들어가고, F3는 비교기로 써요."),
+                     ("ALU2","74181: D2 ± 1","A = D2, B = 0으로 두고 S0–S3와 Cn 다섯 핀을 S3 신호 한 가닥에 묶었어요. 0이면 S = 0000 + 캐리로 D2 + 1, 1이면 S = 1111로 D2 − 1이에요. 가감산기를 게이트로 만들 칩 여러 개를 ALU 하나로 대신했어요."),
+                     ("MUX","74157 다음 상태 선택","A에 D2 ± 1, B에 PS를 넣고 SEL = S4 ∨ (S3 · [D2 = 0])로 골라요. D2 = 0 검출은 OR 2개와 인버터로 만들었어요."),
+                     ("Wrap","자기 해제 클리어","S2로 D2가 PS + 1로 래치되는 순간 F3 = 1이 되어 CLR̄이 D2를 0으로 지워요. 그러면 F3가 다시 0이 되어 클리어가 스스로 풀려요. 이 과도 상태는 게이트 지연(ns) 수준이라 표시에 보이지 않아요.")])]),
+  dict(h="제작", lead="LogicWorks 회로를 만능기판에 옮겨 납땜했어요. 7474는 플립플롭 6개라 3칩이면 되지만, 배선을 나누려고 PS용과 D2용을 따로 써서 칩 14개가 됐어요.",
+   blocks=[("fig","logic-wiring.jpg","뒷면 배선")]),
+  dict(h="한계", lead="",
+   blocks=[("cards",[("Bounce","스위치 바운스","시뮬레이션에서는 스위치가 한 번 깔끔하게 바뀌지만, 실제 기계식 스위치는 접점이 튀어요. 그래서 초기 상태와 누르는 타이밍이 맞을 때만 명세대로 동작해요."),("Next","디바운스 래치","보통은 NAND SR 래치로 신호를 잡아 주는데, 납땜이 훨씬 복잡해져 기한 안에 만들기 어렵다고 보고 넣지 않았어요. 다음에는 입력단에 디바운스 래치를 넣을 거예요.")])]),
+ ]),
+
+]
+
 CSS = r"""
 :root{--bg:#fff;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;--gray:#f2f4f6;--blue:#3182f6;--bluebg:#e8f3ff}
 *{box-sizing:border-box;min-width:0}
@@ -417,6 +457,11 @@ def main():
         d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(p, PROJECTS[(i - 1) % n], PROJECTS[(i + 1) % n]))
+        print("work/" + p["slug"])
+    for p in ARCHIVE_PAGES:
+        d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write(page(p, p, p, back=("../../#archive", "← Archive")))
         print("work/" + p["slug"])
     from atom_subs import ATOM_SUBS
     m = len(ATOM_SUBS)
