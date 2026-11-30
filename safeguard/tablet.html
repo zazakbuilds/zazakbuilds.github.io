@@ -48,9 +48,10 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
 @keyframes sp{to{transform:rotate(360deg)}}
 .cam{position:absolute;border-radius:calc(var(--u)*18);background-image:url(screens/sg16.jpg);background-repeat:no-repeat;pointer-events:none;overflow:hidden}
 .chip{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*22);background:#24425f;color:#fff;font:700 calc(var(--u)*34)/1 Inter,sans-serif;padding:calc(var(--u)*14) calc(var(--u)*36);border-radius:calc(var(--u)*10)}
-#lsw{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*4);z-index:3;display:flex;gap:calc(var(--u)*4);padding:calc(var(--u)*4);border-radius:999px;background:rgba(255,255,255,.72);box-shadow:0 2px 10px rgba(21,43,66,.15);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
-#lsw button{border:0;background:transparent;color:#41566b;border-radius:999px;font:600 calc(var(--u)*24)/1 "Noto Sans SC",Pretendard,Inter,sans-serif;padding:calc(var(--u)*9) calc(var(--u)*24);min-width:calc(var(--u)*86)}
-#lsw button.on{background:#152b42;color:#fff}
+#lsw{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:#f2f4f6}
+#lsw span{font:600 13px Pretendard,sans-serif;color:#8b95a1;padding:0 8px 0 10px}
+#lsw button{border:0;background:transparent;color:#4e5968;border-radius:999px;font:700 16px "Noto Sans SC",Pretendard,Inter,sans-serif;padding:10px 18px;min-height:44px;min-width:64px}
+#lsw button.on{background:#191f28;color:#fff}
 #lang{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef5fd,#cfe1f3);color:#152b42;touch-action:auto}
 #lang.on{display:flex}
 #lang .box{display:flex;flex-direction:column;align-items:center;gap:28px;padding:24px;text-align:center}
@@ -74,11 +75,12 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
   <button id="go">연결</button>
   <div id="msg"></div>
   <button id="demo">연결 없이 화면 미리보기</button>
+  <div id="lsw"><span>Screen language</span><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div>
   <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.<br>미리보기에서는 왼쪽 위 모서리를 길게 누르면 처음으로 돌아가요.</p>
 </div>
 <div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>请选择语言 · Choose your language<br>언어를 선택하세요</h2>
  <div class="opts"><button data-lang="zh">中文<span>Chinese</span></button><button data-lang="en">English<span>英语 · 영어</span></button><button data-lang="ko">한국어<span>Korean</span></button></div></div></div>
-<div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div><div id="lsw"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div></div></div>
+<div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div></div></div>
 <div id="st"></div>
 <script src="peerjs.min.js"></script>
 <script src="i18n.js"></script>
@@ -254,8 +256,7 @@ setInterval(()=>{
 /* ---------- 터치 ---------- */
 let corner=null;
 $('#stage').addEventListener('pointerdown',e=>{
- if(e.target.closest('#lsw'))return;
- e.preventDefault();
+  e.preventDefault();
  if(e.clientX<90&&e.clientY<90){clearTimeout(corner);corner=setTimeout(()=>{if(demo){blank();goTo('sg01','pc')}},1500)}
  if(!cur)return;
  const r=$('#frame').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
