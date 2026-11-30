@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서스펜션 MSD 모델 + Parametric App — 송은채</title>
+<meta name="description" content="서스펜션 MSD 모델 + Parametric App — 질량-스프링-댐퍼 서스펜션 모델과 파라미터 분석 앱">
+<meta property="og:title" content="서스펜션 MSD 모델 + Parametric App — 송은채">
+<meta property="og:description" content="질량-스프링-댐퍼 서스펜션 모델과 파라미터 분석 앱">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../../#archive">← Archive</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">Archive</span><span>2026.05</span><span>Software · MATLAB</span></div>
+    <h1 class="rv">서스펜션 MSD 모델 + Parametric App</h1>
+    <p class="tag rv">질량-스프링-댐퍼 서스펜션 모델과 파라미터 분석 앱</p>
+    <p class="intro rv">MATLAB &amp; Simulink 부트캠프(29.5시간)에서 서스펜션을 질량-스프링-댐퍼(MSD) 계로 Simulink에 모델링하고, App Designer로 파라미터를 바꿔 가며 응답을 볼 수 있는 분석 도구를 만들었어요. 포뮬러 서스펜션 셋업(라이드 주파수 2.87 / 3.21 Hz)을 보는 데 쓰려고 만들었어요.</p>
+    <div class="role rv"><b>맡은 일</b></div>
+    
+    <div class="chiprow tech rv"><span>MATLAB</span><span>Simulink</span><span>Simscape</span><span>App Designer</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">모델에서 앱까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>모델</strong><em>Simulink</em></div><div class="node"><b>MSD 계</b><span>질량 · 스프링 · 댐퍼</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>입력</strong><em>App Designer</em></div><div class="node"><b>파라미터</b><span>질량, 스프링 강성, 감쇠</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>출력</strong><em>응답</em></div><div class="node"><b>시간 응답</b><span>변위 · 가속도 그래프</span></div></div></div></section>
+  <section class="blk rv"><span class="num">01</span><h2>이론</h2><div class="math">m·ẍ + c·ẋ + k·x = F(t)        ω_n = √(k/m)        ζ = c / (2√(k·m))</div></section>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

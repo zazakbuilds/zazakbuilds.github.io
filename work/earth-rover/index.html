@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Rover Challenge — 송은채</title>
+<meta name="description" content="Earth Rover Challenge — 카메라와 GPS만으로 도심 미션을 원격 자율주행">
+<meta property="og:title" content="Earth Rover Challenge — 송은채">
+<meta property="og:description" content="카메라와 GPS만으로 도심 미션을 원격 자율주행">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../../#archive">← Archive</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">Archive</span><span>2026.09</span><span>Robotics · IROS 2026</span></div>
+    <h1 class="rv">Earth Rover Challenge</h1>
+    <p class="tag rv">카메라와 GPS만으로 도심 미션을 원격 자율주행</p>
+    <p class="intro rv">IROS 2026 Earth Rover Challenge Urban 트랙에 개인으로 출전했어요. FrodoBots의 EarthRover Mini+ 로봇이 4G로 서버에 붙어 있고, 참가자는 SDK로 영상과 GPS를 받아 주행 명령을 보내요. 카메라와 GPS만으로 5개 미션 중 2개를 완전 자율주행으로 완주했어요.</p>
+    <div class="role rv"><b>맡은 일</b>개인 출전</div>
+    <div class="chiprow rv"><span class="aw">5개 중 2개 자율 완주</span></div>
+    <div class="chiprow tech rv"><span>FrodoBots SDK</span><span>Python</span><span>EarthRover Mini+</span><span>4G</span><span>GPS</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">로봇에서 내 노트북까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>로봇</strong><em>EarthRover Mini+</em></div><div class="node"><b>카메라</b><span>전방 영상</span></div><div class="node"><b>GPS</b><span>현재 위치</span></div><div class="node"><b>4G 모뎀</b><span>nano SIM, 데이터 통신</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>중계</strong><em>FrodoBots 서버</em></div><div class="node"><b>영상 · 센서 중계</b><span>로봇 ↔ 참가자</span></div><div class="node"><b>미션 관리</b><span>체크포인트 목록</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>SDK</strong><em>로컬 Python</em></div><div class="node"><b>입력</b><span>영상 프레임, GPS</span></div><div class="node"><b>출력</b><span>주행 명령</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D4</b><strong>자율주행</strong><em>미션 수행</em></div><div class="node"><b>체크포인트 판단</b><span>GPS와 영상으로 다음 지점까지</span></div><div class="node"><b>보고</b><span>/checkpoint-reached 호출</span></div></div></div><p class="note">로봇과 노트북은 직접 연결되지 않고, 항상 FrodoBots 서버를 거쳐요</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>대회</h2><dl class="spec"><div><dt>대회</dt><dd>IROS 2026 Earth Rover Challenge (2026.9.30–10.1)</dd></div><div><dt>트랙</dt><dd>Urban, 개인 출전</dd></div><div><dt>방식</dt><dd>원격지 로봇을 인터넷으로 조종 · 자율주행, 미션마다 체크포인트 통과</dd></div><div><dt>결과</dt><dd>5개 미션 중 2개 완전 자율 완주</dd></div></dl></section><section class="blk rv"><span class="num">02</span><h2>준비 과정</h2><p class="lead">로봇을 직접 사서 개통하고, 대회 전에는 원격 할당받은 로봇으로 연습했어요.</p><ol class="steps"><li><b>SIM 개통</b><span>nano SIM 데이터 요금제, 유심 보호 서비스 해지</span></li><li><b>로봇 활성화</b><span>SIM 장착 → QR 스캔 → 계정 연결</span></li><li><b>SDK 로컬 루프</b><span>내 로봇으로 영상 수신과 주행 명령 확인</span></li><li><b>원격 연습</b><span>대회 측이 할당한 로봇과 미션으로 사전 테스트</span></li><li><b>본선</b><span>Urban 미션 자율주행</span></li></ol></section>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

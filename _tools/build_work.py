@@ -317,6 +317,7 @@ a.card.lk{display:flex;flex-direction:column;transition:transform .2s,background
 .steps{padding:0}
 p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-height:1.8}
 .math{margin:0 0 20px;padding:18px 22px;background:#f8f9fa;border:1px solid var(--line);border-radius:16px;font:600 16px/1.7 "SF Mono",Menlo,Consolas,Pretendard,monospace;color:var(--ink);overflow-x:auto;white-space:pre}
+.insight{margin:0 0 22px;padding:18px 22px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:0 16px 16px 0;font-size:16.5px;line-height:1.75;color:var(--ink);max-width:860px}.insight b{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}
 dl.spec{margin:0 0 20px;border-top:2px solid var(--ink);max-width:820px}dl.spec div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}dl.spec dt{color:var(--mute);font-weight:700;font-size:15px}dl.spec dd{margin:0;font-weight:600;font-size:16px}
 @media(max-width:600px){dl.spec div{grid-template-columns:96px minmax(0,1fr);gap:10px}}
 figure.fig{margin:0 0 24px}figure.fig img{display:block;width:100%;border-radius:22px;background:var(--gray)}figure.fig figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
@@ -366,6 +367,8 @@ def block(b):
         return '<div class="stats">' + "".join(f'<div><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in b[1]) + '</div>'
     if t == "steps":
         return '<ol class="steps">' + "".join(f'<li><b>{E(h)}</b><span>{E(s)}</span></li>' for h, s in b[1]) + '</ol>'
+    if t == "insight":
+        return f'<div class="insight"><b>인사이트</b>{E(b[1])}</div>'
     if t == "math":
         return f'<div class="math">{E(b[1])}</div>'
     if t == "linkcards":
@@ -458,7 +461,8 @@ def main():
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(p, PROJECTS[(i - 1) % n], PROJECTS[(i + 1) % n]))
         print("work/" + p["slug"])
-    for p in ARCHIVE_PAGES:
+    from archive_pages import ARCHIVE_EXTRA
+    for p in ARCHIVE_PAGES + ARCHIVE_EXTRA:
         d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(p, p, p, back=("../../#archive", "← Archive")))
