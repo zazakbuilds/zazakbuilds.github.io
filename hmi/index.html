@@ -1,18 +1,475 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Safe Guard HMI · 주소 이동</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#191f28;background:#fff;padding:24px}main{max-width:460px;line-height:1.7}h1{font-size:24px;margin:0 0 12px}a{color:#3182f6;font-weight:700}p{color:#4e5968}</style>
-</head><body><main>
-<h1>주소가 바뀌었어요</h1>
-<p>실험 콘솔은 이제 <a id="to" href="https://hmi.eunchae13.me/">hmi.eunchae13.me</a> 에서 열려요.</p>
-<p>이 주소에서 기록한 데이터가 있다면, 이 페이지 아래 버튼으로 백업 파일을 받은 뒤 새 주소의 <b>기록 → 백업 불러오기</b>로 옮기세요.</p>
-<p><button id="bk" style="font:inherit;font-weight:700;border:0;background:#f2f4f6;border-radius:12px;padding:10px 16px;cursor:pointer">이 주소의 기록 백업 받기</button> <span id="none" style="font-size:14px"></span></p>
-</main>
+<title>Safe Guard HMI 실험 콘솔</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#191f28;--mute:#6b7684;--line:#e5e8eb;--soft:#f2f4f6;--blue:#3182f6;--bluebg:#e8f3ff;--red:#f04452;--ok:#03b26c;--warn:#fe9800}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:28px;font-weight:800}h2{font-size:20px;font-weight:700}h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh;gap:20px;padding:20px}
+.rail{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:20px;height:calc(100vh - 40px)}
+.brand{padding:0 8px 16px}.brand b{font-size:17px;font-weight:800;display:block;letter-spacing:-.02em}.brand span{color:var(--mute);font-size:13px}
+.nav a{display:block;padding:10px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;min-height:42px}
+.nav a:hover{background:var(--soft);color:var(--ink)}.nav a.on{background:var(--bluebg);color:var(--blue)}
+.rail .foot{margin-top:auto;padding:8px;color:var(--mute);font-size:13px}
+main{display:flex;flex-direction:column;gap:16px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.top h1{margin-right:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+button.pill{cursor:pointer;min-height:0}button.pill:hover{background:var(--bluebg);color:var(--blue)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.off{background:var(--red)}.dot.blue{background:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+button,.btn{font:inherit;font-weight:600;border:0;background:var(--soft);color:var(--ink);border-radius:12px;padding:9px 15px;min-height:42px;cursor:pointer;white-space:nowrap}
+button:hover{background:#e5e8eb}button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--blue);color:#fff}button.pri:hover{background:#1b64da}
+button.stop{background:var(--red);color:#fff}
+button.chip{min-height:34px;padding:5px 12px;border-radius:999px;font-weight:600;font-size:13px}
+button.chip.on{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:42px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+input.bad{border-color:var(--red);background:#fff0f1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.readout .lbl{color:var(--mute);font-size:14px;font-weight:600}
+.big{font-weight:800;font-size:clamp(64px,10vw,116px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--blue)}
+.big span{font-size:.3em;color:var(--mute);margin-left:8px;letter-spacing:0;font-weight:700}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;margin:16px 0 8px}.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.strips{display:flex;flex-direction:column;gap:6px}
+.strip{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;padding:11px 15px;font-weight:600}
+.strip b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.strip.live{background:var(--blue);color:#fff}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.hb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:var(--blue)}
+.hrow b{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--soft);white-space:nowrap}
+.st.완료{background:#e5f8ef;color:var(--ok)}
+.st.진행중{background:var(--bluebg);color:var(--blue)}
+.st.중단,.st.중도탈락{background:#fff0f1;color:var(--red)}
+.warnbox{border-left:4px solid var(--blue);background:var(--bluebg);padding:11px 15px;border-radius:10px;font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.check:has(input:checked){border-color:var(--blue);background:var(--bluebg)}
+.check input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:var(--blue)}
+.block{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.block.cur{border:2px solid var(--blue)}
+.bh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bh h3{margin:0;margin-right:auto}
+.timer{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.obs{display:flex;flex-direction:column;gap:6px}
+.scr{display:grid;grid-template-columns:minmax(150px,1.2fr) 150px minmax(0,2.4fr);gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--soft)}
+.scr.now{outline:2px solid var(--blue);background:var(--bluebg)}
+.scr .nm b{font-family:ui-monospace,Menlo,monospace;font-size:12px;margin-right:6px;color:var(--mute)}
+.scr .rt{font-variant-numeric:tabular-nums;font-size:13px}
+.scr .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.scr .ctl select{width:auto;min-height:34px;font-size:14px;padding:4px 8px}
+.scr .ctl input{min-height:34px;font-size:14px;padding:4px 8px;flex:1 1 140px}
+.sv{border-top:1px solid var(--line);padding-top:10px}
+.svh{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.items label{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 10px}
+.items label span{flex:1}.items input{width:64px;min-height:34px;padding:4px 6px;flex:none}
+.kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#fff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 17px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:12px}.rail{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;align-items:center}.brand{padding:0 8px;flex:none}.brand span,.rail .foot{display:none}.nav{display:flex;gap:2px}.nav a{flex:none}.hero,.grid2{grid-template-columns:1fr}.scr{grid-template-columns:1fr 1fr}.scr .ctl{grid-column:1/-1}}
+@media(max-width:600px){.app{padding:8px;gap:8px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><b>Safe Guard HMI</b><span>실험 운영 콘솔</span></div>
+    <nav class="nav">
+      <a href="#overview" data-v="overview">개요</a>
+      <a href="#participants" data-v="participants">참가자</a>
+      <a href="#run" data-v="run">세션 진행</a>
+      <a href="#records" data-v="records">기록</a>
+      <a href="#setup" data-v="setup">실험 설정</a>
+    </nav>
+    <div class="foot">참가자 식별정보는 이 콘솔에 넣지 마세요. 익명 코드만 사용해요.<br><br>데이터는 서버로 가지 않고 이 브라우저와 연결한 PC 폴더에만 저장돼요.</div>
+  </aside>
+  <main>
+    <div class="top">
+      <h1 id="ttl">개요</h1>
+      <span class="pill" id="livePill" hidden></span>
+      <span class="pill"><span class="dot" id="dbDot"></span><span id="dbTxt">불러오는 중…</span></span>
+      <button class="pill" id="tabBtn" type="button"><span class="dot" id="tabDot"></span><span id="tabTxt">태블릿 연결</span></button>
+      <button class="pill" id="fsBtn" type="button"><span class="dot" id="fsDot"></span><span id="fsTxt">PC 폴더 연결</span></button>
+    </div>
+    <div id="main"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="impFile" accept="application/json,.json" hidden>
+<script src="peerjs.min.js"></script>
 <script>
-{const PATH=location.pathname.endsWith('tablet.html')?'tablet.html':'';const to='https://hmi.eunchae13.me/'+PATH+location.hash;document.getElementById('to').href=to;
-let raw=null;try{raw=localStorage.getItem('sghmi.store.v1')}catch(e){}
-const has=raw&&raw!=='{}';
-if(!has){location.replace(to)}else{document.getElementById('bk').onclick=()=>{const b=new Blob([JSON.stringify({savedAt:new Date().toISOString(),store:JSON.parse(raw)},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='safeguard_hmi_backup_old.json';a.click()}}}
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const nowI=()=>new Date().toISOString();
+const fmtT=ms=>{if(!(ms>=0))return '—';const s=Math.floor(ms/1000);return (s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const fmtD=iso=>{if(!iso)return '—';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtRT=ms=>ms>=0?(ms/1000).toFixed(2)+'초':'—';
+const TITLES={overview:'개요',participants:'참가자',run:'세션 진행',records:'기록',setup:'실험 설정'};
+const STOPS=['참가자 요청 (철회)','멀미·불편 호소','기술 문제','기타'];
+const MARKS=['멀미·불편','기술 문제','참가자 발화','연구자 개입'];
+const DEF={title:'Safe Guard HMI 사용자 반응 실험',irb:'',period:'',target:24,
+ screens:[['sg01','정상 자율주행'],['sg02','카메라·센서 확인 (119 카운트다운)'],['sg03','사고 여부 확인'],['sg04','주행 재개 질문'],['sg05','정차 유지 · 주변 영상'],['sg06','음성 서비스 선택'],['sg07','음성 듣는 중'],['sg08','119 연결 (음성 요청)'],['sg09','보험사 연결 · 사고 정보 전송'],['sg10','보험사 통화 완료'],['sg11','경찰 연결'],['sg12','고객센터 연결'],['sg13','추가 요청 선택'],['sg14','다른 차량 요청 질문'],['sg15','다른 차량 요청 중'],['sg16','안전 하차 (주변 영상)'],['sg17','자동 119 연결'],['sg18','서라운드 뷰'],['sg19','서라운드 뷰 확대'],['sg20','무응답 카운트다운 100초'],['sg21','무응답 카운트다운 80초'],['sg22','무응답 카운트다운 60초'],['sg23','무응답 카운트다운 40초'],['sg24','무응답 카운트다운 20초'],['sg25','음성 처리 중']].map(([id,name])=>({id,name})),
+ scenarios:[{id:'PR',name:'연습: 충돌 후 사고 아님 → 주행 재개',practice:true,screens:['sg01','sg02','sg03','sg04']},
+  {id:'A',name:'보험사 연결 후 하차',screens:['sg01','sg02','sg03','sg05','sg06','sg07','sg25','sg09','sg10','sg13','sg14','sg15','sg16']},
+  {id:'B',name:'무응답 → 자동 119',screens:['sg01','sg02','sg20','sg21','sg22','sg23','sg24','sg17']},
+  {id:'C',name:'음성으로 119 요청',screens:['sg01','sg02','sg03','sg05','sg06','sg07','sg25','sg08']}],
+ reactions:['터치','음성','무반응','혼란·질문','오조작'],
+ surveys:[{id:'BLK',name:'블록 평가',when:'block',min:1,max:7,labels:['상황 이해','화면 신뢰','안심감','다음 행동 명확성']},
+  {id:'SUS',name:'SUS 사용성',when:'post',min:1,max:5,labels:['자주 쓰고 싶다','불필요하게 복잡하다','쓰기 쉽다','도움이 필요하다','기능이 잘 통합됨','일관성이 없다','빨리 배울 수 있다','번거롭다','자신 있게 썼다','배울 게 많다']}],
+ checklist:['서면 동의서 서명 확인 (원본은 연구실 보관)','멀미·광과민·심혈관 이력 사전 확인','언제든 불이익 없이 중단할 수 있음을 안내','모션 플랫폼 안전벨트·비상정지 위치 안내','영상·음성 녹화 동의 여부 확인']};
+
+/* ---------- 로컬 저장소 (브라우저 + PC 폴더) ---------- */
+const LSK='sghmi.store.v1';
+let store={};try{store=JSON.parse(localStorage.getItem(LSK)||'{}')||{}}catch(e){store={}}
+const subs=[];let dirHandle=null,fsTimer=null,lastFs='';
+const clone=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+function deep(a,b){for(const k of Object.keys(b)){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))deep(a[k],v);else a[k]=clone(v)}return a}
+function persist(){try{localStorage.setItem(LSK,JSON.stringify(store))}catch(e){toast('브라우저 저장 공간이 가득 찼어요. JSON 백업을 받아 두세요')}subs.forEach(f=>f());queueFs()}
+const snap=p=>({id:p.split('/')[1],exists:p in store,data:()=>clone(store[p]),metadata:{fromCache:false}});
+const db={
+ doc:p=>({get:async()=>snap(p),
+  set:async d=>{store[p]=clone(d);persist()},
+  update:async d=>{if(!(p in store))throw{code:'not_found'};deep(store[p],d);persist()},
+  onSnapshot:cb=>{const f=()=>cb(snap(p));subs.push(f);f()}}),
+ collection:c=>({onSnapshot:cb=>{const f=()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(c+'/')).map(snap),metadata:{fromCache:false}});subs.push(f);f()}})
+};
+addEventListener('storage',e=>{if(e.key===LSK){try{store=JSON.parse(e.newValue||'{}')||{}}catch(x){}subs.forEach(f=>f())}});
+const fsOK='showDirectoryPicker' in window;
+function setFs(c,t){$('#fsDot').className='dot '+c;$('#fsTxt').textContent=t}
+function queueFs(){if(!dirHandle)return;clearTimeout(fsTimer);fsTimer=setTimeout(writeFs,600)}
+async function writeFs(){if(!dirHandle)return;try{const fh=await dirHandle.getFileHandle('safeguard_hmi_data.json',{create:true});const wr=await fh.createWritable();await wr.write(JSON.stringify({savedAt:nowI(),store},null,1));await wr.close();lastFs=nowI();setFs('on','PC 폴더에 저장됨 '+fmtD(lastFs).split(' ')[1])}catch(e){setFs('off','PC 폴더 저장 실패, 다시 연결하세요');dirHandle=null}}
+async function connectFs(){
+ if(!fsOK){toast('PC 폴더 저장은 Chrome·Edge에서만 돼요. 대신 기록 탭에서 JSON 백업을 받아 두세요');return}
+ try{const h=await window.showDirectoryPicker({mode:'readwrite',id:'sghmi'});dirHandle=h;
+  let fileStore=null;try{const fh=await h.getFileHandle('safeguard_hmi_data.json');const t=await (await fh.getFile()).text();fileStore=(JSON.parse(t)||{}).store||null}catch(e){}
+  const localN=Object.keys(store).length,fileN=fileStore?Object.keys(fileStore).length:0;
+  if(fileStore&&fileN>localN){store=fileStore;try{localStorage.setItem(LSK,JSON.stringify(store))}catch(e){}subs.forEach(f=>f());toast('폴더의 기존 기록을 불러왔어요');}
+  await writeFs();
+ }catch(e){if(e&&e.name!=='AbortError')toast('폴더를 연결하지 못했어요')}
+}
+$('#fsBtn').addEventListener('click',connectFs);
+function download(fn,data,type){const b=new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const st=j.store||j;if(!st||typeof st!=='object')throw 0;
+ const n=Object.keys(st).filter(k=>!(k in store)).length;Object.keys(st).forEach(k=>{if(!(k in store))store[k]=st[k]});persist();toast(`백업에서 새 항목 ${n}개를 합쳤어요`)}catch(x){toast('백업 파일을 읽지 못했어요')}});
+
+/* ---------- 태블릿 실시간 연결 (WebRTC, PeerJS) ---------- */
+let peer=null,tconn=null,tcode='',tabOk=false;
+try{tcode=localStorage.getItem('sghmi.pc.code')||''}catch(e){}
+function setTab(c,t){$('#tabDot').className='dot '+c;$('#tabTxt').textContent=t}
+function newCode(){tcode=String(Math.floor(100000+Math.random()*900000));try{localStorage.setItem('sghmi.pc.code',tcode)}catch(e){}}
+function tabStart(){
+ if(typeof Peer==='undefined'){toast('연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하세요');return}
+ if(peer&&!peer.destroyed){toast(tabOk?'태블릿이 연결돼 있어요 (코드 '+tcode+')':'태블릿에서 코드 '+tcode+' 를 입력하세요');return}
+ if(!tcode)newCode();
+ setTab('warn','준비 중…');
+ peer=new Peer('sghmi-'+tcode);
+ peer.on('open',()=>{setTab('blue','태블릿 코드 '+tcode);toast('아이패드에서 eunchae13.me/hmi/tablet.html 을 열고 '+tcode+' 입력')});
+ peer.on('connection',c=>{
+  c.on('open',()=>{try{if(tconn&&tconn!==c)tconn.close()}catch(e){}tconn=c;tabOk=true;setTab('on','태블릿 연결됨 · '+tcode);toast('태블릿이 연결됐어요');soft()});
+  c.on('data',onTab);
+  c.on('close',()=>{if(tconn===c){tabOk=false;setTab('warn','태블릿 끊김 · 코드 '+tcode);soft()}});
+ });
+ peer.on('disconnected',()=>{setTab('warn','재연결 중… · '+tcode);try{peer.reconnect()}catch(e){}});
+ peer.on('error',err=>{if(err&&err.type==='unavailable-id'){try{peer.destroy()}catch(e){}peer=null;newCode();tabStart();return}
+  if(err&&err.type==='network'){setTab('off','네트워크 오류');return}setTab('off','연결 오류: '+((err&&err.type)||''))});
+}
+$('#tabBtn').addEventListener('click',tabStart);
+const tsend=o=>{if(tconn&&tconn.open){tconn.send(o);return true}return false};
+function tabShow(bk,id){tsend({t:'show',bk,id,name:scr(id).name,nonce:Math.random().toString(36).slice(2),src:'screens/'+encodeURIComponent(id)+'.png'})}
+function tabBlank(){tsend({t:'blank'})}
+function onTab(m){
+ if(!m||typeof m!=='object')return;
+ const s=ses();if(!s||s.status!=='진행중')return;
+ const o=s.obs?.[m.bk]?.[m.id];if(!o)return;
+ if(m.t==='shown'){upd(s,{obs:{[m.bk]:{[m.id]:{tabShown:m.at}}}})}
+ else if(m.t==='tap'){
+  const taps=[...(o.taps||[]),{x:m.x,y:m.y,rt:m.rt,at:m.at}];
+  const d={taps};if(!o.resp){Object.assign(d,{resp:m.at,rt:m.rt,rtSrc:'tablet',x:m.x,y:m.y});if(!o.type)d.type='터치'}
+  upd(s,{obs:{[m.bk]:{[m.id]:d}}});
+ }
+}
+
+let U=null,me='이 기기',admin=true,canWrite=true,cfg=null,P=[],S=[],view='overview',pending=false;
+let selSid=null;try{selSid=localStorage.getItem('sg.sid')}catch(e){}
+let pickPid='',checks={},filt={pid:'',st:''},openRow=null,stopOpen=false,stopReason='',doneArm=false;
+const C=()=>cfg||DEF;
+const scr=id=>C().screens.find(s=>s.id===id)||{id,name:''};
+const scen=id=>C().scenarios.find(s=>s.id===id)||{id,name:id,screens:[]};
+const isPP=bk=>bk==='pre'||bk==='post';
+const survFor=bk=>C().surveys.filter(v=>v.when===(isPP(bk)?bk:'block'));
+const nItems=v=>v.labels&&v.labels.length?v.labels.length:(+v.n||0);
+const blocksOf=s=>[...(survFor('pre').length?['pre']:[]),...(s.order||[]),...(survFor('post').length?['post']:[])];
+const bName=bk=>bk==='pre'?'사전 설문':bk==='post'?'사후 설문':scen(bk).name;
+const filled=(s,bk,v)=>{const r=(s.responses||{})[bk]?.[v.id]||{};let c=0;for(let i=1;i<=nItems(v);i++)if(r[i]!==undefined&&r[i]!=='')c++;return c};
+const blockDone=(s,bk)=>(isPP(bk)||!!s.runs?.[bk]?.end)&&survFor(bk).every(v=>filled(s,bk,v)===nItems(v));
+function makeOrder(i){const sc=C().scenarios,pr=sc.filter(s=>s.practice).map(s=>s.id),cb=sc.filter(s=>!s.practice).map(s=>s.id),k=cb.length||1;return pr.concat(cb.map((_,j)=>cb[(i%k+j)%k]))}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+let q=Promise.resolve();
+const w=fn=>(q=q.then(fn).catch(e=>{toast('저장 실패: '+((e&&e.code)||e))}));
+const ses=()=>S.find(s=>s._id===selSid);
+function setDb(c,t){$('#dbDot').className='dot '+c;$('#dbTxt').textContent=t}
+
+/* ---------- views ---------- */
+function vOverview(){
+ const c=C(),done=P.filter(p=>p.status==='완료').length,tgt=+c.target||0,pct=tgt?Math.min(100,done/tgt*100):0;
+ const st=['등록','진행중','완료','중도탈락'].map(k=>[k,P.filter(p=>p.status===k).length]);
+ const live=S.filter(s=>s.status==='진행중');
+ const cb=c.scenarios.filter(s=>!s.practice),k=cb.length||1;
+ const bal=[...Array(k)].map((_,i)=>[makeOrder(i).filter(id=>!scen(id).practice).join(' → '),P.filter(p=>p.status==='완료'&&(p.orderIdx%k)===i).length]);
+ const mx=Math.max(1,...bal.map(b=>b[1]));
+ const rts={};S.filter(s=>s.status==='완료').forEach(s=>Object.values(s.obs||{}).forEach(b=>Object.entries(b).forEach(([id,o])=>{if(o.rt>=0)(rts[id]=rts[id]||[]).push(o.rt)})));
+ const rtl=Object.entries(rts).map(([id,a])=>[id,a.reduce((x,y)=>x+y,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const rmx=Math.max(1,...rtl.map(r=>r[1]));
+ const recent=[...S].sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt))).slice(0,6);
+ return `${dirHandle?'':`<div class="warnbox">기록은 지금 이 브라우저에만 저장돼요. 오른쪽 위 <b>PC 폴더 연결</b>을 누르면 고른 폴더에 <code>safeguard_hmi_data.json</code>으로 계속 함께 저장돼요. 페이지를 새로 열 때마다 한 번씩 다시 연결해 주세요.</div>`}
+ <section class="card hero">
+  <div class="readout"><div class="lbl">완료 참가자</div><div class="big">${done}<span>/ ${esc(tgt)}명</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+   <p class="mute small">${tgt?`목표까지 ${Math.max(0,tgt-done)}명 남음`:'실험 설정에서 목표 인원을 정하세요'}${cfg?'':' · 기본 설정 사용 중'}</p></div>
+  <div class="strips">${st.map(([k,n])=>`<div class="strip"><span>${k}</span><b>${n}</b></div>`).join('')}
+   <div class="strip ${live.length?'live':''}"><span>진행 중 세션</span><b>${live.length}</b></div></div>
+ </section>
+ <div class="grid2">
+  <section class="card"><h3>카운터밸런싱 균형</h3><p class="mute small">완료자 기준 시나리오 순서별 인원이에요. 막대 길이가 비슷해야 해요.</p>${bal.map(([o,n])=>`<div class="hrow"><span>${esc(o)}</span><div class="hb"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`).join('')}</section>
+  <section class="card"><h3>반응이 느린 화면</h3><p class="mute small">완료 세션의 화면별 평균 반응 시간 (상위 8개)</p>${rtl.length?rtl.map(([id,m,n])=>`<div class="hrow"><span><b>${esc(id)}</b> ${esc(scr(id).name)} <span class="mute">n=${n}</span></span><div class="hb"><i style="width:${m/rmx*100}%"></i></div><b>${(m/1000).toFixed(1)}s</b></div>`).join(''):'<p class="mute">아직 완료된 세션이 없어요.</p>'}</section>
+ </div>
+ <section class="card"><h3>최근 세션</h3>${recent.length?`<table class="stack"><thead><tr><th>세션</th><th>참가자</th><th>시작</th><th>상태</th><th>연구자</th></tr></thead><tbody>${recent.map(s=>`<tr><td>${esc(s._id)}</td><td>${esc(s.pid)}</td><td>${fmtD(s.startedAt)}</td><td><span class="st ${esc(s.status)}">${esc(s.status)}</span></td><td>${esc(s.researcher||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">아직 세션이 없어요. 참가자를 등록하고 세션을 시작하세요.</p>'}</section>
+ <section class="card"><h3>연구 정보</h3><dl><dt>연구명</dt><dd>${esc(c.title)}</dd><dt>IRB 승인번호</dt><dd>${esc(c.irb)||'<span class="mute">미입력</span>'}</dd><dt>승인 기간</dt><dd>${esc(c.period)||'<span class="mute">미입력</span>'}</dd><dt>화면 / 시나리오</dt><dd>${c.screens.length}개 / ${c.scenarios.length}개</dd></dl></section>`;
+}
+
+function vParticipants(){
+ const k=C().scenarios.filter(s=>!s.practice).length||1;
+ const rows=[...P].sort((a,b)=>a._id.localeCompare(b._id));
+ return `<section class="card"><h3>새 참가자 등록</h3>
+  <div class="warnbox">이름·연락처·학번 같은 식별정보는 입력하지 마세요. 코드와 실명 대응표는 연구실에 오프라인으로 따로 보관하세요.</div>
+  <div class="row" style="margin-top:12px;align-items:flex-end">
+   <label class="f" style="width:150px">연령대<select id="nAge"><option value="">—</option>${['10대','20대','30대','40대','50대','60대 이상'].map(a=>`<option>${a}</option>`).join('')}</select></label>
+   <label class="f" style="width:130px">성별<select id="nSex"><option value="">—</option><option>여</option><option>남</option><option>응답 안 함</option></select></label>
+   <label class="f" style="width:170px">운전 경력<select id="nDrv"><option value="">—</option><option>없음</option><option>1년 미만</option><option>1–5년</option><option>5년 이상</option></select></label>
+   <label class="f" style="flex:1 1 200px">메모<input id="nNote" placeholder="예: 안경 착용"></label>
+   <button class="pri" data-act="newP">코드 발급 (P${pad(nextNum(),3)})</button>
+  </div><p class="mute small">시나리오 순서는 등록 순서대로 라틴 방격(${k}가지)으로 자동 배정돼요.</p></section>
+ <section class="card"><h3>참가자 ${P.length}명</h3>${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>코드</th><th>시나리오 순서</th><th>상태</th><th>정보</th><th class="n">세션</th><th>등록</th><th></th></tr></thead><tbody>${rows.map(p=>{const n=S.filter(s=>s.pid===p._id).length;return `<tr><td><b>${esc(p._id)}</b></td><td>${esc((p.order||[]).join(' → '))}</td><td><select data-pstat="${esc(p._id)}" style="width:auto;min-height:34px">${['등록','진행중','완료','중도탈락'].map(x=>`<option ${x===p.status?'selected':''}>${x}</option>`).join('')}</select></td><td class="small">${esc([p.age,p.sex,p.drive].filter(Boolean).join(' · '))}${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</td><td class="n">${n}</td><td>${fmtD(p.createdAt)}</td><td><div class="row"><button class="chip" data-act="startFor" data-id="${esc(p._id)}">세션 시작</button><button class="chip" data-act="recFor" data-id="${esc(p._id)}">기록</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute">등록된 참가자가 없어요.</p>'}</section>`;
+}
+function nextNum(){return P.reduce((m,p)=>Math.max(m,+(p._id.match(/\d+/)||[0])[0]),0)+1}
+
+function vRun(){
+ const s=ses();
+ if(s&&s.status==='진행중')return vActive(s);
+ const live=S.filter(x=>x.status==='진행중');
+ const avail=P.filter(p=>p.status!=='완료'&&p.status!=='중도탈락').sort((a,b)=>a._id.localeCompare(b._id));
+ const p=P.find(x=>x._id===pickPid),cl=C().checklist,allOk=cl.every((_,i)=>checks[i]);
+ return `${live.length?`<section class="card"><h3>진행 중인 세션</h3><div class="row">${live.map(x=>`<button data-act="resume" data-id="${esc(x._id)}">${esc(x._id)} 이어서 기록</button>`).join('')}</div></section>`:''}
+ <section class="card"><h3>1. 참가자 선택</h3><div class="row"><select id="pickP" style="max-width:320px"><option value="">참가자를 고르세요</option>${avail.map(x=>`<option value="${esc(x._id)}" ${x._id===pickPid?'selected':''}>${esc(x._id)} · ${esc(x.status)}</option>`).join('')}</select><a class="btn" href="#participants" style="text-decoration:none;display:inline-flex;align-items:center">새 참가자 등록</a></div>
+ ${p?`<p class="small" style="margin-top:10px">시나리오 순서: <b>${esc((p.order||[]).map(id=>scen(id).name).join(' → '))}</b></p>`:''}</section>
+ <section class="card"><h3>2. 시작 전 확인 (IRB)</h3><div class="obs">${cl.map((t,i)=>`<label class="check"><input type="checkbox" data-chk="${i}" ${checks[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></section>
+ <section class="card row"><button class="pri" data-act="start" ${p&&allOk?'':'disabled'}>세션 시작</button><span class="mute small">${!p?'참가자를 먼저 고르세요.':allOk?'':'확인 항목을 모두 체크해야 시작할 수 있어요.'}</span></section>`;
+}
+
+function curBlock(s){return (s.order||[]).find(bk=>s.runs?.[bk]?.start&&!s.runs[bk].end)}
+function obsRow(s,bk,id,planned){
+ const o=(s.obs||{})[bk]?.[id]||{},running=!!(s.runs?.[bk]?.start&&!s.runs[bk].end),now=o.shown&&!o.resp&&running;
+ return `<div class="scr ${now?'now':''}"><div class="nm"><b>${esc(id)}</b>${esc(scr(id).name)}${planned?'':' <span class="mute small">(경로 밖)</span>'}</div>
+  <div class="rt">${o.shown?(o.resp?`반응 <b>${fmtRT(o.rt)}</b>${o.rtSrc==='tablet'?' <span class="st 진행중">태블릿</span>':''}${(o.taps||[]).length>1?` <span class="mute">터치 ${o.taps.length}회</span>`:''}`:`<span data-since="${esc(o.shown)}">0:00</span> 경과`):'<span class="mute">표시 전</span>'}</div>
+  <div class="ctl">${!o.shown?`<button class="chip" data-act="show" data-bk="${esc(bk)}" data-id="${esc(id)}" ${running?'':'disabled'}>화면 표시</button>`:!o.resp?`<button class="chip on" data-act="resp" data-bk="${esc(bk)}" data-id="${esc(id)}">반응 ●</button>`:''}
+   ${C().reactions.map(r=>`<button class="chip ${o.type===r?'on':''}" data-act="otype" data-bk="${esc(bk)}" data-id="${esc(id)}" data-v="${esc(r)}">${esc(r)}</button>`).join('')}
+   <select data-of="path" data-bk="${esc(bk)}" data-id="${esc(id)}" aria-label="경로"><option value="">경로</option>${['예상대로','다른 선택','되돌아감'].map(x=>`<option ${o.path===x?'selected':''}>${x}</option>`).join('')}</select>
+   <select data-of="u" data-bk="${esc(bk)}" data-id="${esc(id)}" aria-label="이해도"><option value="">이해도</option>${[1,2,3,4,5].map(x=>`<option value="${x}" ${+o.u===x?'selected':''}>${x}</option>`).join('')}</select>
+   <input data-of="note" data-bk="${esc(bk)}" data-id="${esc(id)}" value="${esc(o.note||'')}" placeholder="관찰 메모 (발화, 시선, 망설임)"></div></div>`;
+}
+function survHtml(s,bk){return survFor(bk).map(v=>{const r=(s.responses||{})[bk]?.[v.id]||{},n=nItems(v);return `<div class="sv"><div class="svh"><b>${esc(v.name)}</b><span class="mute small" data-cnt="${esc(bk)}|${esc(v.id)}">${filled(s,bk,v)}/${n} · ${esc(v.min)}–${esc(v.max)}점</span></div><div class="items">${[...Array(n)].map((_,j)=>{const i=j+1;return `<label><span>${esc(v.labels&&v.labels[j]||'문항 '+i)}</span><input type="number" inputmode="numeric" min="${esc(v.min)}" max="${esc(v.max)}" data-sv="${esc(v.id)}" data-bk="${esc(bk)}" data-i="${i}" value="${esc(r[i]??'')}"></label>`}).join('')}</div></div>`}).join('')}
+function vActive(s){
+ const blocks=blocksOf(s),cb=curBlock(s);
+ const html=blocks.map(bk=>{
+  if(isPP(bk))return `<section class="block"><div class="bh"><h3>${bName(bk)}</h3><span class="st ${blockDone(s,bk)?'완료':''}">${blockDone(s,bk)?'완료':'대기'}</span></div>${survHtml(s,bk)}</section>`;
+  const r=s.runs?.[bk]||{},sc=scen(bk),extra=Object.keys((s.obs||{})[bk]||{}).filter(id=>!sc.screens.includes(id)).sort((a,b)=>(s.obs[bk][a].seq||0)-(s.obs[bk][b].seq||0));
+  const mk=(s.markers||[]).filter(m=>m.bk===bk);
+  return `<section class="block ${cb===bk?'cur':''}"><div class="bh"><h3>블록 ${(s.order||[]).indexOf(bk)+1} · ${esc(sc.name)}${sc.practice?' <span class="mute small">연습</span>':''}</h3>
+   <span class="timer">${r.start?`<span data-since="${esc(r.start)}" ${r.end?`data-until="${esc(r.end)}"`:''}>0:00</span>`:'—'}</span>
+   ${!r.start?`<button class="pri" data-act="runStart" data-bk="${esc(bk)}" ${cb?'disabled':''}>블록 시작</button>`:!r.end?`<button class="pri" data-act="runEnd" data-bk="${esc(bk)}">블록 종료</button>`:`<span class="st 완료">${blockDone(s,bk)?'완료':'주행 종료'}</span>`}</div>
+   <div class="row"><label class="f" style="flex:1 1 220px">시뮬레이터 로그 / 녹화 ID<input data-run="logId" data-bk="${esc(bk)}" value="${esc(r.logId||'')}" placeholder="예: carla_rec_0312"></label>
+    <div class="row" style="align-self:flex-end">${MARKS.map(m=>`<button class="chip" data-act="mark" data-bk="${esc(bk)}" data-v="${esc(m)}" ${r.start&&!r.end?'':'disabled'}>+ ${esc(m)}</button>`).join('')}</div></div>
+   ${mk.length?`<p class="small mute">마커: ${mk.map(m=>`${esc(m.label)} @${fmtT(m.t)}`).join(' · ')}</p>`:''}
+   <div class="obs">${sc.screens.map(id=>obsRow(s,bk,id,true)).join('')}${extra.map(id=>obsRow(s,bk,id,false)).join('')}</div>
+   <div class="row"><select data-add="${esc(bk)}" style="max-width:300px" ${r.start&&!r.end?'':'disabled'}><option value="">+ 경로 밖 화면 기록</option>${C().screens.filter(x=>!sc.screens.includes(x.id)&&!extra.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.id)} ${esc(x.name)}</option>`).join('')}</select></div>
+   ${survHtml(s,bk)}</section>`}).join('');
+ const nd=blocks.filter(bk=>!blockDone(s,bk)).length;
+ return `<section class="card"><div class="bh"><h2>${esc(s.pid)} <span class="mute small">${esc(s._id)}</span></h2><span class="timer" data-since="${esc(s.startedAt)}">0:00</span><button data-act="leave">목록으로</button></div>
+  <p class="small" style="margin:0 0 6px">${tabOk?'<b style="color:var(--blue)">태블릿 연결됨</b> · 화면 표시를 누르면 아이패드에 뜨고, 참가자가 터치하면 반응 시간과 위치가 자동으로 기록돼요.':'<b>태블릿 미연결</b> · 오른쪽 위 <b>태블릿 연결</b>을 누르고 아이패드에서 eunchae13.me/hmi/tablet.html 을 여세요. 연결 없이도 수동 기록은 돼요.'}</p><p class="small mute">단축키: <span class="kbd">N</span> 다음 화면 표시 · <span class="kbd">Space</span> 현재 화면 반응 기록 (입력칸 밖에서). 반응 시간은 '화면 표시'부터 '반응'까지예요.</p></section>
+ ${html}
+ <section class="card"><h3>세션 메모</h3><textarea data-note style="font-family:inherit;font-size:15px" placeholder="사후 인터뷰 요약, 특이사항">${esc(s.note||'')}</textarea></section>
+ <section class="card"><div class="row"><button class="pri" data-act="complete">${doneArm&&nd?`미완료 블록 ${nd}개, 그래도 완료`:'세션 완료'}</button><button class="stop" data-act="stopOpen">세션 중단</button></div>
+ ${stopOpen?`<div style="margin-top:12px" class="obs"><b>중단 사유</b><div class="row">${STOPS.map(r=>`<button class="chip ${stopReason===r?'on':''}" data-act="stopR" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+  <p class="small mute">기술 문제로 중단하면 참가자는 '등록' 상태로 돌아가 다시 일정을 잡을 수 있어요. 그 밖의 사유는 '중도탈락'으로 바뀌어요. 참가자가 철회하면 수집한 데이터의 처리 방법은 IRB 계획서를 따르세요.</p>
+  <div class="row"><button class="stop" data-act="stopGo" ${stopReason?'':'disabled'}>중단 확정</button><button data-act="stopCancel">취소</button></div></div>`:''}</section>`;
+}
+
+function vRecords(){
+ const list=S.filter(s=>(!filt.pid||s.pid===filt.pid)&&(!filt.st||s.status===filt.st)).sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt)));
+ return `<section class="card"><div class="row"><select id="fP" style="max-width:200px"><option value="">모든 참가자</option>${[...new Set(S.map(s=>s.pid))].sort().map(p=>`<option ${p===filt.pid?'selected':''}>${esc(p)}</option>`).join('')}</select>
+  <select id="fS" style="max-width:160px"><option value="">모든 상태</option>${['진행중','완료','중단'].map(x=>`<option ${x===filt.st?'selected':''}>${x}</option>`).join('')}</select>
+  <span style="margin-left:auto" class="row"><button data-act="exp" data-v="obs">화면 반응 CSV</button><button data-act="exp" data-v="resp">설문 CSV</button><button data-act="exp" data-v="ses">세션 CSV</button><button data-act="exp" data-v="par">참가자 CSV</button></span></div>
+  <p class="small mute" style="margin-top:8px">CSV는 긴 형식(한 행 = 한 관측)이라 R·Python에서 바로 분석할 수 있어요. 지금 보이는 필터가 적용돼요.</p></section>
+ <section class="card"><h3>백업</h3><p class="small mute">다른 PC로 옮기거나 여러 실험자 기록을 합칠 때 써요. 불러오면 이 브라우저에 없는 항목만 더해져요.</p><div class="row"><button class="pri" data-act="backup">JSON 백업 받기</button><button data-act="import">백업 불러오기</button></div></section>
+ <section class="card"><h3>세션 ${list.length}개</h3>${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>세션</th><th>참가자</th><th>시작</th><th class="n">소요</th><th class="n">반응 기록</th><th>상태</th><th>연구자</th></tr></thead><tbody>${list.map(s=>{const no=Object.values(s.obs||{}).reduce((a,b)=>a+Object.values(b).filter(o=>o.resp).length,0);const dur=s.endedAt?Date.parse(s.endedAt)-Date.parse(s.startedAt):NaN;return `<tr class="click" data-act="row" data-id="${esc(s._id)}"><td><b>${esc(s._id)}</b></td><td>${esc(s.pid)}</td><td>${fmtD(s.startedAt)}</td><td class="n">${fmtT(dur)}</td><td class="n">${no}</td><td><span class="st ${esc(s.status)}">${esc(s.status)}</span>${s.stopReason?`<div class="small mute">${esc(s.stopReason)}</div>`:''}</td><td>${esc(s.researcher||'—')}</td></tr>${openRow===s._id?`<tr><td colspan="7">${detail(s)}</td></tr>`:''}`}).join('')}</tbody></table></div>`:'<p class="mute">조건에 맞는 세션이 없어요.</p>'}</section>`;
+}
+function detail(s){return `<div class="obs small">${(s.order||[]).map(bk=>{const ob=(s.obs||{})[bk]||{},ids=Object.keys(ob).sort((a,b)=>(ob[a].seq||0)-(ob[b].seq||0));return `<div><b>${esc(scen(bk).name)}</b> <span class="mute">${esc(s.runs?.[bk]?.logId||'')}</span><div class="mute">${ids.map(id=>`${esc(id)} ${fmtRT(ob[id].rt)} ${esc(ob[id].type||'')}${ob[id].note?` “${esc(ob[id].note)}”`:''}`).join(' · ')||'기록 없음'}</div></div>`}).join('')}${s.note?`<div><b>메모</b> ${esc(s.note)}</div>`:''}${s.status==='진행중'?`<div><button class="chip" data-act="resume" data-id="${esc(s._id)}">이어서 기록</button></div>`:''}</div>`}
+
+function vSetup(){
+ const c=C();
+ return `${cfg?'':'<div class="warnbox">저장된 설정이 없어 기본 설정을 보여주고 있어요. 아래에서 저장하면 이 브라우저(와 연결한 폴더)에 적용돼요.</div>'}
+ <section class="card"><h3>연구자 이름</h3><p class="mute small">세션 기록의 '연구자' 칸에 들어가요. 이 브라우저에만 저장돼요.</p><div class="row"><input id="sMe" value="${esc(me)}" style="max-width:280px"><button data-act="saveMe">저장</button></div></section>
+ <section class="card"><h3>연구 정보</h3><div class="grid2"><label class="f">연구명<input id="sTitle" value="${esc(c.title)}"></label><label class="f">IRB 승인번호<input id="sIrb" value="${esc(c.irb)}"></label><label class="f">승인 기간<input id="sPeriod" value="${esc(c.period)}" placeholder="예: 2026-12-01 ~ 2027-11-30"></label><label class="f">목표 인원<input id="sTarget" type="number" value="${esc(c.target)}"></label></div></section>
+ <section class="card"><h3>화면 목록</h3><p class="mute small">한 줄에 하나: <code>ID | 이름</code>. Figma 프레임 이름과 맞춰두면 분석할 때 편해요.</p><textarea id="sScr" rows="10">${esc(c.screens.map(s=>`${s.id} | ${s.name}`).join('\n'))}</textarea></section>
+ <section class="card"><h3>시나리오 (블록)</h3><p class="mute small"><code>ID | 이름 | 연습 여부 | 화면 경로(쉼표)</code>. 연습 블록은 항상 맨 앞에 오고, 나머지는 참가자마다 순서를 돌려요. 이미 등록한 참가자의 순서는 바뀌지 않아요.</p><textarea id="sScn" rows="6">${esc(c.scenarios.map(s=>`${s.id} | ${s.name} | ${s.practice?'연습':''} | ${s.screens.join(',')}`).join('\n'))}</textarea></section>
+ <section class="card"><h3>반응 유형</h3><input id="sReact" value="${esc(c.reactions.join(', '))}"></section>
+ <section class="card"><h3>설문</h3><p class="mute small"><code>ID | 이름 | 시점(pre·block·post) | 최소 | 최대 | 문항(;로 구분) 또는 문항 수</code></p><textarea id="sSv" rows="4">${esc(c.surveys.map(v=>`${v.id} | ${v.name} | ${v.when} | ${v.min} | ${v.max} | ${v.labels&&v.labels.length?v.labels.join(';'):v.n}`).join('\n'))}</textarea></section>
+ <section class="card"><h3>시작 전 확인 항목</h3><p class="mute small">한 줄에 하나</p><textarea id="sChk" rows="5" style="font-family:inherit;font-size:15px">${esc(c.checklist.join('\n'))}</textarea></section>
+ <section class="card row"><button class="pri" data-act="saveCfg">설정 저장</button><span class="mute small">진행 중인 세션에도 화면 이름·설문 변경이 바로 반영돼요.</span></section>`;
+}
+
+/* ---------- render ---------- */
+const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)};
+function soft(){if(busy())pending=true;else render()}
+function render(){
+ const sy=scrollY;
+ $('#ttl').textContent=TITLES[view];
+ $('#main').innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">${({overview:vOverview,participants:vParticipants,run:vRun,records:vRecords,setup:vSetup})[view]()}</div>`;
+ $$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+ const live=S.filter(s=>s.status==='진행중');
+ const lp=$('#livePill');lp.hidden=!live.length;if(live.length)lp.innerHTML=`<span class="dot blue"></span>진행 중 ${live.map(s=>esc(s.pid)).join(', ')}`;
+ tick();scrollTo(0,sy);
+}
+function tick(){$$('[data-since]').forEach(e=>{const a=Date.parse(e.dataset.since),b=e.dataset.until?Date.parse(e.dataset.until):Date.now();e.textContent=fmtT(b-a)})}
+setInterval(tick,1000);
+function route(){const h=location.hash.slice(1);view=TITLES[h]?h:'overview';stopOpen=false;doneArm=false;render()}
+addEventListener('hashchange',route);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){pending=false;render()}},0));
+
+/* ---------- writes ---------- */
+const sdoc=id=>db.doc('sessions/'+id);
+function upd(s,data){w(()=>sdoc(s._id).update(data))}
+function nextSeq(s){return Object.values(s.obs||{}).reduce((m,b)=>Math.max(m,...Object.values(b).map(o=>o.seq||0)),0)+1}
+function show(s,bk,id){upd(s,{obs:{[bk]:{[id]:{shown:nowI(),seq:nextSeq(s)}}}});tabShow(bk,id)}
+function resp(s,bk,id){const o=s.obs?.[bk]?.[id];if(!o||!o.shown||o.resp)return;const t=nowI();upd(s,{obs:{[bk]:{[id]:{resp:t,rt:Date.parse(t)-Date.parse(o.shown)}}}})}
+
+function newP(){
+ const n=nextNum(),id='P'+pad(n,3),k=C().scenarios.filter(s=>!s.practice).length||1,idx=P.length;
+ const d={orderIdx:idx%k,order:makeOrder(idx),status:'등록',age:$('#nAge').value,sex:$('#nSex').value,drive:$('#nDrv').value,note:$('#nNote').value.trim(),createdAt:nowI(),createdBy:me||''};
+ w(async()=>{const ex=await db.doc('participants/'+id).get();if(ex.exists){toast(id+'는 이미 있어요. 다시 눌러주세요.');return}pickPid=id;await db.doc('participants/'+id).set(d);toast(id+' 등록됨')});
+}
+function start(){
+ const p=P.find(x=>x._id===pickPid);if(!p)return;
+ const d=new Date(),sid=`${p._id}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+ const doc={pid:p._id,order:p.order||makeOrder(p.orderIdx||0),status:'진행중',startedAt:nowI(),researcher:me||'',checklist:C().checklist.map(t=>({text:t,ok:true})),runs:{},obs:{},markers:[],responses:{},note:''};
+ w(async()=>{selSid=sid;try{localStorage.setItem('sg.sid',sid)}catch(e){}checks={};pickPid='';await sdoc(sid).set(doc);await db.doc('participants/'+p._id).update({status:'진행중'});render()});
+}
+function finish(s,status,reason){
+ tabBlank();
+ const pst=status==='완료'?'완료':reason==='기술 문제'?'등록':'중도탈락';
+ const runs={};(s.order||[]).forEach(bk=>{const r=s.runs?.[bk];if(r&&r.start&&!r.end)runs[bk]={end:nowI()}});
+ w(async()=>{selSid=null;try{localStorage.removeItem('sg.sid')}catch(e){}stopOpen=false;stopReason='';doneArm=false;await sdoc(s._id).update({status,endedAt:nowI(),stopReason:reason||'',runs});await db.doc('participants/'+s.pid).update({status:pst});toast(status==='완료'?'세션을 완료했어요':'세션을 중단했어요');render()});
+}
+function parseCfg(){
+ const L=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.split('|').map(y=>y.trim()));
+ const ok=x=>/^[A-Za-z0-9_-]+$/.test(x);
+ const screens=L('#sScr').filter(a=>ok(a[0])).map(a=>({id:a[0],name:a[1]||''}));
+ const scenarios=L('#sScn').filter(a=>ok(a[0])&&a[0]!=='pre'&&a[0]!=='post').map(a=>({id:a[0],name:a[1]||a[0],practice:/연습|practice/i.test(a[2]||''),screens:(a[3]||'').split(',').map(x=>x.trim()).filter(Boolean)}));
+ const surveys=L('#sSv').filter(a=>ok(a[0])&&['pre','block','post'].includes(a[2])).map(a=>{const l=a[5]||'',num=/^\d+$/.test(l);return {id:a[0],name:a[1]||a[0],when:a[2],min:+a[3]||0,max:+a[4]||7,n:num?+l:0,labels:num?[]:l.split(';').map(x=>x.trim()).filter(Boolean)}});
+ return {title:$('#sTitle').value.trim(),irb:$('#sIrb').value.trim(),period:$('#sPeriod').value.trim(),target:+$('#sTarget').value||0,screens,scenarios,surveys,reactions:$('#sReact').value.split(',').map(x=>x.trim()).filter(Boolean),checklist:$('#sChk').value.split('\n').map(x=>x.trim()).filter(Boolean),updatedAt:nowI(),updatedBy:me||''};
+}
+
+/* ---------- export ---------- */
+const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+function stamp(){const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`}
+function exp(kind){
+ const list=S.filter(s=>(!filt.pid||s.pid===filt.pid)&&(!filt.st||s.status===filt.st));let rows,name;
+ if(kind==='obs'){rows=[['session','participant','block_pos','scenario','scenario_name','screen','screen_name','in_path','seq','shown_at','response_at','rt_ms','rt_source','tap_x','tap_y','tap_count','reaction','path','understanding','note']];list.forEach(s=>(s.order||[]).forEach((bk,bi)=>{const ob=(s.obs||{})[bk]||{};Object.keys(ob).sort((a,b)=>(ob[a].seq||0)-(ob[b].seq||0)).forEach(id=>{const o=ob[id];rows.push([s._id,s.pid,bi+1,bk,scen(bk).name,id,scr(id).name,scen(bk).screens.includes(id)?1:0,o.seq,o.shown,o.resp,o.rt,o.rtSrc||(o.resp?'manual':''),o.x,o.y,(o.taps||[]).length,o.type,o.path,o.u,o.note])})}));list.flatMap(s=>(s.markers||[]).map(m=>[s._id,s.pid,'',m.bk,scen(m.bk).name,'MARKER',m.label,'','',m.at,'',m.t,'','','','','','','',''])).forEach(r=>rows.push(r));name='screen_reactions'}
+ else if(kind==='resp'){rows=[['session','participant','block','block_name','survey','item','item_label','value']];list.forEach(s=>Object.entries(s.responses||{}).forEach(([bk,sv])=>Object.entries(sv).forEach(([vid,items])=>{const v=C().surveys.find(x=>x.id===vid)||{};Object.entries(items).forEach(([i,val])=>{if(val!==''&&val!==undefined)rows.push([s._id,s.pid,bk,bName(bk),vid,i,v.labels&&v.labels[i-1]||'',val])})})));name='surveys'}
+ else if(kind==='ses'){const ids=C().scenarios.map(x=>x.id);rows=[['session','participant','order','status','started_at','ended_at','duration_s','stop_reason','researcher','note',...ids.flatMap(id=>[id+'_start',id+'_end',id+'_log'])]];list.forEach(s=>rows.push([s._id,s.pid,(s.order||[]).join('>'),s.status,s.startedAt,s.endedAt,s.endedAt?Math.round((Date.parse(s.endedAt)-Date.parse(s.startedAt))/1000):'',s.stopReason,s.researcher,s.note,...ids.flatMap(id=>{const r=s.runs?.[id]||{};return [r.start,r.end,r.logId]})]));name='sessions'}
+ else{rows=[['participant','order_idx','order','status','age','sex','driving','created_at']];P.forEach(p=>rows.push([p._id,p.orderIdx,(p.order||[]).join('>'),p.status,p.age,p.sex,p.drive,p.createdAt]));name='participants'}
+ download(`${name}_${stamp()}.csv`,'﻿'+csv(rows),'text/csv;charset=utf-8');toast(`${rows.length-1}행을 내보냈어요`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,s=ses(),bk=b.dataset.bk,id=b.dataset.id;
+ if(a==='newP')newP();
+ else if(a==='startFor'){pickPid=id;location.hash='run';render()}
+ else if(a==='recFor'){filt.pid=id;filt.st='';location.hash='records'}
+ else if(a==='start')start();
+ else if(a==='resume'){selSid=id;try{localStorage.setItem('sg.sid',id)}catch(e){}location.hash='run';render()}
+ else if(a==='leave'){selSid=null;try{localStorage.removeItem('sg.sid')}catch(e){}render()}
+ else if(a==='runStart'&&s)upd(s,{runs:{[bk]:{start:nowI()}}});
+ else if(a==='runEnd'&&s){upd(s,{runs:{[bk]:{end:nowI()}}});tabBlank()}
+ else if(a==='mark'&&s){const st=s.runs?.[bk]?.start;upd(s,{markers:[...(s.markers||[]),{bk,label:b.dataset.v,at:nowI(),t:st?Date.now()-Date.parse(st):null}]});toast(b.dataset.v+' 마커 추가')}
+ else if(a==='show'&&s)show(s,bk,id);
+ else if(a==='resp'&&s)resp(s,bk,id);
+ else if(a==='otype'&&s){const cur=s.obs?.[bk]?.[id]?.type;upd(s,{obs:{[bk]:{[id]:{type:cur===b.dataset.v?'':b.dataset.v,seq:s.obs?.[bk]?.[id]?.seq||nextSeq(s)}}}})}
+ else if(a==='complete'&&s){const nd=blocksOf(s).filter(x=>!blockDone(s,x)).length;if(nd&&!doneArm){doneArm=true;render()}else finish(s,'완료')}
+ else if(a==='stopOpen'){stopOpen=true;render()}
+ else if(a==='stopR'){stopReason=b.dataset.v;render()}
+ else if(a==='stopCancel'){stopOpen=false;stopReason='';render()}
+ else if(a==='stopGo'&&s)finish(s,'중단',stopReason);
+ else if(a==='row'){openRow=openRow===id?null:id;render()}
+ else if(a==='exp')exp(b.dataset.v);
+ else if(a==='backup'){download(`safeguard_hmi_backup_${stamp()}.json`,JSON.stringify({savedAt:nowI(),store},null,1),'application/json');toast('백업 파일을 받았어요')}
+ else if(a==='import')$('#impFile').click();
+ else if(a==='saveMe'){me=$('#sMe').value.trim()||'이 기기';try{localStorage.setItem('sghmi.me',me)}catch(e){}toast('연구자 이름을 저장했어요')}
+ else if(a==='saveCfg'){const c=parseCfg();if(!c.scenarios.length||!c.screens.length){toast('화면과 시나리오가 최소 하나씩 필요해요');return}w(async()=>{await db.doc('config/main').set(c);toast('설정을 저장했어요')})}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,s=ses();
+ if(t.id==='pickP'){pickPid=t.value;render()}
+ else if(t.id==='fP'){filt.pid=t.value;render()}
+ else if(t.id==='fS'){filt.st=t.value;render()}
+ else if(t.dataset.chk!==undefined){checks[t.dataset.chk]=t.checked;render()}
+ else if(t.dataset.pstat){w(()=>db.doc('participants/'+t.dataset.pstat).update({status:t.value}))}
+ else if(!s)return;
+ else if(t.dataset.of){const v=t.dataset.of==='u'?(t.value?+t.value:''):t.value;upd(s,{obs:{[t.dataset.bk]:{[t.dataset.id]:{[t.dataset.of]:v,seq:s.obs?.[t.dataset.bk]?.[t.dataset.id]?.seq||nextSeq(s)}}}})}
+ else if(t.dataset.run){upd(s,{runs:{[t.dataset.bk]:{[t.dataset.run]:t.value.trim()}}})}
+ else if(t.dataset.add!==undefined&&t.value){show(s,t.dataset.add,t.value)}
+ else if(t.dataset.note!==undefined){upd(s,{note:t.value})}
+ else if(t.dataset.sv){const v=C().surveys.find(x=>x.id===t.dataset.sv);const raw=t.value.trim(),n=+raw;const bad=raw!==''&&(!Number.isFinite(n)||n<v.min||n>v.max);t.classList.toggle('bad',bad);if(bad){toast(`${v.min}–${v.max} 사이로 입력하세요`);return}
+  upd(s,{responses:{[t.dataset.bk]:{[t.dataset.sv]:{[t.dataset.i]:raw===''?'':n}}}});
+  const cnt=$(`[data-cnt="${CSS.escape(t.dataset.bk+'|'+t.dataset.sv)}"]`),box=t.closest('.items');if(cnt&&box){const f=$$('input',box).filter(x=>x.value!=='').length;cnt.textContent=`${f}/${nItems(v)} · ${v.min}–${v.max}점`}}
+});
+document.addEventListener('keydown',e=>{
+ if(view!=='run'||busy()||e.metaKey||e.ctrlKey||e.altKey)return;const s=ses();if(!s||s.status!=='진행중')return;const bk=curBlock(s);if(!bk)return;
+ const ob=(s.obs||{})[bk]||{};
+ if(e.key===' '){const cur=Object.keys(ob).filter(id=>ob[id].shown&&!ob[id].resp).sort((a,b)=>ob[b].seq-ob[a].seq)[0];if(cur){e.preventDefault();resp(s,bk,cur)}}
+ else if(e.key==='n'||e.key==='N'){const nx=scen(bk).screens.find(id=>!ob[id]||!ob[id].shown);if(nx){e.preventDefault();show(s,bk,nx)}}
+});
+
+/* ---------- boot ---------- */
+try{me=localStorage.getItem('sghmi.me')||me}catch(e){}
+route();
+db.doc('config/main').onSnapshot(d=>{cfg=d.exists?d.data():null;soft()});
+db.collection('participants').onSnapshot(qs=>{P=qs.docs.map(d=>({...d.data(),_id:d.id}));soft()});
+db.collection('sessions').onSnapshot(qs=>{S=qs.docs.map(d=>({...d.data(),_id:d.id}));soft()});
+setDb('on','이 브라우저에 저장됨');
+setFs(fsOK?'':'warn',fsOK?'PC 폴더 연결':'PC 폴더 미지원 브라우저');
+render();
+}
 </script>
 </body></html>
