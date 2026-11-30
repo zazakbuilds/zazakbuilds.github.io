@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Safe Guard HMI · 태블릿</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -48,6 +48,20 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
 @keyframes sp{to{transform:rotate(360deg)}}
 .cam{position:absolute;border-radius:calc(var(--u)*18);background-image:url(screens/sg16.jpg);background-repeat:no-repeat;pointer-events:none;overflow:hidden}
 .chip{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*22);background:#24425f;color:#fff;font:700 calc(var(--u)*34)/1 Inter,sans-serif;padding:calc(var(--u)*14) calc(var(--u)*36);border-radius:calc(var(--u)*10)}
+#lang{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef5fd,#cfe1f3);color:#152b42;touch-action:auto}
+#lang.on{display:flex}
+#lang .box{display:flex;flex-direction:column;align-items:center;gap:28px;padding:24px;text-align:center}
+#lang .logo{display:flex;align-items:center;gap:12px;font:700 26px Inter,sans-serif}
+#lang .logo i{width:44px;height:44px;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(21,43,66,.12);display:flex;align-items:center;justify-content:center;font-style:normal}
+#lang h2{margin:0;font:700 30px/1.35 Inter,"Noto Sans SC",Pretendard,sans-serif}
+#lang .opts{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+#lang button{width:220px;height:150px;border:0;border-radius:24px;background:#fff;box-shadow:0 8px 26px rgba(21,43,66,.12);color:#152b42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:800 34px "Noto Sans SC",Pretendard,Inter,sans-serif}
+#lang button span{font:500 16px Inter,sans-serif;color:#5d7790}
+#lang button:active{transform:scale(.97);background:#f4d34a}
+.tx{white-space:nowrap;overflow:hidden;display:block;width:100%}
+.tx.ml{white-space:pre-line;line-height:1.22}
+html[lang=zh] #frame{font-family:"Noto Sans SC",Inter,sans-serif}
+html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 @media (prefers-reduced-motion:reduce){.wave i,.dots i,.spin,.mic{animation:none}}
 </style></head><body>
 <div id="pair">
@@ -59,13 +73,27 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
   <button id="demo">연결 없이 화면 미리보기</button>
   <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.<br>미리보기에서는 왼쪽 위 모서리를 길게 누르면 처음으로 돌아가요.</p>
 </div>
+<div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>请选择语言 · Choose your language<br>언어를 선택하세요</h2>
+ <div class="opts"><button data-lang="zh">中文<span>Chinese</span></button><button data-lang="en">English<span>英语 · 영어</span></button><button data-lang="ko">한국어<span>Korean</span></button></div></div></div>
 <div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div></div></div>
 <div id="st"></div>
 <script src="peerjs.min.js"></script>
+<script src="i18n.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const W=2290,H=1600;
+const I18=window.SG_I18N||{tr:{},screens:{}};
+let lang='en';
+const UI={wait:{en:'Please wait',ko:'잠시 기다려 주세요',zh:'请稍候'},sec:{en:'sec',ko:'초',zh:'秒'},
+ proc:{en:'Processing…',ko:'처리하고 있어요…',zh:'正在处理…'},procSub:{en:'Finding the right service for you.',ko:'알맞은 서비스를 찾고 있어요.',zh:'正在为您寻找合适的服务。'},
+ procBody:{en:'Processing your request…',ko:'요청을 처리하고 있어요…',zh:'正在处理您的请求…'},sorry:{en:'Sorry, I didn’t catch that.',ko:'죄송해요, 잘 못 들었어요.',zh:'抱歉，我没听清。'}};
+const ui=k=>(UI[k]||{})[lang]||(UI[k]||{}).en||'';
+const tr=k=>lang==='en'?String(k).replace(/\.big$/,''):((I18.tr[k]||{})[lang]||String(k).replace(/\.big$/,''));
+const SAY={sg08:{en:'Call 119.',ko:'119 불러 주세요.',zh:'请拨打 119。'},sg09:{en:'Contact my insurer.',ko:'보험사에 연결해 주세요.',zh:'帮我联系保险公司。'},
+ sg11:{en:'Call the police.',ko:'경찰 불러 주세요.',zh:'请报警。'},sg12:{en:'Customer support.',ko:'고객센터 연결해 주세요.',zh:'转接客服中心。'},
+ sg14:{en:'I want to get out.',ko:'내리고 싶어요.',zh:'我想下车。'},yes:{en:'Yes.',ko:'네.',zh:'是的。'},no:{en:'No.',ko:'아니요.',zh:'不用。'},
+ cancel:{en:'I’m okay, cancel.',ko:'괜찮아요, 취소해 주세요.',zh:'我没事，取消吧。'},retry:{en:'…',ko:'…',zh:'…'}};
 /* ---------- 화면 정의 ----------
    좌표는 2290×1600 디자인 픽셀. hot: [이름, x0,y0,x1,y1, 이동]
    이동: 화면 ID · 'back'(이전 화면) · 'speak'(음성 듣기) · 'cancel'(119 카운트다운 취소) · 'zoom' 등 */
@@ -115,22 +143,22 @@ addEventListener('resize',fit);
 
 /* ---------- 오버레이: 화면 위에 움직이는 요소 ---------- */
 function overlays(id){
- const s=S[id];let h='';
- if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">sec</span></div>`}
+ const s=S[id];let h=textBoxes(id);
+ if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">${ui('sec')}</span></div>`}
  if(s.listen||s.proc){
   h+=`<div class="ov ${s.proc?'dots':'wave'}${s.listen?' idle':''}" data-wave data-bx="${[880,724,1410,934]}" style="${box(880,724,1410,934)};background:#edf4fc">${s.proc?'<i></i><i></i><i></i>':[.35,.55,.8,.62,1,.9,1,.7,.85,.5,.3].map((k,i)=>`<i style="height:${u(Math.round(190*k))};animation-delay:${(i%4)*.12}s"></i>`).join('')}</div>`;
   h+=`<div class="ov" data-bx="${[330,946,1960,1046]}" style="${box(330,946,1960,1046)};background:#edf4fc;justify-content:center"><span data-say style="font:800 ${u(62)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1)}">${s.proc&&pendingVoice?`“${esc(pendingVoice.text)}”`:'…'}</span></div>`;
   if(s.listen)h+=`<div class="mic" style="${box(1044,516,1244,716)}"></div>`;
   if(s.proc){
-   h+=`<div class="ov" data-bx="${[60,222,1200,372]}" style="${box(60,222,1200,372)};background:#edf4fc;flex-direction:column;align-items:flex-start;justify-content:center;gap:${u(14)};padding-left:${u(20)}"><span style="font:700 ${u(64)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1.5)}">Processing…</span><span style="font:400 ${u(30)}/1 Inter,sans-serif;color:#5d7790">Finding the right service for you.</span></div>`;
-   h+=`<div class="ov" data-bx="${[600,1060,1700,1132]}" style="${box(600,1060,1700,1132)};background:#edf4fc;justify-content:center"><span style="font:400 ${u(40)}/1 Inter,sans-serif;color:#5d7790">Processing your request…</span></div>`;
+   h+=`<div class="ov" data-bx="${[60,222,1200,372]}" style="${box(60,222,1200,372)};background:#edf4fc;flex-direction:column;align-items:flex-start;justify-content:center;gap:${u(14)};padding-left:${u(20)}"><span style="font:700 ${u(64)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1.5)}">${ui('proc')}</span><span style="font:400 ${u(30)}/1 Inter,sans-serif;color:#5d7790">${ui('procSub')}</span></div>`;
+   h+=`<div class="ov" data-bx="${[600,1060,1700,1132]}" style="${box(600,1060,1700,1132)};background:#edf4fc;justify-content:center"><span style="font:400 ${u(40)}/1 Inter,sans-serif;color:#5d7790">${ui('procBody')}</span></div>`;
   }
  }
  if(s.timer){const[t0,t1,t2,t3,al,fs,fw,col]=s.timer;h+=`<div class="ov" data-bx="${[t0,t1,t2,t3]}" style="${box(t0,t1,t2,t3)};background:#edf4fc;justify-content:${al==='right'?'flex-end':'center'};padding-right:${u(al==='right'?8:0)}"><span data-timer style="font:${fw} ${u(fs)}/1 Inter,sans-serif;color:${col};font-variant-numeric:tabular-nums">00:00</span></div>`}
  if(s.spin){const[cx,cy,r]=s.spin;h+=`<svg class="ov" style="${box(cx-r-20,cy-r-20,cx+r+20,cy+r+20)}" viewBox="0 0 ${2*r+40} ${2*r+40}"><circle cx="${r+20}" cy="${r+20}" r="${r}" fill="none" stroke="#eef5fc" stroke-width="26"/><circle cx="${r+20}" cy="${r+20}" r="${r-6}" fill="none" stroke="#e1ecf5" stroke-width="14"/><g class="spin"><path d="M${r+20} 20 A${r} ${r} 0 0 1 ${2*r+20} ${r+20}" fill="none" stroke="#4f87b0" stroke-width="13" stroke-linecap="round"/></g></svg>`}
  if(s.surround){
   const cam=[['Front',120,596,1012,252],['Rear',1160,596,1012,252],['Left',120,956,1012,260],['Right',1160,956,1012,260]];
-  const tile=(c,x0,y0,x1,y1)=>{const[n,sx,sy,sw,sh]=c;return `<div class="cam" style="${box(x0,y0,x1,y1)};background-size:${W/sw*100}% ${H/sh*100}%;background-position:${sx/(W-sw)*100}% ${sy/(H-sh)*100}%"><span class="chip">${n}</span></div>`};
+  const tile=(c,x0,y0,x1,y1)=>{const[n,sx,sy,sw,sh]=c;return `<div class="cam" style="${box(x0,y0,x1,y1)};background-size:${W/sw*100}% ${H/sh*100}%;background-position:${sx/(W-sw)*100}% ${sy/(H-sh)*100}%"><span class="chip">${esc(tr(n))}</span></div>`};
   if(s.surround===4){const g=14,mx=(92+2200)/2,my=(252+1380)/2;h+=tile(cam[0],92,252,mx-g,my-g)+tile(cam[1],mx+g,252,2200,my-g)+tile(cam[2],92,my+g,mx-g,1380)+tile(cam[3],mx+g,my+g,2200,1380)}
   else h+=tile(cam[0],92,252,2200,1380);
  }
@@ -141,6 +169,15 @@ function sampler(src){return smp[src]||(smp[src]=new Promise(res=>{const im=new 
 async function paintBg(layer,src){const x=await sampler(src);if(!x)return;
  const px=(a,b)=>{let r=0,g=0,bl=0;for(let k=-2;k<=2;k++){const d=x.getImageData(Math.max(0,Math.min(W-1,a)),Math.max(0,Math.min(H-1,b+k*6)),1,1).data;r+=d[0];g+=d[1];bl+=d[2]}return `rgb(${r/5|0},${g/5|0},${bl/5|0})`};
  layer.querySelectorAll('[data-bx]').forEach(el=>{const[x0,y0,x1,y1]=el.dataset.bx.split(',').map(Number),ym=(y0+y1)/2;el.style.background=`linear-gradient(90deg,${px(x0-3,ym)},${px((x0+x1)/2,y0-4)} 50%,${px(x1+3,ym)})`})}
+function textBoxes(id){
+ if(lang==='en')return '';
+ const src=id==='sg25'?'sg07':/^sg2[1-4]$/.test(id)?'sg20':id;
+ let rows=I18.screens[src]||[];
+ if(id==='sg25')rows=rows.filter(r=>!['Listening...','Tell me which service you need.',"Speak naturally. We're listening."].includes(r[4]));
+ return rows.map(([x0,y0,x1,y1,k,al,size,wt,col,ml])=>{const p=6;
+  return `<div class="ov" data-bx="${[x0-p,y0-p,x1+p,y1+p]}" style="${box(x0-p,y0-p,x1+p,y1+p)};background:#edf4fc;padding:0 ${u(p)};justify-content:${al==='c'?'center':al==='r'?'flex-end':'flex-start'}"><span class="tx${ml?' ml':''}" data-fit="${size}" style="font-size:${u(size)};font-weight:${lang==='zh'&&wt>=700?700:wt};color:${col};text-align:${al==='c'?'center':al==='r'?'right':'left'};letter-spacing:${lang==='en'?0:u(-.3)}">${esc(tr(k))}</span></div>`}).join('');
+}
+function fitText(layer){layer.querySelectorAll('.tx[data-fit]').forEach(el=>{let s=+el.dataset.fit,n=0;while(n++<14&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.parentNode.clientHeight+2)){s*=.93;el.style.fontSize=`calc(var(--u)*${s})`}})}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStart)/1000)):CD_TOTAL;
 
@@ -148,7 +185,7 @@ const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStar
 function render(id){
  const s=S[id];if(!s)return;
  const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
- next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);
+ next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);fitText(next);
  const im=next.querySelector('img');
  const go=()=>{next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
@@ -182,7 +219,7 @@ function act(go,label,rt){
  if(go.startsWith('via:'))return processing(go.slice(4),'tap',label,rt);
  goTo(go,'tap',label,rt);
 }
-function processing(target,via,label,rt){pendingVoice=pendingVoice||{text:label};goTo('sg25',via,label,rt);clearTimeout(tAuto);tAuto=setTimeout(()=>{pendingVoice=null;goTo(target,'auto')},1300)}
+function processing(target,via,label,rt){pendingVoice=pendingVoice||{text:tr(label)};goTo('sg25',via,label,rt);clearTimeout(tAuto);tAuto=setTimeout(()=>{pendingVoice=null;goTo(target,'auto')},1300)}
 /* 연구자가 고른 음성(오즈의 마법사 방식) */
 function voice(m){
  const ctx=S[cur]||{};let target=m.go;
@@ -192,9 +229,9 @@ function voice(m){
   pendingVoice={text:m.text};
   const say=document.querySelector('.layer.on [data-say]'),wv=document.querySelector('.layer.on [data-wave]');
   if(wv)wv.classList.remove('idle');
-  let i=0;const full=`“${m.text}”`;clearTimeout(tAuto);
+  const said=(SAY[m.go]||{})[lang]||m.text;pendingVoice={text:said};let i=0;const full=lang==='zh'?`“${said}”`:`“${said}”`;clearTimeout(tAuto);
   const tick=()=>{if(cur!=='sg07')return;if(say)say.textContent=full.slice(0,++i);if(i<full.length)tAuto=setTimeout(tick,38);else tAuto=setTimeout(()=>{
-   if(target==='retry'){pendingVoice=null;if(say)say.textContent='Sorry, I didn’t catch that.';tAuto=setTimeout(()=>{if(cur==='sg07'&&say)say.textContent='…'},1800);return}
+   if(target==='retry'){pendingVoice=null;if(say)say.textContent=ui('sorry');tAuto=setTimeout(()=>{if(cur==='sg07'&&say)say.textContent='…'},1800);return}
    if(target==='cancel'||target==='sg06'){pendingVoice=null;cdStart=0;goTo('sg06','voice',m.text);return}
    if(['sg01','sg05','sg15','sg16','sg14'].includes(target)){pendingVoice=null;goTo(target,'voice',m.text);return}
    processing(target,'voice',m.text)},650)};
@@ -233,6 +270,11 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!demo&&(!conn||!conn.open)&&lastCode)connect(lastCode,true)}});
 function setDot(ok){$('#st').className=ok?'ok':''}
+let afterLang=null,asked=false;
+function askLang(then){afterLang=then;$('#lang').classList.add('on')}
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;document.documentElement.lang=lang;
+ try{localStorage.setItem('sghmi.tab.lang',lang)}catch(x){}$('#lang').classList.remove('on');$('#wait').textContent=ui('wait');
+ send({t:'lang',lang,at:new Date().toISOString()});const f=afterLang;afterLang=null;if(f)f();else if(cur){const c=cur;cur=null;goTo(c,'pc')}});
 function enter(){$('#pair').style.display='none';$('#stage').classList.add('on');fit();wake();try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)}catch(e){}}
 function onData(m){
  if(!m||typeof m!=='object')return;
@@ -240,6 +282,8 @@ function onData(m){
  else if(m.t==='blank')blank();
  else if(m.t==='voice')voice(m);
  else if(m.t==='ping')send({t:'pong',n:m.n});
+ else if(m.t==='lang_reset')askLang();
+ else if(m.t==='set_lang'&&['en','ko','zh'].includes(m.lang)){lang=m.lang;document.documentElement.lang=lang;$('#wait').textContent=ui('wait');if(cur){const c=cur;cur=null;goTo(c,'pc')}}
 }
 function connect(c,silent){
  const msg=$('#msg'),go=$('#go');
@@ -249,7 +293,7 @@ function connect(c,silent){
  const open=()=>{
   conn=peer.connect('sghmi-'+c,{reliable:true});
   const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent='PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요';go.disabled=false}},9000);
-  conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:2})});
+  conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:3,lang});if(!asked){asked=true;askLang()}});
   conn.on('data',onData);
   conn.on('close',()=>{setDot(false);setTimeout(()=>connect(lastCode,true),1500)});
   conn.on('error',()=>setDot(false));
@@ -264,10 +308,14 @@ function connect(c,silent){
 }
 $('#go').addEventListener('click',()=>connect($('#code').value));
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('#code').value)});
-/* 주소 끝에 #preview=sg07 처럼 붙이면 그 화면을 바로 미리봐요 */
-{const m=location.hash.match(/preview=(sg\d\d)/);if(m&&S[m[1]]){demo=true;enter();if(S[m[1]].cd)cdStart=performance.now()-((+(location.hash.match(/t=(\d+)/)||[])[1])||0)*1000;if(m[1]==='sg25')pendingVoice={text:'Contact my insurer.'};goTo(m[1],'pc')}}
-/* 미리보기: PC 없이 흐름 확인. sg01에서 화면을 탭하면 충돌 상황이 시작돼요 */
-$('#demo').addEventListener('click',()=>{demo=true;enter();goTo('sg01','pc');S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];S.sg07.hot=[...S.sg07.hot,['Demo: say something',300,480,1990,1120,'demo-voice']]});
+/* 주소 끝에 #preview=sg07 처럼 붙이면 그 화면을 바로 미리봐요. &lang=zh|en|ko 로 언어를 고정할 수 있어요 */
+function demoSetup(){demo=true;S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];if(!S.sg07.hot.some(x=>x[5]==='demo-voice'))S.sg07.hot=[...S.sg07.hot,['Demo: say something',300,480,1990,1120,'demo-voice']]}
+function setLang(l){lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait')}
+{const m=location.hash.match(/preview=(sg\d\d)/),lm=location.hash.match(/lang=(en|ko|zh)/);
+ if(m&&S[m[1]]){demoSetup();enter();const id=m[1];
+  const start=()=>{if(S[id].cd)cdStart=performance.now()-((+(location.hash.match(/t=(\d+)/)||[])[1])||0)*1000;if(id==='sg25')pendingVoice={text:(SAY.sg09[lang])};goTo(id,'pc')};
+  if(lm){setLang(lm[1]);start()}else askLang(start)}}
+$('#demo').addEventListener('click',()=>{demoSetup();enter();askLang(()=>goTo('sg01','pc'))});
 }
 </script>
 </body></html>
