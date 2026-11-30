@@ -70,13 +70,13 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
-  <p>PC 실험 콘솔의 <b>태블릿 연결</b>에 뜬<br>6자리 코드를 입력하세요.</p>
+  <p id="pIntro"></p>
   <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
-  <button id="go">연결</button>
+  <button id="go"></button>
   <div id="msg"></div>
-  <button id="demo">연결 없이 화면 미리보기</button>
-  <div id="lsw"><span>Screen language</span><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div>
-  <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.<br>미리보기에서는 왼쪽 위 모서리를 길게 누르면 처음으로 돌아가요.</p>
+  <button id="demo"></button>
+  <div id="lsw"><span id="pLang"></span><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div>
+  <p style="font-size:13px" id="pFoot"></p>
 </div>
 <div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>请选择语言 · Choose your language<br>언어를 선택하세요</h2>
  <div class="opts"><button data-lang="zh">中文<span>Chinese</span></button><button data-lang="en">English<span>英语 · 영어</span></button><button data-lang="ko">한국어<span>Korean</span></button></div></div></div>
@@ -93,6 +93,19 @@ let lang='en';try{const l0=localStorage.getItem('sghmi.tab.lang');if(['en','ko',
 const UI={wait:{en:'Please wait',ko:'잠시 기다려 주세요',zh:'请稍候'},sec:{en:'sec',ko:'초',zh:'秒'},
  proc:{en:'Processing…',ko:'처리하고 있어요…',zh:'正在处理…'},procSub:{en:'Finding the right service for you.',ko:'알맞은 서비스를 찾고 있어요.',zh:'正在为您寻找合适的服务。'},
  procBody:{en:'Processing your request…',ko:'요청을 처리하고 있어요…',zh:'正在处理您的请求…'},sorry:{en:'Sorry, I didn’t catch that.',ko:'죄송해요, 잘 못 들었어요.',zh:'抱歉，我没听清。'}};
+const PAIR={
+ intro:{ko:'PC 실험 콘솔의 <b>태블릿 연결</b>에 뜬<br>6자리 코드를 입력하세요.',en:'Enter the 6-digit code shown under<br><b>Tablet link</b> on the PC console.',zh:'请输入 PC 实验控制台<br><b>平板连接</b>中显示的 6 位数字代码。'},
+ go:{ko:'연결',en:'Connect',zh:'连接'},
+ demo:{ko:'연결 없이 화면 미리보기',en:'Preview without connecting',zh:'不连接，直接预览画面'},
+ lang:{ko:'화면 언어',en:'Screen language',zh:'画面语言'},
+ foot:{ko:'홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.<br>미리보기에서는 왼쪽 위 모서리를 길게 누르면 처음으로 돌아가요.',en:'Add to Home Screen to open full screen without the address bar.<br>In preview, press and hold the top-left corner to start over.',zh:'添加到主屏幕后打开，可全屏显示、不显示地址栏。<br>预览时长按左上角可回到开头。'},
+ need6:{ko:'6자리 숫자를 입력하세요',en:'Enter 6 digits',zh:'请输入 6 位数字'},
+ connecting:{ko:'연결 중…',en:'Connecting…',zh:'正在连接…'},
+ notfound:{ko:'PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요',en:'Couldn’t find the PC. Check the code and the PC console.',zh:'找不到 PC。请检查代码和 PC 控制台。'},
+ nolib:{ko:'연결 라이브러리를 불러오지 못했어요',en:'Couldn’t load the connection library',zh:'无法加载连接组件'},
+ err:{ko:'연결 오류: ',en:'Connection error: ',zh:'连接错误：'}};
+const pt=k=>(PAIR[k]||{})[lang]||(PAIR[k]||{}).ko||'';
+function pairText(){const set=(id,k)=>{const e=document.getElementById(id);if(e)e.innerHTML=pt(k)};set('pIntro','intro');set('go','go');set('demo','demo');set('pLang','lang');set('pFoot','foot');document.title=lang==='zh'?'Safe Guard HMI · 平板':lang==='en'?'Safe Guard HMI · Tablet':'Safe Guard HMI · 태블릿'}
 const ui=k=>(UI[k]||{})[lang]||(UI[k]||{}).en||'';
 const tr=k=>lang==='en'?String(k).replace(/\.big$/,''):((I18.tr[k]||{})[lang]||String(k).replace(/\.big$/,''));
 const SAY={sg08:{en:'Call 119.',ko:'119 불러 주세요.',zh:'请拨打 119。'},sg09:{en:'Contact my insurer.',ko:'보험사에 연결해 주세요.',zh:'帮我联系保险公司。'},
@@ -277,7 +290,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function setDot(ok){$('#st').className=ok?'ok':''}
 let afterLang=null,asked=false;
 function askLang(then){if(then)then()}
-function markLang(){document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
+function markLang(){pairText();document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
 function switchLang(l,via){if(!['en','ko','zh'].includes(l)||l===lang)return;lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');try{localStorage.setItem('sghmi.tab.lang',l)}catch(x){}markLang();
  send({t:'lang',lang:l,via:via||'participant',screen:cur||'',at:new Date().toISOString()});if(cur)render(cur,true)}
 $('#lsw').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)switchLang(b.dataset.l,'participant')});
@@ -296,12 +309,12 @@ function onData(m){
 }
 function connect(c,silent){
  const msg=$('#msg'),go=$('#go');
- c=String(c||'').replace(/\D/g,'');if(c.length!==6){if(!silent)msg.textContent='6자리 숫자를 입력하세요';return}
+ c=String(c||'').replace(/\D/g,'');if(c.length!==6){if(!silent)msg.textContent=pt('need6');return}
  lastCode=c;try{localStorage.setItem('sghmi.tab.code',c)}catch(e){}
- go.disabled=true;msg.style.color='#6b7684';msg.textContent='연결 중…';
+ go.disabled=true;msg.style.color='#6b7684';msg.textContent=pt('connecting');
  const open=()=>{
   conn=peer.connect('sghmi-'+c,{reliable:true});
-  const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent='PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요';go.disabled=false}},9000);
+  const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent=pt('notfound');go.disabled=false}},9000);
   conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:3,lang});});
   conn.on('data',onData);
   conn.on('close',()=>{setDot(false);setTimeout(()=>connect(lastCode,true),1500)});
@@ -309,10 +322,10 @@ function connect(c,silent){
  };
  if(peer&&!peer.destroyed&&peer.open){open();return}
  try{peer&&peer.destroy()}catch(e){}
- if(typeof Peer==='undefined'){msg.style.color='#f04452';msg.textContent='연결 라이브러리를 불러오지 못했어요';go.disabled=false;return}
+ if(typeof Peer==='undefined'){msg.style.color='#f04452';msg.textContent=pt('nolib');go.disabled=false;return}
  peer=new Peer();
  peer.on('open',open);
- peer.on('error',err=>{setDot(false);go.disabled=false;msg.style.color='#f04452';msg.textContent=err&&err.type==='peer-unavailable'?'PC를 찾지 못했어요. 코드를 확인하세요':'연결 오류: '+((err&&err.type)||'')});
+ peer.on('error',err=>{setDot(false);go.disabled=false;msg.style.color='#f04452';msg.textContent=err&&err.type==='peer-unavailable'?pt('notfound'):pt('err')+((err&&err.type)||'')});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
 }
 $('#go').addEventListener('click',()=>connect($('#code').value));
