@@ -195,18 +195,21 @@ const FEATURED = [
     title:"포뮬러 조향계를 설계하고, 가공비를 다시 짰어요",
     stat:"−23.9%", cap:"BOM 기준 가공비 389만원 → 296만원 (−23.9%)",
     desc:"학생 포뮬러 LEF-26의 너클·힌지·캠버심을 NX로 설계하고 CNC·레이저 가공 발주를 총괄했어요. 신규 가공업체를 직접 찾아 계약했어요.",
-    role:["조향·서스펜션 부품 설계, 가공 발주 총괄","Siemens NX"], need:"차량 앞바퀴 조향부 클로즈업 또는 NX 어셈블리 렌더" },
+    role:["조향·서스펜션 부품 설계, 가공 발주 총괄","Siemens NX"], need:"차량 앞바퀴 조향부 클로즈업 또는 NX 어셈블리 렌더",
+    img:"img/lighton.jpg", alt:"라이트온 팀원들이 젖은 서킷 위 포뮬러 두 대 앞에서 찍은 단체사진", pos:"50% 60%" },
   { no:"02", slug:"reboot", name:"Reboot", tags:["2026","기구 · PCB","의료기기"],
     title:"파킨슨 환자의 첫걸음을 돕는 스마트 지팡이",
     awards:["홍익대 창의적 종합설계경진대회 2위 (창의상)","고려대 주관 컨소시엄 예선 우수상","공학페스티벌 특별상 (한국이공학진흥원장상)"],
     desc:"사용자별 IMU 데이터를 받는 의료용 지팡이예요. 키에 맞춰 늘어나는 길이 조절 기구와 반으로 열리는 손잡이를 설계하고, 센서 보드 PCB 아트웍을 맡았어요.",
-    role:["길이 조절 기구 · 분할형 손잡이 · 센서 보드 PCB","Fusion 360 · KiCad"], need:"지팡이 전체 실물 사진 (사람 없이, 흰 배경)" },
+    role:["길이 조절 기구 · 분할형 손잡이 · 센서 보드 PCB","Fusion 360 · KiCad"], need:"지팡이 전체 실물 사진 (사람 없이, 흰 배경)",
+    img:"img/reboot.jpg", alt:"사용자 발 옆에 놓인 Reboot 스마트 지팡이, 내부 회로와 LED가 보이는 손잡이", pos:"35% 50%" },
   { no:"03", slug:"atom", name:"ATOM", tags:["2025–26","임원진","메이커 동아리"],
     title:"160명 메이커 동아리를 운영하면서 만든 것들",
     cap:"2025 관리부장 · 2026 기술부장",
     list:["하모닉 드라이브 6축 로봇팔 (자체 설계 감속기, 진행 중)","ALP 17자유도 강아지형 로봇 (KRoC 2027 RED Show 출품)","4족 보행 로봇개 (실리콘 발바닥 주조로 보행 안정화)","ATOM Car (ROS 2 자율주행)","SLAM Bot (Orange Pi 5 + YDLidar, Nav2)","LeRobot 로봇팔 + 모방학습","3D 프린터 직접 제작","로켓단 (라이트온 × 아톰, R2SK 2026)"],
     desc:"방학마다 팀 프로젝트를 기획하고 직접 만들었어요. 운영진으로 동아리 활동을 꾸리면서 로봇·자율주행·로켓 프로젝트를 이어 왔어요.",
-    role:["동아리 운영 · 프로젝트 기획과 제작","SolidWorks · Fusion 360 · ROS 2"], need:"동아리 프로젝트 결과물 모음 사진 (사람 없이)" },
+    role:["동아리 운영 · 프로젝트 기획과 제작","SolidWorks · Fusion 360 · ROS 2"], need:"동아리 프로젝트 결과물 모음 사진 (사람 없이)",
+    img:"img/atom.jpg", alt:"강의실을 가득 채운 ATOM 동아리원들이 노트북으로 세션을 듣는 모습", pos:"50% 50%" },
   { no:"04", slug:"wafer", name:"Pre-Aligner", tags:["2026.1학기","캡스톤","반도체 장비"],
     title:"이송 암 하나로 웨이퍼 정렬까지",
     stat:"1/10", cap:"산업용($30,000) 대비 약 1/10 비용",
@@ -310,7 +313,7 @@ document.getElementById("work").innerHTML=FEATURED.map(p=>`
       <p>${esc(p.desc)}</p>
       <dl class="role"><div><dt>맡은 일</dt><dd>${esc(p.role[0])}</dd></div><div><dt>도구</dt><dd>${esc(p.role[1])}</dd></div></dl>
     </div>
-    <div class="pic rv"><div class="need"><b>들어갈 이미지</b>${esc(p.need)}</div></div>
+    <div class="pic rv">${p.img?`<img src="${p.img}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="object-position:${p.pos||"50% 50%"}">`:`<div class="need"><b>들어갈 이미지</b>${esc(p.need)}</div>`}</div>
   </section>`).join("");
 
 const wins=AWARDS.filter(a=>a[4]===1).length;
