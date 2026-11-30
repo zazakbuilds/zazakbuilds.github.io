@@ -382,7 +382,7 @@ a.card.lk{display:flex;flex-direction:column;transition:transform .2s,background
 .steps{padding:0}
 p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-height:1.8}
 .math{margin:0 0 20px;padding:18px 22px;background:#f8f9fa;border:1px solid var(--line);border-radius:16px;font:600 16px/1.7 "SF Mono",Menlo,Consolas,Pretendard,monospace;color:var(--ink);overflow-x:auto;white-space:pre}
-.insight{margin:0 0 22px;padding:18px 22px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:0 16px 16px 0;font-size:16.5px;line-height:1.75;color:var(--ink);max-width:860px}.insight b{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}
+.insight{margin:0 0 22px;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:14.5px;line-height:1.7;color:var(--ink);max-width:860px}.insight b{display:block;font-size:13px;font-weight:800;color:var(--blue);margin-bottom:6px}
 dl.spec{margin:0 0 20px;border-top:2px solid var(--ink);max-width:820px}dl.spec div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}dl.spec dt{color:var(--mute);font-weight:700;font-size:15px}dl.spec dd{margin:0;font-weight:600;font-size:16px}
 @media(max-width:600px){dl.spec div{grid-template-columns:96px minmax(0,1fr);gap:10px}}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 24px}.figs figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}.figs img{display:block;width:100%;height:240px;object-fit:contain}.figs figcaption{margin-top:8px;font-size:13.5px;color:var(--mute);line-height:1.5}
