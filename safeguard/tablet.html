@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
 #press{position:absolute;pointer-events:none;border-radius:calc(var(--u)*26);background:rgba(16,40,70,.16);opacity:0;transition:opacity .12s}
 #press.on{opacity:1;transition:none}
 #wait{color:#4e5968;font-size:16px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#st{position:fixed;right:10px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#f04452;opacity:.7;z-index:6}
+#st{position:fixed;left:10px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#f04452;opacity:.7;z-index:6}
 #st.ok{background:#03b26c;opacity:.3}
 /* 음성 파형 */
 .wave{justify-content:center;gap:calc(var(--u)*25)}
@@ -48,6 +48,9 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
 @keyframes sp{to{transform:rotate(360deg)}}
 .cam{position:absolute;border-radius:calc(var(--u)*18);background-image:url(screens/sg16.jpg);background-repeat:no-repeat;pointer-events:none;overflow:hidden}
 .chip{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*22);background:#24425f;color:#fff;font:700 calc(var(--u)*34)/1 Inter,sans-serif;padding:calc(var(--u)*14) calc(var(--u)*36);border-radius:calc(var(--u)*10)}
+#lsw{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*4);z-index:3;display:flex;gap:calc(var(--u)*4);padding:calc(var(--u)*4);border-radius:999px;background:rgba(255,255,255,.72);box-shadow:0 2px 10px rgba(21,43,66,.15);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
+#lsw button{border:0;background:transparent;color:#41566b;border-radius:999px;font:600 calc(var(--u)*24)/1 "Noto Sans SC",Pretendard,Inter,sans-serif;padding:calc(var(--u)*9) calc(var(--u)*24);min-width:calc(var(--u)*86)}
+#lsw button.on{background:#152b42;color:#fff}
 #lang{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef5fd,#cfe1f3);color:#152b42;touch-action:auto}
 #lang.on{display:flex}
 #lang .box{display:flex;flex-direction:column;align-items:center;gap:28px;padding:24px;text-align:center}
@@ -75,7 +78,7 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 </div>
 <div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>请选择语言 · Choose your language<br>언어를 선택하세요</h2>
  <div class="opts"><button data-lang="zh">中文<span>Chinese</span></button><button data-lang="en">English<span>英语 · 영어</span></button><button data-lang="ko">한국어<span>Korean</span></button></div></div></div>
-<div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div></div></div>
+<div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div><div id="lsw"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div></div></div>
 <div id="st"></div>
 <script src="peerjs.min.js"></script>
 <script src="i18n.js"></script>
@@ -84,7 +87,7 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 const $=s=>document.querySelector(s);
 const W=2290,H=1600;
 const I18=window.SG_I18N||{tr:{},screens:{}};
-let lang='en';
+let lang='en';try{const l0=localStorage.getItem('sghmi.tab.lang');if(['en','ko','zh'].includes(l0))lang=l0}catch(e){}
 const UI={wait:{en:'Please wait',ko:'잠시 기다려 주세요',zh:'请稍候'},sec:{en:'sec',ko:'초',zh:'秒'},
  proc:{en:'Processing…',ko:'처리하고 있어요…',zh:'正在处理…'},procSub:{en:'Finding the right service for you.',ko:'알맞은 서비스를 찾고 있어요.',zh:'正在为您寻找合适的服务。'},
  procBody:{en:'Processing your request…',ko:'요청을 처리하고 있어요…',zh:'正在处理您的请求…'},sorry:{en:'Sorry, I didn’t catch that.',ko:'죄송해요, 잘 못 들었어요.',zh:'抱歉，我没听清。'}};
@@ -182,13 +185,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStart)/1000)):CD_TOTAL;
 
 /* ---------- 화면 전환 ---------- */
-function render(id){
+function render(id,quiet){
  const s=S[id];if(!s)return;
  const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
  next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);fitText(next);
  const im=next.querySelector('img');
  const go=()=>{next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
+  if(!quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
  if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=go}
  $('#wait').style.display='none';
 }
@@ -251,6 +254,7 @@ setInterval(()=>{
 /* ---------- 터치 ---------- */
 let corner=null;
 $('#stage').addEventListener('pointerdown',e=>{
+ if(e.target.closest('#lsw'))return;
  e.preventDefault();
  if(e.clientX<90&&e.clientY<90){clearTimeout(corner);corner=setTimeout(()=>{if(demo){blank();goTo('sg01','pc')}},1500)}
  if(!cur)return;
@@ -271,7 +275,11 @@ async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!demo&&(!conn||!conn.open)&&lastCode)connect(lastCode,true)}});
 function setDot(ok){$('#st').className=ok?'ok':''}
 let afterLang=null,asked=false;
-function askLang(then){afterLang=then;$('#lang').classList.add('on')}
+function askLang(then){if(then)then()}
+function markLang(){document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
+function switchLang(l,via){if(!['en','ko','zh'].includes(l)||l===lang)return;lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');try{localStorage.setItem('sghmi.tab.lang',l)}catch(x){}markLang();
+ send({t:'lang',lang:l,via:via||'participant',screen:cur||'',at:new Date().toISOString()});if(cur)render(cur,true)}
+$('#lsw').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)switchLang(b.dataset.l,'participant')});
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;document.documentElement.lang=lang;
  try{localStorage.setItem('sghmi.tab.lang',lang)}catch(x){}$('#lang').classList.remove('on');$('#wait').textContent=ui('wait');
  send({t:'lang',lang,at:new Date().toISOString()});const f=afterLang;afterLang=null;if(f)f();else if(cur){const c=cur;cur=null;goTo(c,'pc')}});
@@ -282,8 +290,8 @@ function onData(m){
  else if(m.t==='blank')blank();
  else if(m.t==='voice')voice(m);
  else if(m.t==='ping')send({t:'pong',n:m.n});
- else if(m.t==='lang_reset')askLang();
- else if(m.t==='set_lang'&&['en','ko','zh'].includes(m.lang)){lang=m.lang;document.documentElement.lang=lang;$('#wait').textContent=ui('wait');if(cur){const c=cur;cur=null;goTo(c,'pc')}}
+ else if(m.t==='lang_reset'){}
+ else if(m.t==='set_lang')switchLang(m.lang,'researcher');
 }
 function connect(c,silent){
  const msg=$('#msg'),go=$('#go');
@@ -293,7 +301,7 @@ function connect(c,silent){
  const open=()=>{
   conn=peer.connect('sghmi-'+c,{reliable:true});
   const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent='PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요';go.disabled=false}},9000);
-  conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:3,lang});if(!asked){asked=true;askLang()}});
+  conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:3,lang});});
   conn.on('data',onData);
   conn.on('close',()=>{setDot(false);setTimeout(()=>connect(lastCode,true),1500)});
   conn.on('error',()=>setDot(false));
@@ -310,7 +318,8 @@ $('#go').addEventListener('click',()=>connect($('#code').value));
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('#code').value)});
 /* 주소 끝에 #preview=sg07 처럼 붙이면 그 화면을 바로 미리봐요. &lang=zh|en|ko 로 언어를 고정할 수 있어요 */
 function demoSetup(){demo=true;S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];if(!S.sg07.hot.some(x=>x[5]==='demo-voice'))S.sg07.hot=[...S.sg07.hot,['Demo: say something',300,480,1990,1120,'demo-voice']]}
-function setLang(l){lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait')}
+function setLang(l){lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');markLang()}
+document.documentElement.lang=lang;markLang();$('#wait').textContent=ui('wait');
 {const m=location.hash.match(/preview=(sg\d\d)/),lm=location.hash.match(/lang=(en|ko|zh)/);
  if(m&&S[m[1]]){demoSetup();enter();const id=m[1];
   const start=()=>{if(S[id].cd)cdStart=performance.now()-((+(location.hash.match(/t=(\d+)/)||[])[1])||0)*1000;if(id==='sg25')pendingVoice={text:(SAY.sg09[lang])};goTo(id,'pc')};

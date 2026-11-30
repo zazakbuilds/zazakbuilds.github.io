@@ -251,7 +251,7 @@ const VOICE=[['119 불러줘','Call 119.','sg08'],['보험사 연결해줘','Con
 const SITU=[['sg01','자율주행 중'],['sg02','충돌 발생'],['sg04','판정: 사고 아님'],['sg03','판정: 사고 확인']];
 function onTab(m){
  if(!m||typeof m!=='object')return;
- if(m.t==='lang'&&m.lang){tabLang=m.lang;pushFeed({k:'lang',btn:LANGN[m.lang]||m.lang});const s0=ses();if(s0&&s0.status==='진행중'){upd(s0,{lang:m.lang});w(()=>db.doc('participants/'+s0.pid).update({lang:m.lang}).catch(()=>{}));logEv(s0,{kind:'language',screen:'',button:m.lang})}soft();return}
+ if(m.t==='lang'&&m.lang){tabLang=m.lang;pushFeed({k:'lang',btn:(LANGN[m.lang]||m.lang)+(m.via==='researcher'?' (연구자)':m.via==='participant'?' (참가자)':'')});const s0=ses();if(s0&&s0.status==='진행중'){upd(s0,{lang:m.lang});w(()=>db.doc('participants/'+s0.pid).update({lang:m.lang}).catch(()=>{}));logEv(s0,{kind:'language',screen:m.screen||'',button:m.lang,via:m.via||''})}soft();return}
  if(m.t==='hello'&&m.lang&&m.lang!=='en')tabLang=m.lang;
  if(m.t==='shown'&&m.id){if(m.id!==tabCur)tapDots=[];tabCur=m.id}
  if(m.t==='nav'&&m.to){if(m.to==='sg01'&&m.from&&m.from!=='sg01')csend({cmd:'resume'});if(m.from==='sg04'&&m.to==='sg05')csend({cmd:'hold'});tapDots=[];tabCur=m.to;pushFeed({k:'nav',id:m.from,to:m.to,via:m.via,btn:m.target})}
@@ -370,7 +370,7 @@ function flash(){const e=document.querySelector('.woz');if(e){e.classList.remove
 const FEEDTXT=f=>f.k==='tap'?`<b>터치</b> ${esc(f.id||'')} · ${f.btn?`<b class="hl">${esc(f.btn)}</b>`:'<span class="mute">버튼 밖</span>'} · ${fmtRT(f.rt)}`:f.k==='nav'?`<span class="mute">화면</span> ${esc(f.id||'')} → <b>${esc(f.to)}</b> ${f.via==='auto'?'<span class="mute">(자동)</span>':f.via==='voice'?'<span class="mute">(음성)</span>':''}`:f.k==='lang'?`<b>언어 선택</b> ${esc(f.btn)}`:f.k==='carla'?`<b style="color:var(--warn)">CARLA</b> ${esc(f.btn)}`:f.k==='voice'?`<b>음성 전달</b> “${esc(f.btn)}”`:`<span class="mute">연구자가 표시</span> <b>${esc(f.to)}</b>`;
 function woz(s){
  const cb=curBlock(s),dis=cb&&tabOk?'':'disabled';
- return `<section class="card woz"><div class="bh"><h3 style="margin:0">참가자 화면 조종</h3><span class="pill"><span class="dot ${tabOk?'on':'off'}"></span>${tabOk?(tabCur?`지금 태블릿: <b>${esc(tabCur)}</b> ${esc(scr(tabCur).name)}`:'태블릿: 빈 화면'):'태블릿 미연결'}</span>${tabOk?`<span class="pill">언어: <b>${esc(LANGN[s.lang||tabLang]||'선택 전')}</b></span><button class="chip" data-act="tlang">언어 다시 고르기</button>`:''}</div>
+ return `<section class="card woz"><div class="bh"><h3 style="margin:0">참가자 화면 조종</h3><span class="pill"><span class="dot ${tabOk?'on':'off'}"></span>${tabOk?(tabCur?`지금 태블릿: <b>${esc(tabCur)}</b> ${esc(scr(tabCur).name)}`:'태블릿: 빈 화면'):'태블릿 미연결'}</span>${tabOk?`<span class="pill">언어: <b>${esc(LANGN[s.lang||tabLang]||'선택 전')}</b></span>${['en','zh','ko'].map(l=>`<button class="chip ${(s.lang||tabLang||'en')===l?'on':''}" data-act="tlang" data-v="${l}">${LANGN[l]}</button>`).join('')}`:''}</div>
   <div class="row" style="margin-top:10px"><span class="small mute" style="width:72px">상황</span>${SITU.map(([id,l])=>`<button class="big" data-act="tgo" data-id="${id}" ${dis}>${esc(l)}</button>`).join('')}<button class="big" data-act="blank" ${dis}>빈 화면</button></div>
   <div class="row" style="margin-top:8px"><span class="small mute" style="width:72px">CARLA</span>${carlaOk?`<span class="pill"><span class="dot on"></span><span data-carla-st>${esc(carlaTxt())}</span></span><button class="big" data-act="carla" data-v="rear_end">후방 추돌 만들기</button><button class="big" data-act="carla" data-v="hold">차 세우기</button><button class="big" data-act="carla" data-v="resume">자율주행 재개</button><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-carla-auto ${carlaAuto?'checked':''} style="width:20px;min-height:0">충돌 나면 아이패드에 sg02 자동 표시</label>`:`<span class="small mute">연결 안 됨 · 시뮬레이터 PC에서 <code>python bridge/carla_bridge.py</code> 실행 후 오른쪽 위 <b>CARLA 연결</b></span>`}</div>
   <div class="row" style="margin-top:8px"><span class="small mute" style="width:72px">참가자 말</span>${VOICE.map(([l],i)=>`<button class="big voice" data-act="tvoice" data-v="${i}" ${dis}>${esc(l)}</button>`).join('')}</div>
@@ -507,7 +507,7 @@ document.addEventListener('click',e=>{
  else if(a==='mark'&&s){const st=s.runs?.[bk]?.start;upd(s,{markers:[...(s.markers||[]),{bk,label:b.dataset.v,at:nowI(),t:st?Date.now()-Date.parse(st):null}]});toast(b.dataset.v+' 마커 추가');csend({cmd:'mark',label:b.dataset.v,bk})}
  else if(a==='show'&&s)show(s,bk,id);
  else if(a==='blank'&&s){tabBlank();tabCur=''}
- else if(a==='tlang'){if(tsend({t:'lang_reset'}))toast('아이패드에 언어 선택 화면을 띄웠어요')}
+ else if(a==='tlang'){if(tsend({t:'set_lang',lang:b.dataset.v}))toast('아이패드 언어를 '+LANGN[b.dataset.v]+'(으)로 바꿨어요')}
  else if(a==='carla'){if(csend({cmd:b.dataset.v}))toast({rear_end:'뒤차가 다가가요… 충돌하면 자동으로 sg02',hold:'차를 세웠어요',resume:'자율주행을 다시 시작했어요'}[b.dataset.v]||'전송');else toast('CARLA 브리지가 연결돼 있지 않아요');if(s&&s.status==='진행중')logEv(s,{kind:'researcher_carla',bk:curBlock(s)||'',screen:tabCur,button:b.dataset.v})}
  else if(a==='tgo'&&s){const cb=curBlock(s);if(cb)show(s,cb,id)}
  else if(a==='tvoice'&&s){const v=VOICE[+b.dataset.v];if(v&&tsend({t:'voice',text:v[1],go:v[2]})){toast('태블릿에 음성 전달: '+v[0]);logEv(s,{kind:'voice',bk:curBlock(s)||'',screen:tabCur,button:v[1]});pushFeed({k:'voice',btn:v[0]});soft()}else toast('태블릿이 연결돼 있지 않아요')}
