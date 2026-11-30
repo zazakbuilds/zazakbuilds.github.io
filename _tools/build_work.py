@@ -92,28 +92,37 @@ dict(
  ]),
 # ───────────────────────── 03 ATOM
 dict(
- slug="atom", no="03", name="ATOM", kicker="메이커 동아리 · 임원진", period="2025–26",
+ slug="atom", no="03", name="ATOM", kicker="메이커 동아리 · 임원진", period="2024–26",
  tagline="메이커 동아리 운영과 팀 프로젝트",
- intro="홍익대 중앙 메이커 동아리 ATOM에서 2025년 관리부장, 2026년 기술부장을 맡았어요. 방학마다 팀 프로젝트를 기획하고 직접 만들면서 로봇·자율주행·로켓 프로젝트를 이어 왔어요.",
+ intro="홍익대 중앙 메이커 동아리 ATOM에서 2025년 관리부장, 2026년 기술부장을 맡았어요. 방학마다 팀 프로젝트를 기획하고 직접 만들었어요. 아래는 동아리에서 만든 프로젝트들이에요.",
  img="atom.jpg", alt="강의실을 가득 채운 ATOM 동아리원들이 노트북으로 세션을 듣는 모습",
  cap="ATOM 세션",
  role="동아리 운영 · 프로젝트 기획과 제작",
- links=[], awards=["2025 관리부장","2026 기술부장"],
- chips=["SolidWorks","Fusion 360","ROS 2","Nav2","Orange Pi 5","LeRobot","3D 프린팅"],
+ links=[("GitHub · atom_car ↗","https://github.com/zazakbuilds/atom_car"),("GitHub · Quadruped-Robot_ras5 ↗","https://github.com/zazakbuilds/Quadruped-Robot_ras5")],
+ awards=["2025 관리부장","2026 기술부장"],
+ chips=["SolidWorks","Fusion 360","ROS 2","Nav2","Raspberry Pi 5","Orange Pi 5","LeRobot","3D 프린팅"],
  arch=None,
  sections=[
   dict(h="운영", lead="",
    blocks=[("cards",[("2025","관리부장","동아리 살림과 운영을 맡았어요."),("2026","기술부장","기술 세션과 프로젝트를 이끌었어요."),("Vacation","방학 팀 프로젝트","방학마다 팀 프로젝트를 기획하고 함께 만들었어요.")])]),
-  dict(h="프로젝트", lead="",
-   blocks=[("cards",[
-     ("Robot arm","하모닉 드라이브 6축 로봇팔","감속기를 자체 설계하고 있어요. 진행 중."),
-     ("Quadruped","ALP 17자유도 강아지형 로봇","KRoC 2027 RED Show에 출품했어요."),
-     ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요."),
-     ("Autonomy","ATOM Car","ROS 2 기반 자율주행 차량."),
-     ("Autonomy","SLAM Bot","Orange Pi 5 + YDLidar, Nav2."),
-     ("Learning","LeRobot 로봇팔","모방학습으로 동작을 가르쳤어요."),
-     ("Fabrication","3D 프린터 직접 제작","프린터를 직접 만들었어요."),
-     ("Rocket","로켓단","라이트온 × 아톰, R2SK 2026 출전.")])]),
+  dict(h="하모닉 드라이브 6축 로봇팔", lead="NEMA 17 스테퍼와 3D 프린팅 하모닉 드라이브로 만드는 6축 로봇팔이에요. 진행 중이에요.",
+   blocks=[("spec",[("상태","제작 중"),("감속기","3D 프린팅 하모닉 드라이브 (자체 설계)"),("구동","NEMA 17 스테퍼 × 6"),("제어 보드","BTT Octopus + TMC2209"),("소프트웨어","Arduino 펌웨어 + C# GUI, 역기구학 직접 구현")])]),
+  dict(h="ALP 17자유도 강아지형 로봇", lead="17자유도 강아지형 로봇이에요. KRoC 2027 RED Show(KROS RED Awards)에 출품했어요.",
+   blocks=[("spec",[("자유도","17"),("출품","KRoC 2027 RED Show"),("결과 발표","2027년 2월")])]),
+  dict(h="4족 보행 로봇개", lead="Raspberry Pi 5로 움직이는 서보 기반 4족 로봇이에요. 실리콘 발바닥을 직접 주조해 보행을 안정화했어요.",
+   blocks=[("spec",[("시기","2025 겨울"),("구동","서보 10개, PCA9685 16채널 서보 드라이버"),("다리","상완 10cm · 하완 10.5cm, 역기구학 직접 유도"),("보행","베지어 곡선 보행 궤적, 계단 보행 로직"),("조종","웹 조이스틱 (Flask), 카메라 스트리밍"),("발바닥","실리콘 몰드 주조")]),
+           ("links",[("GitHub · Quadruped-Robot_ras5 ↗","https://github.com/zazakbuilds/Quadruped-Robot_ras5")])]),
+  dict(h="ATOM Car", lead="ROS 2로 지도를 만들고 스스로 목적지까지 가는 소형 자율주행 차량이에요.",
+   blocks=[("spec",[("구성","micro-ROS 모터 보드 + 라이다 + IMU"),("위치 추정","IMU 상보 필터 + robot_localization (EKF)"),("지도 작성","Cartographer, GMapping"),("주행","Nav2 (DWB · TEB 컨트롤러), 다중 로봇 설정"),("패키지","bringup · ctrl · description(URDF) · lidar · nav")]),
+           ("links",[("GitHub · atom_car ↗","https://github.com/zazakbuilds/atom_car")])]),
+  dict(h="SLAM Bot", lead="Orange Pi 5와 YDLidar로 만든 SLAM 로봇이에요.",
+   blocks=[("spec",[("시기","2025 여름"),("컴퓨터","Orange Pi 5"),("센서","YDLidar"),("소프트웨어","ROS 2, Nav2")])]),
+  dict(h="LeRobot 로봇팔", lead="Hugging Face LeRobot 생태계의 3D 프린팅 로봇팔이에요. 사람이 리더 팔로 시연한 동작을 팔로워 팔이 모방학습으로 배워요.",
+   blocks=[("spec",[("시기","2024 겨울"),("팔","SO-101 (3D 프린팅)"),("데이터 수집","리더-팔로워 텔레오퍼레이션"),("학습","모방학습 (Python)")])]),
+  dict(h="CoreXY 3D 프린터", lead="동아리에서 3D 프린터를 직접 만들었어요.",
+   blocks=[("spec",[("시기","2025 여름"),("구조","CoreXY")])]),
+  dict(h="로켓단", lead="라이트온과 ATOM이 함께 꾸린 로켓 팀이에요.",
+   blocks=[("spec",[("대회","Race 2 Space Korea 2026 단축 시즌"),("과제","IPA/N₂O 액체엔진 PDR"),("설계 범위","연소실 · 인젝터 · 노즐"),("다음 목표","2027 대학생 로켓 발사대회 (NURA)")])]),
  ]),
 # ───────────────────────── 04 Pre-Aligner
 dict(
@@ -273,6 +282,8 @@ section.blk h2{margin:6px 0 10px;font-size:clamp(28px,3.6vw,42px);letter-spacing
 .steps li:not(:last-child):after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:800;z-index:1;background:#fff;border-radius:50%;width:14px;text-align:center;font-size:13px}
 .steps{padding:0}
 p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-height:1.8}
+dl.spec{margin:0 0 20px;border-top:2px solid var(--ink);max-width:820px}dl.spec div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}dl.spec dt{color:var(--mute);font-weight:700;font-size:15px}dl.spec dd{margin:0;font-weight:600;font-size:16px}
+@media(max-width:600px){dl.spec div{grid-template-columns:96px minmax(0,1fr);gap:10px}}
 figure.fig{margin:0 0 24px}figure.fig img{display:block;width:100%;border-radius:22px;background:var(--gray)}figure.fig figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
 .tbl{overflow-x:auto;margin:0 0 20px;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;min-width:520px}
@@ -320,6 +331,10 @@ def block(b):
         return '<div class="stats">' + "".join(f'<div><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in b[1]) + '</div>'
     if t == "steps":
         return '<ol class="steps">' + "".join(f'<li><b>{E(h)}</b><span>{E(s)}</span></li>' for h, s in b[1]) + '</ol>'
+    if t == "spec":
+        return '<dl class="spec">' + "".join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in b[1]) + '</dl>'
+    if t == "links":
+        return '<div class="chiprow">' + "".join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(l)}</a>' for l, u in b[1]) + '</div>'
     if t == "fig":
         return f'<figure class="fig"><img src="../../img/{E(b[1])}" alt="{E(b[2])}" loading="lazy" decoding="async"><figcaption>{E(b[2])}</figcaption></figure>'
     if t == "table":
