@@ -108,10 +108,10 @@ dict(
    blocks=[("cards",[("2025","관리부장","동아리 살림과 운영을 맡았어요."),("2026","기술부장","기술 세션과 프로젝트를 이끌었어요."),("Vacation","방학 팀 프로젝트","방학마다 팀 프로젝트를 기획하고 함께 만들었어요.")])]),
   dict(h="프로젝트", lead="카드를 누르면 프로젝트별 구성과 과정을 볼 수 있어요.",
    blocks=[("linkcards",[
-     ("Robot arm","하모닉 드라이브 6축 로봇팔","감속기를 자체 설계하고 있어요. 진행 중.","../atom-harmonic-arm/"),
+     ("Robot arm","하모닉 드라이브 6축 로봇팔","35:1 · 24:1 하모닉 감속기를 3D 프린팅으로 직접 설계.","../atom-harmonic-arm/"),
      ("Quadruped","ALP 17자유도 강아지형 로봇","KRoC 2027 RED Show에 출품했어요.","../atom-alp/"),
      ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요.","../atom-quadruped/"),
-     ("Companion","BMO","7인치 화면에 맞춰 다시 설계한 대화형 로봇.","../atom-bmo/"),
+     ("Companion","BMO","7인치 화면에 맞춰 다시 설계한 대화형 로봇. 팔 모델링 담당.","../atom-bmo/"),
      ("Autonomy","SLAM Bot","Orange Pi 5 + YDLIDAR, Cartographer, Nav2.","../atom-slambot/"),
      ("Learning","LeRobot 로봇팔","모방학습으로 동작을 가르쳤어요.","../atom-lerobot/"),
      ("Fabrication","CoreXY 3D 프린터","메인보드까지 직접 만든 ATOM 2호기.","../atom-corexy/"),
@@ -276,6 +276,7 @@ a.card.lk{display:flex;flex-direction:column;transition:transform .2s,background
 .steps li:not(:last-child):after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:800;z-index:1;background:#fff;border-radius:50%;width:14px;text-align:center;font-size:13px}
 .steps{padding:0}
 p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-height:1.8}
+.math{margin:0 0 20px;padding:18px 22px;background:#f8f9fa;border:1px solid var(--line);border-radius:16px;font:600 16px/1.7 "SF Mono",Menlo,Consolas,Pretendard,monospace;color:var(--ink);overflow-x:auto;white-space:pre}
 dl.spec{margin:0 0 20px;border-top:2px solid var(--ink);max-width:820px}dl.spec div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}dl.spec dt{color:var(--mute);font-weight:700;font-size:15px}dl.spec dd{margin:0;font-weight:600;font-size:16px}
 @media(max-width:600px){dl.spec div{grid-template-columns:96px minmax(0,1fr);gap:10px}}
 figure.fig{margin:0 0 24px}figure.fig img{display:block;width:100%;border-radius:22px;background:var(--gray)}figure.fig figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
@@ -325,6 +326,8 @@ def block(b):
         return '<div class="stats">' + "".join(f'<div><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in b[1]) + '</div>'
     if t == "steps":
         return '<ol class="steps">' + "".join(f'<li><b>{E(h)}</b><span>{E(s)}</span></li>' for h, s in b[1]) + '</ol>'
+    if t == "math":
+        return f'<div class="math">{E(b[1])}</div>'
     if t == "linkcards":
         return '<div class="cards">' + "".join(f'<a class="card lk" href="{E(u)}"><span class="k">{E(k)}</span><h3>{E(h)}</h3><p>{E(p)}</p><span class="more">자세히 보기 →</span></a>' for k, h, p, u in b[1]) + '</div>'
     if t == "spec":
@@ -398,7 +401,6 @@ def page(p, prev, nxt, back=("../../#work","← 포트폴리오")):
   {hero}
   {arch(p.get("arch"))}
   {secs}
-  {pager}
 </main>
 <footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
 <script>{JS}</script>
