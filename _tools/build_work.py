@@ -148,7 +148,6 @@ dict(
      ("Robot arm","하모닉 드라이브 6축 로봇팔","35:1 · 24:1 하모닉 감속기를 3D 프린팅으로 직접 설계.","../atom-harmonic-arm/"),
      ("Quadruped","ALP 17자유도 강아지형 로봇","KRoC 2027 RED Show에 출품했어요.","../atom-alp/"),
      ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요.","../atom-quadruped/"),
-     ("Companion","BMO","7인치 화면에 맞춰 다시 설계한 대화형 로봇. 팔 모델링 담당.","../atom-bmo/"),
      ("Autonomy","SLAM Bot","Orange Pi 5 + YDLIDAR, Cartographer, Nav2.","../atom-slambot/"),
      ("Learning","LeRobot 로봇팔","모방학습으로 동작을 가르쳤어요.","../atom-lerobot/"),
      ("Fabrication","CoreXY 3D 프린터","메인보드까지 직접 만든 ATOM 2호기.","../atom-corexy/"),
