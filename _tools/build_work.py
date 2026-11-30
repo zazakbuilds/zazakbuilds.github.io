@@ -352,6 +352,9 @@ figure.hero figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
 .col.thin .node{background:#fff}
 .node b{display:block;font-size:15px;letter-spacing:-.01em}
 .node span{display:block;font-size:13.5px;color:var(--sub);line-height:1.5;margin-top:2px}
+.flow.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.flow.many .col .h b:after{content:""}
+.archblk{margin-top:8px}
 .arrow{align-self:center;color:var(--mute);font-weight:800;font-size:18px;flex:none}
 .arch .note{margin:20px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
 .arch .note:before{content:"→ ";color:var(--blue)}
@@ -448,19 +451,25 @@ def block(b):
         head = "".join(f"<th>{E(h)}</th>" for h in b[1])
         rows = "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in r) + "</tr>" for r in b[2])
         return f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+    if t == "arch":
+        return arch(b[1], inline=True)
     raise ValueError(t)
 
-def arch(a):
+def arch(a, inline=False):
     if not a: return ""
     parts = []
+    many = len(a["cols"]) > 4
     for i, (tag, title, sub, nodes) in enumerate(a["cols"]):
         thin = " thin" if tag == "BLE" else ""
         nd = "".join(f'<div class="node"><b>{E(n)}</b><span>{E(s)}</span></div>' for n, s in nodes)
         parts.append(f'<div class="col{thin}"><div class="h"><b>{E(tag)}</b><strong>{E(title)}</strong><em>{E(sub)}</em></div>{nd}</div>')
-        if i < len(a["cols"]) - 1:
+        if i < len(a["cols"]) - 1 and not many:
             parts.append('<div class="arrow" aria-hidden="true">→</div>')
     note = f'<p class="note">{E(a["note"])}</p>' if a.get("note") else ""
-    return f'<section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">{E(a["title"])}</p><div class="flow">{"".join(parts)}</div>{note}</section>'
+    fl = "flow many" if many else "flow"
+    if inline:
+        return f'<div class="arch archblk"><h2>{E(a.get("label","구성도"))}</h2><p class="t">{E(a["title"])}</p><div class="{fl}">{"".join(parts)}</div>{note}</div>'
+    return f'<section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">{E(a["title"])}</p><div class="{fl}">{"".join(parts)}</div>{note}</section>'
 
 def page(p, prev, nxt, back=("../../#work","← 포트폴리오")):
     links = "".join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(l)}</a>' for l, u in p["links"])
