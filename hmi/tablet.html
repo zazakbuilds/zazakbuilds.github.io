@@ -7,25 +7,48 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Safe Guard HMI · 태블릿</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
-#pair{position:fixed;inset:0;background:#fff;color:#191f28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;touch-action:auto}
+#pair{position:fixed;inset:0;background:#fff;color:#191f28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;touch-action:auto;z-index:5}
 #pair h1{margin:0;font-size:28px;letter-spacing:-.03em}
 #pair p{margin:0;color:#6b7684;text-align:center;line-height:1.6}
 #code{font:800 44px/1 Pretendard,sans-serif;letter-spacing:.3em;text-align:center;width:320px;padding:16px 10px 16px 24px;border:2px solid #e5e8eb;border-radius:18px;outline:none;color:#191f28;-webkit-user-select:text;user-select:text}
 #code:focus{border-color:#3182f6}
-#go{font:700 19px Pretendard,sans-serif;background:#3182f6;color:#fff;border:0;border-radius:16px;padding:16px 48px;min-height:56px}
+#go,#demo{font:700 19px Pretendard,sans-serif;background:#3182f6;color:#fff;border:0;border-radius:16px;padding:16px 48px;min-height:56px}
+#demo{background:#f2f4f6;color:#333d4b;font-size:15px;padding:10px 20px;min-height:44px}
 #go:disabled{opacity:.4}
 #msg{min-height:24px;color:#f04452;font-weight:600}
-#stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
+#stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000}
 #stage.on{display:flex}
-#img{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain;display:none}
-#ph{display:none;flex-direction:column;align-items:center;gap:10px;color:#8b95a1;font-size:20px;text-align:center;padding:24px}
-#ph b{font:800 56px ui-monospace,Menlo,monospace;color:#fff}
-#wait{color:#4e5968;font-size:16px}
-#st{position:fixed;right:10px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#f04452;opacity:.7}
-#st.ok{background:#03b26c;opacity:.35}
+/* 화면 한 장 = 2290×1600 디자인 좌표. --u 는 디자인 1px 이 실제 몇 px 인지 */
+#frame{position:relative;aspect-ratio:2290/1600;width:min(100vw,calc(100vh*2290/1600));overflow:hidden;font-family:Inter,Pretendard,sans-serif;--u:.5px}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .22s ease}
+.layer.on{opacity:1}
+.layer img.base{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ov{position:absolute;pointer-events:none;display:flex;align-items:center}
+#press{position:absolute;pointer-events:none;border-radius:calc(var(--u)*26);background:rgba(16,40,70,.16);opacity:0;transition:opacity .12s}
+#press.on{opacity:1;transition:none}
+#wait{color:#4e5968;font-size:16px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#st{position:fixed;right:10px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#f04452;opacity:.7;z-index:6}
+#st.ok{background:#03b26c;opacity:.3}
+/* 음성 파형 */
+.wave{justify-content:center;gap:calc(var(--u)*25)}
+.wave i{display:block;width:calc(var(--u)*20);border-radius:calc(var(--u)*10);background:#5687ae;height:calc(var(--u)*40);animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.wave.idle i{animation-duration:2.2s;opacity:.55}
+.mic{position:absolute;border-radius:50%;pointer-events:none;border:calc(var(--u)*6) solid rgba(86,135,174,.35);animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.dots{justify-content:center;gap:calc(var(--u)*22)}
+.dots i{width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:50%;background:#5687ae;animation:dt 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(calc(var(--u)*-22));opacity:1}}
+.spin{animation:sp 1.1s linear infinite;transform-origin:50% 50%}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cam{position:absolute;border-radius:calc(var(--u)*18);background-image:url(screens/sg16.jpg);background-repeat:no-repeat;pointer-events:none;overflow:hidden}
+.chip{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*22);background:#24425f;color:#fff;font:700 calc(var(--u)*34)/1 Inter,sans-serif;padding:calc(var(--u)*14) calc(var(--u)*36);border-radius:calc(var(--u)*10)}
+@media (prefers-reduced-motion:reduce){.wave i,.dots i,.spin,.mic{animation:none}}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -33,67 +56,218 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
   <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
   <button id="go">연결</button>
   <div id="msg"></div>
-  <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.</p>
+  <button id="demo">연결 없이 화면 미리보기</button>
+  <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.<br>미리보기에서는 왼쪽 위 모서리를 길게 누르면 처음으로 돌아가요.</p>
 </div>
-<div id="stage"><img id="img" alt=""><div id="ph"><b id="phId"></b><span id="phName"></span><span style="font-size:14px">(이미지 준비 전 · 터치는 기록돼요)</span></div><div id="wait">대기 중</div></div>
+<div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div></div></div>
 <div id="st"></div>
 <script src="peerjs.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const code=$('#code'),go=$('#go'),msg=$('#msg'),img=$('#img'),ph=$('#ph'),wait=$('#wait'),stage=$('#stage'),dot=$('#st');
-let peer=null,conn=null,cur=null,shownPerf=0,lock=null,retry=0,lastCode='';
-try{lastCode=localStorage.getItem('sghmi.tab.code')||''}catch(e){}
-code.value=lastCode;
-const send=o=>{if(conn&&conn.open)conn.send(o)};
-async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!conn||!conn.open)connect(lastCode,true)}});
+const W=2290,H=1600;
+/* ---------- 화면 정의 ----------
+   좌표는 2290×1600 디자인 픽셀. hot: [이름, x0,y0,x1,y1, 이동]
+   이동: 화면 ID · 'back'(이전 화면) · 'speak'(음성 듣기) · 'cancel'(119 카운트다운 취소) · 'zoom' 등 */
+const CANCEL=['I\'m okay, cancel',1571,1349,2173,1456,'cancel'];
+const SPEAK=['Tap to speak',80,1429,2210,1552,'speak'];
+const ENDCALL=['End call',1797,1437,2203,1541,'sg13'];
+const TILES=['Surround view tile',116,516,2176,1220,'sg18'];
+const CD=new Set(['sg02','sg20','sg21','sg22','sg23','sg24']);
+const S={
+ sg01:{img:'sg01'},
+ sg02:{img:'sg02',cd:1,hot:[CANCEL]},
+ sg03:{img:'sg03',cd:1,hot:[CANCEL]},
+ sg04:{img:'sg04',hot:[['Yes',140,1165,495,1269,'sg01'],['No',527,1165,884,1269,'sg05']],voice:{yes:'sg01',no:'sg05'}},
+ sg05:{img:'sg05',hot:[SPEAK,TILES]},
+ sg06:{img:'sg06',hot:[['Call 119',80,413,763,813,'via:sg08'],['Contact my insurer',804,413,1482,813,'via:sg09'],['Call the police',1523,413,2205,813,'via:sg11'],['Customer support',80,904,2205,1040,'via:sg12'],SPEAK]},
+ sg07:{img:'sg07',listen:1,hot:[['Stop speaking',80,1429,2210,1549,'back']]},
+ sg08:{img:'sg08',hot:[ENDCALL]},
+ sg09:{img:'sg09',timer:[2010,440,2172,500,'right',40,600,'#2c4057'],auto:[7000,'sg10'],hot:[ENDCALL.slice(0,5).concat('sg10')]},
+ sg10:{img:'sg10',hot:[['Continue',1797,1437,2203,1541,'sg13']]},
+ sg11:{img:'sg11',hot:[ENDCALL]},
+ sg12:{img:'sg12',timer:[1040,900,1252,965,'center',46,500,'#5d7790'],hot:[ENDCALL]},
+ sg13:{img:'sg13',hot:[['Call 119',80,433,763,833,'via:sg08'],['Contact my insurer',800,433,1482,833,'via:sg09'],['Call the police',1523,433,2205,833,'via:sg11'],['I want to get out',80,873,2205,1097,'sg14'],['Customer support',80,1141,2205,1321,'via:sg12'],SPEAK]},
+ sg14:{img:'sg14',hot:[['Yes',136,1161,495,1265,'sg15'],['No',532,1161,889,1265,'sg16']],voice:{yes:'sg15',no:'sg16'}},
+ sg15:{img:'sg15',spin:[1144,676,116],auto:[5500,'sg16'],hot:[SPEAK]},
+ sg16:{img:'sg16',hot:[SPEAK,TILES]},
+ sg17:{img:'sg17',hot:[ENDCALL]},
+ sg18:{img:'sg18',surround:4,hot:[['Back',92,1432,320,1540,'back'],['Zoom in',1650,1432,1745,1540,'sg19'],['Camera view',92,252,2200,1380,'sg19']]},
+ sg19:{img:'sg19',surround:1,hot:[['Back',92,1432,320,1540,'sg18'],['Zoom out',1528,1432,1612,1540,'sg18']]},
+ sg20:{img:'sg20',cd:1,hot:[CANCEL]},sg21:{img:'sg20',cd:1,hot:[CANCEL]},sg22:{img:'sg20',cd:1,hot:[CANCEL]},
+ sg23:{img:'sg20',cd:1,hot:[CANCEL]},sg24:{img:'sg20',cd:1,hot:[CANCEL]},
+ sg25:{img:'sg07',proc:1}
+};
+const CD_TOTAL=120;
+const band=r=>r>100?'sg02':r>80?'sg20':r>60?'sg21':r>40?'sg22':r>20?'sg23':'sg24';
 
-function blank(){cur=null;img.style.display='none';ph.style.display='none';wait.style.display='block'}
-function show(m){
- cur={id:m.id,bk:m.bk,nonce:m.nonce,taps:0};wait.style.display='none';
- const mark=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(cur&&cur.nonce===m.nonce){shownPerf=performance.now();send({t:'shown',nonce:m.nonce,id:m.id,at:new Date().toISOString()})}}));
- const fallback=()=>{img.style.display='none';$('#phId').textContent=m.id;$('#phName').textContent=m.name||'';ph.style.display='flex';mark()};
- if(!m.src){fallback();return}
- const im=new Image();
- im.onload=()=>{if(!cur||cur.nonce!==m.nonce)return;img.src=im.src;ph.style.display='none';img.style.display='block';mark()};
- im.onerror=fallback;im.src=m.src;
+/* ---------- 상태 ---------- */
+let peer=null,conn=null,demo=false,lock=null,lastCode='';
+let cur=null,bk='',nonce='',shownPerf=0,taps=0,hist=[],layerIx=0,cdStart=0,tAuto=null,tTick=null,speakFrom=null,pendingVoice=null,timerStart=0;
+try{lastCode=localStorage.getItem('sghmi.tab.code')||''}catch(e){}
+$('#code').value=lastCode;
+const send=o=>{if(conn&&conn.open)conn.send(o)};
+const pct=(v,t)=>(v/t*100)+'%';
+const box=(x0,y0,x1,y1)=>`left:${pct(x0,W)};top:${pct(y0,H)};width:${pct(x1-x0,W)};height:${pct(y1-y0,H)}`;
+const u=n=>`calc(var(--u)*${n})`;
+function fit(){const f=$('#frame');f.style.setProperty('--u',(f.getBoundingClientRect().width/W)+'px')}
+addEventListener('resize',fit);
+
+/* ---------- 오버레이: 화면 위에 움직이는 요소 ---------- */
+function overlays(id){
+ const s=S[id];let h='';
+ if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">sec</span></div>`}
+ if(s.listen||s.proc){
+  h+=`<div class="ov ${s.proc?'dots':'wave'}${s.listen?' idle':''}" data-wave data-bx="${[880,724,1410,934]}" style="${box(880,724,1410,934)};background:#edf4fc">${s.proc?'<i></i><i></i><i></i>':[.35,.55,.8,.62,1,.9,1,.7,.85,.5,.3].map((k,i)=>`<i style="height:${u(Math.round(190*k))};animation-delay:${(i%4)*.12}s"></i>`).join('')}</div>`;
+  h+=`<div class="ov" data-bx="${[330,946,1960,1046]}" style="${box(330,946,1960,1046)};background:#edf4fc;justify-content:center"><span data-say style="font:800 ${u(62)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1)}">${s.proc&&pendingVoice?`“${esc(pendingVoice.text)}”`:'…'}</span></div>`;
+  if(s.listen)h+=`<div class="mic" style="${box(1044,516,1244,716)}"></div>`;
+  if(s.proc){
+   h+=`<div class="ov" data-bx="${[60,222,1200,372]}" style="${box(60,222,1200,372)};background:#edf4fc;flex-direction:column;align-items:flex-start;justify-content:center;gap:${u(14)};padding-left:${u(20)}"><span style="font:700 ${u(64)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1.5)}">Processing…</span><span style="font:400 ${u(30)}/1 Inter,sans-serif;color:#5d7790">Finding the right service for you.</span></div>`;
+   h+=`<div class="ov" data-bx="${[600,1060,1700,1132]}" style="${box(600,1060,1700,1132)};background:#edf4fc;justify-content:center"><span style="font:400 ${u(40)}/1 Inter,sans-serif;color:#5d7790">Processing your request…</span></div>`;
+  }
+ }
+ if(s.timer){const[t0,t1,t2,t3,al,fs,fw,col]=s.timer;h+=`<div class="ov" data-bx="${[t0,t1,t2,t3]}" style="${box(t0,t1,t2,t3)};background:#edf4fc;justify-content:${al==='right'?'flex-end':'center'};padding-right:${u(al==='right'?8:0)}"><span data-timer style="font:${fw} ${u(fs)}/1 Inter,sans-serif;color:${col};font-variant-numeric:tabular-nums">00:00</span></div>`}
+ if(s.spin){const[cx,cy,r]=s.spin;h+=`<svg class="ov" style="${box(cx-r-20,cy-r-20,cx+r+20,cy+r+20)}" viewBox="0 0 ${2*r+40} ${2*r+40}"><circle cx="${r+20}" cy="${r+20}" r="${r}" fill="none" stroke="#eef5fc" stroke-width="26"/><circle cx="${r+20}" cy="${r+20}" r="${r-6}" fill="none" stroke="#e1ecf5" stroke-width="14"/><g class="spin"><path d="M${r+20} 20 A${r} ${r} 0 0 1 ${2*r+20} ${r+20}" fill="none" stroke="#4f87b0" stroke-width="13" stroke-linecap="round"/></g></svg>`}
+ if(s.surround){
+  const cam=[['Front',120,596,1012,252],['Rear',1160,596,1012,252],['Left',120,956,1012,260],['Right',1160,956,1012,260]];
+  const tile=(c,x0,y0,x1,y1)=>{const[n,sx,sy,sw,sh]=c;return `<div class="cam" style="${box(x0,y0,x1,y1)};background-size:${W/sw*100}% ${H/sh*100}%;background-position:${sx/(W-sw)*100}% ${sy/(H-sh)*100}%"><span class="chip">${n}</span></div>`};
+  if(s.surround===4){const g=14,mx=(92+2200)/2,my=(252+1380)/2;h+=tile(cam[0],92,252,mx-g,my-g)+tile(cam[1],mx+g,252,2200,my-g)+tile(cam[2],92,my+g,mx-g,1380)+tile(cam[3],mx+g,my+g,2200,1380)}
+  else h+=tile(cam[0],92,252,2200,1380);
+ }
+ return h;
 }
-stage.addEventListener('pointerdown',e=>{
- if(!cur)return;e.preventDefault();
- const now=performance.now();
- let x=null,y=null;
- if(img.style.display==='block'&&img.naturalWidth){const r=img.getBoundingClientRect(),s=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s,ox=r.left+(r.width-w)/2,oy=r.top+(r.height-h)/2;x=(e.clientX-ox)/w;y=(e.clientY-oy)/h}
- else{x=e.clientX/innerWidth;y=e.clientY/innerHeight}
- cur.taps++;
- send({t:'tap',nonce:cur.nonce,id:cur.id,bk:cur.bk,rt:Math.round(now-shownPerf),x:x==null?null:+x.toFixed(4),y:y==null?null:+y.toFixed(4),n:cur.taps,at:new Date().toISOString()});
+const smp={};
+function sampler(src){return smp[src]||(smp[src]=new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);res(x)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src}))}
+async function paintBg(layer,src){const x=await sampler(src);if(!x)return;
+ const px=(a,b)=>{let r=0,g=0,bl=0;for(let k=-2;k<=2;k++){const d=x.getImageData(Math.max(0,Math.min(W-1,a)),Math.max(0,Math.min(H-1,b+k*6)),1,1).data;r+=d[0];g+=d[1];bl+=d[2]}return `rgb(${r/5|0},${g/5|0},${bl/5|0})`};
+ layer.querySelectorAll('[data-bx]').forEach(el=>{const[x0,y0,x1,y1]=el.dataset.bx.split(',').map(Number),ym=(y0+y1)/2;el.style.background=`linear-gradient(90deg,${px(x0-3,ym)},${px((x0+x1)/2,y0-4)} 50%,${px(x1+3,ym)})`})}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStart)/1000)):CD_TOTAL;
+
+/* ---------- 화면 전환 ---------- */
+function render(id){
+ const s=S[id];if(!s)return;
+ const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
+ next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);
+ const im=next.querySelector('img');
+ const go=()=>{next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
+ if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=go}
+ $('#wait').style.display='none';
+}
+/* via: pc(연구자) · tap(참가자 터치) · auto(시간) · voice(음성) */
+function goTo(id,via,target,rt){
+ if(!S[id])return;
+ const from=cur;
+ if(from&&via!=='pc'&&!['back'].includes(via))hist.push(from);
+ if(hist.length>30)hist.shift();
+ clearTimeout(tAuto);
+ const s=S[id];
+ if(s.cd&&!cdStart)cdStart=performance.now();
+ if(['sg01','sg04','sg05','sg06','sg17'].includes(id))cdStart=0;
+ if(s.timer)timerStart=performance.now();
+ const sameLook=from&&S[from]&&S[from].img===s.img&&s.cd&&S[from].cd;
+ cur=id;taps=0;nonce=Math.random().toString(36).slice(2);
+ if(sameLook){shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}else render(id);
+ if(s.auto)tAuto=setTimeout(()=>goTo(s.auto[1],'auto'),s.auto[0]);
+ if(id==='sg07'&&!pendingVoice)tAuto=setTimeout(()=>{if(cur==='sg07')goTo(speakFrom||'sg13','auto','listen timeout')},12000);
+ if(via!=='pc')send({t:'nav',from,to:id,via,target:target||'',rt:rt??null,bk,nonce,at:new Date().toISOString()});
+}
+function blank(){cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
+function act(go,label,rt){
+ if(go==='back')return goTo(hist.pop()||'sg13','tap',label,rt);
+ if(go==='speak'){speakFrom=cur;return goTo('sg07','tap',label,rt)}
+ if(go==='cancel'){cdStart=0;return goTo('sg06','tap',label,rt)}
+ if(go==='demo-voice')return voice({text:'Contact my insurer.',go:'sg09'});
+ if(go.startsWith('via:'))return processing(go.slice(4),'tap',label,rt);
+ goTo(go,'tap',label,rt);
+}
+function processing(target,via,label,rt){pendingVoice=pendingVoice||{text:label};goTo('sg25',via,label,rt);clearTimeout(tAuto);tAuto=setTimeout(()=>{pendingVoice=null;goTo(target,'auto')},1300)}
+/* 연구자가 고른 음성(오즈의 마법사 방식) */
+function voice(m){
+ const ctx=S[cur]||{};let target=m.go;
+ if(target==='yes'||target==='no'){target=(ctx.voice||{})[target]||(S[speakFrom]?.voice||{})[target];if(!target)target='retry'}
+ if(target==='cancel')target=CD.has(cur)||cur==='sg03'||cdStart?'sg06':'retry';
+ const run=()=>{
+  pendingVoice={text:m.text};
+  const say=document.querySelector('.layer.on [data-say]'),wv=document.querySelector('.layer.on [data-wave]');
+  if(wv)wv.classList.remove('idle');
+  let i=0;const full=`“${m.text}”`;clearTimeout(tAuto);
+  const tick=()=>{if(cur!=='sg07')return;if(say)say.textContent=full.slice(0,++i);if(i<full.length)tAuto=setTimeout(tick,38);else tAuto=setTimeout(()=>{
+   if(target==='retry'){pendingVoice=null;if(say)say.textContent='Sorry, I didn’t catch that.';tAuto=setTimeout(()=>{if(cur==='sg07'&&say)say.textContent='…'},1800);return}
+   if(target==='cancel'||target==='sg06'){pendingVoice=null;cdStart=0;goTo('sg06','voice',m.text);return}
+   if(['sg01','sg05','sg15','sg16','sg14'].includes(target)){pendingVoice=null;goTo(target,'voice',m.text);return}
+   processing(target,'voice',m.text)},650)};
+  tick();
+ };
+ if(cur!=='sg07'){speakFrom=cur;goTo('sg07','voice',m.text);setTimeout(run,450)}else run();
+}
+/* 1초마다: 카운트다운 숫자, 통화 시간 */
+setInterval(()=>{
+ if(!cur)return;
+ if(cdStart){const r=cdLeft();document.querySelectorAll('.layer.on [data-cd]').forEach(e=>e.textContent=r);
+  if(CD.has(cur)){if(r<=0){cdStart=0;goTo('sg17','auto','countdown 0')}else if(band(r)!==cur)goTo(band(r),'auto','countdown')}
+  else if(cur==='sg03'&&r<=0){cdStart=0;goTo('sg17','auto','countdown 0')}}
+ if(S[cur]&&S[cur].timer){const s=Math.floor((performance.now()-timerStart)/1000);document.querySelectorAll('.layer.on [data-timer]').forEach(e=>e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))}
+},250);
+
+/* ---------- 터치 ---------- */
+let corner=null;
+$('#stage').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ if(e.clientX<90&&e.clientY<90){clearTimeout(corner);corner=setTimeout(()=>{if(demo){blank();goTo('sg01','pc')}},1500)}
+ if(!cur)return;
+ const r=$('#frame').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x<0||x>1||y<0||y>1)return;
+ const rt=Math.round(performance.now()-shownPerf),px=x*W,py=y*H;
+ const hit=(S[cur].hot||[]).find(h=>px>=h[1]&&px<=h[3]&&py>=h[2]&&py<=h[4]);
+ taps++;
+ send({t:'tap',nonce,id:cur,bk,rt,x:+x.toFixed(4),y:+y.toFixed(4),h:hit?hit[0]:'',n:taps,at:new Date().toISOString()});
+ if(hit){const p=$('#press');p.setAttribute('style',box(hit[1],hit[2],hit[3],hit[4]));p.classList.add('on');
+  setTimeout(()=>{p.classList.remove('on');act(hit[5],hit[0],rt)},130)}
 },{passive:false});
+addEventListener('pointerup',()=>clearTimeout(corner));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-function setDot(ok){dot.className=ok?'ok':''}
+/* ---------- PC 연결 ---------- */
+async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!demo&&(!conn||!conn.open)&&lastCode)connect(lastCode,true)}});
+function setDot(ok){$('#st').className=ok?'ok':''}
+function enter(){$('#pair').style.display='none';$('#stage').classList.add('on');fit();wake();try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)}catch(e){}}
+function onData(m){
+ if(!m||typeof m!=='object')return;
+ if(m.t==='show'){bk=m.bk||bk;if(m.id&&S[m.id]){if(S[m.id].cd&&!CD.has(cur)&&cur!=='sg03')cdStart=performance.now();goTo(m.id,'pc')}else blank()}
+ else if(m.t==='blank')blank();
+ else if(m.t==='voice')voice(m);
+ else if(m.t==='ping')send({t:'pong',n:m.n});
+}
 function connect(c,silent){
+ const msg=$('#msg'),go=$('#go');
  c=String(c||'').replace(/\D/g,'');if(c.length!==6){if(!silent)msg.textContent='6자리 숫자를 입력하세요';return}
  lastCode=c;try{localStorage.setItem('sghmi.tab.code',c)}catch(e){}
- go.disabled=true;msg.textContent='';msg.style.color='#6b7684';msg.textContent='연결 중…';
+ go.disabled=true;msg.style.color='#6b7684';msg.textContent='연결 중…';
  const open=()=>{
   conn=peer.connect('sghmi-'+c,{reliable:true});
   const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent='PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요';go.disabled=false}},9000);
-  conn.on('open',()=>{clearTimeout(to);retry=0;setDot(true);$('#pair').style.display='none';stage.classList.add('on');blank();wake();
-   send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight});
-   try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)}catch(e){}});
-  conn.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='show')show(m);else if(m.t==='blank')blank();else if(m.t==='ping')send({t:'pong',n:m.n})});
+  conn.on('open',()=>{clearTimeout(to);setDot(true);enter();if(!cur)blank();send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight,v:2})});
+  conn.on('data',onData);
   conn.on('close',()=>{setDot(false);setTimeout(()=>connect(lastCode,true),1500)});
-  conn.on('error',()=>{setDot(false)});
+  conn.on('error',()=>setDot(false));
  };
  if(peer&&!peer.destroyed&&peer.open){open();return}
  try{peer&&peer.destroy()}catch(e){}
+ if(typeof Peer==='undefined'){msg.style.color='#f04452';msg.textContent='연결 라이브러리를 불러오지 못했어요';go.disabled=false;return}
  peer=new Peer();
  peer.on('open',open);
  peer.on('error',err=>{setDot(false);go.disabled=false;msg.style.color='#f04452';msg.textContent=err&&err.type==='peer-unavailable'?'PC를 찾지 못했어요. 코드를 확인하세요':'연결 오류: '+((err&&err.type)||'')});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
 }
-go.addEventListener('click',()=>connect(code.value));
-code.addEventListener('keydown',e=>{if(e.key==='Enter')connect(code.value)});
+$('#go').addEventListener('click',()=>connect($('#code').value));
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('#code').value)});
+/* 주소 끝에 #preview=sg07 처럼 붙이면 그 화면을 바로 미리봐요 */
+{const m=location.hash.match(/preview=(sg\d\d)/);if(m&&S[m[1]]){demo=true;enter();if(S[m[1]].cd)cdStart=performance.now()-((+(location.hash.match(/t=(\d+)/)||[])[1])||0)*1000;if(m[1]==='sg25')pendingVoice={text:'Contact my insurer.'};goTo(m[1],'pc')}}
+/* 미리보기: PC 없이 흐름 확인. sg01에서 화면을 탭하면 충돌 상황이 시작돼요 */
+$('#demo').addEventListener('click',()=>{demo=true;enter();goTo('sg01','pc');S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];S.sg07.hot=[...S.sg07.hot,['Demo: say something',300,480,1990,1120,'demo-voice']]});
 }
 </script>
 </body></html>
