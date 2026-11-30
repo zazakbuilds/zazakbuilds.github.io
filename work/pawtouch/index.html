@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawTouch — 송은채</title>
+<meta name="description" content="PawTouch — 급가속하는 순간, 허벅지 위 발바닥이 살며시 쥐어요">
+<meta property="og:title" content="PawTouch — 송은채">
+<meta property="og:description" content="급가속하는 순간, 허벅지 위 발바닥이 살며시 쥐어요">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../../#work">← 포트폴리오</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">05</span><span>2025–26</span><span>HCI 논문 · 햅틱 하드웨어</span></div>
+    <h1 class="rv">PawTouch</h1>
+    <p class="tag rv">급가속하는 순간, 허벅지 위 발바닥이 살며시 쥐어요</p>
+    <p class="intro rv">급가속·급제동은 전기차 배터리 수명을 깎는 주요 원인이지만, 운전 중에는 알아차리기 어려워요. PawTouch는 페달 입력으로 급한 조작을 실시간 감지하고, 운전자 허벅지에 얹은 실리콘 발바닥이 부드럽게 쥐어 알려 주는 햅틱 인터페이스예요.</p>
+    <div class="role rv"><b>맡은 일</b>햅틱 피드백 하드웨어 제작 · 아이디어 디벨롭 (5인 공동연구)</div>
+    <div class="chiprow rv"><a href="https://doi.org/10.1007/978-3-032-30819-1_27" target="_blank" rel="noopener">HCII 2026 · DOI 10.1007/978-3-032-30819-1_27 ↗</a><span class="aw">HCI International 2026 Posters (Springer CCIS 3049) 게재</span></div>
+    <div class="chiprow tech rv"><span>ESP32 ×2</span><span>BLE</span><span>포텐셔미터 페달</span><span>서보 ×4</span><span>텐던 구동</span><span>실리콘 몰딩</span><span>LED 띠</span><span>IRB 승인 실험</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">페달에서 허벅지까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>감지 노드</strong><em>ESP32 #1</em></div><div class="node"><b>페달 모듈</b><span>가속·브레이크 페달, 포텐셔미터</span></div><div class="node"><b>정규화</b><span>페달별 동적 min-max → x ∈ [0,1]</span></div><div class="node"><b>20Hz 샘플링</b><span>Δt = 0.05s, 1차 후방차분 Δx</span></div><div class="node"><b>이벤트 판정</b><span>임계치 초과 + 쿨다운</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col thin"><div class="h"><b>BLE</b><strong>무선</strong><em>1바이트</em></div><div class="node"><b>‘1’</b><span>급가속</span></div><div class="node"><b>‘2’</b><span>급제동</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>구동 노드</strong><em>ESP32 #2</em></div><div class="node"><b>서보 ×4</b><span>텐던(케이블) 구동 4손가락</span></div><div class="node"><b>쥐기 제스처</b><span>안으로 접혀 쥐고, 잠시 머문 뒤 복귀</span></div><div class="node"><b>LED 띠</b><span>파랑 → 빨강 → 파랑</span></div><div class="node"><b>실리콘 장갑</b><span>전체를 감싸는 부드러운 발바닥</span></div></div></div><p class="note">햅틱이 주 채널, 조명은 보조 신호예요</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>왜 발바닥인가</h2><p class="lead">경고음 대신, 놀라지 않을 만큼 부드러운 넛지를 원했어요.</p><div class="cards"><div class="card"><span class="k">Problem</span><h3>배터리는 운전 습관에 닳는다</h3><p>급가속·급제동 같은 고부하 운전은 전기차 배터리 수명을 줄이는 주요 원인이에요.</p></div><div class="card"><span class="k">Barrier</span><h3>사후 피드백은 늦다</h3><p>기존 운전 평가는 운전이 끝난 뒤 화면으로 보여 줘요. 그 순간의 조작을 바꾸긴 어려워요.</p></div><div class="card"><span class="k">Idea</span><h3>허벅지 위의 동물 발</h3><p>페달 조작을 방해하지 않는 왼쪽 허벅지에, 위협적이지 않은 동물 발 모양의 촉각 인터페이스를 얹었어요.</p></div></div></section><section class="blk rv"><span class="num">02</span><h2>급한 조작을 잡아내는 법</h2><p class="lead">20Hz로 페달 값을 읽고, 변화량이 임계치를 넘으면 이벤트로 봐요. 임계치는 두 방식으로 실험했어요.</p><div class="cards"><div class="card"><span class="k">Fixed</span><h3>고정 임계치</h3><p>가속 Δx ≥ 0.09 이면서 페달 ≥ 0.40, 브레이크 Δx ≥ 0.08. 한 번의 조작이 여러 번 잡히지 않게 0.4초 쿨다운.</p></div><div class="card"><span class="k">Personalized</span><h3>개인화 임계치</h3><p>15초 보정 동안 모은 양의 Δx에서 95번째 백분위를 임계치로(0.02–0.30로 제한). EMA(α = 0.3)로 노이즈를 거르고 쿨다운 0.25초.</p></div></div></section><section class="blk rv"><span class="num">03</span><h2>쥐었다가 놓기까지</h2><p class="lead">이벤트 하나가 손길 하나가 돼요.</p><ol class="steps"><li><b>신호 수집</b><span>페달 값 20Hz 샘플링</span></li><li><b>신호 계산</b><span>Δx와 임계치 비교</span></li><li><b>상태 전환</b><span>BLE로 ‘1’ 또는 ‘2’ 전송</span></li><li><b>촉각 피드백</b><span>네 손가락이 안으로 접혀 허벅지를 살짝 쥠 · LED 빨강</span></li><li><b>복귀</b><span>손가락을 펴고 LED 파랑으로</span></li></ol></section><section class="blk rv"><span class="num">04</span><h2>18명이 직접 밟아 봤어요</h2><p class="lead">급가속·급제동이 잦은 주행 영상을 보며 페달을 밟는 고정형 시뮬레이터 실험이에요. 홍익대 IRB 승인을 받았어요.</p><ol class="steps"><li><b>동의 · 적응</b><span>페달 감도와 영상 반응 방식에 익숙해지기</span></li><li><b>보정</b><span>개인화 조건만 15초</span></li><li><b>기준 주행</b><span>피드백 없이 약 84초</span></li><li><b>피드백 주행</b><span>같은 시나리오, PawTouch 착용</span></li><li><b>설문</b><span>15문항</span></li></ol><p class="body">고정 임계치 13명, 개인화 임계치 5명. 언제 작동하는지는 미리 알려 주지 않았어요. 고부하 시간, 누적 강도, 이벤트 수, RMS 저크로 변화를 봤어요.</p></section><section class="blk rv"><span class="num">05</span><h2>세기를 줄였어요</h2><p class="lead">급한 조작 자체가 사라지진 않았지만, 그 세기와 거칠기가 줄었어요.</p><div class="stats"><div><b>p = .007</b><span>고정 · 누적 강도 감소 (dz 0.898)</span></div><div><b>p = .031</b><span>고정 · RMS 저크 감소 (dz 0.676)</span></div><div><b>p = .043</b><span>개인화 · 고부하 시간 감소 (t-test, 탐색적)</span></div></div><p class="body">고정 임계치는 조작의 세기와 거칠기를, 개인화 임계치는 고부하 상태에서 빠져나오는 시간을 줄이는 쪽으로 작용했어요. 막는 장치가 아니라 조작을 다듬는 넛지에 가까워요.</p><div class="cards"><div class="card"><span class="k">Liked</span><h3>직관적이고 방해되지 않음</h3><p>참가자들은 촉각 신호가 직관적이고 허벅지 위치가 거슬리지 않는다고 했어요.</p></div><div class="card"><span class="k">Limit</span><h3>두꺼운 옷 · 서보 소리</h3><p>두꺼운 옷이나 높은 과제 부하에서는 촉감이 약했고, 서보 소리가 의도치 않은 청각 신호가 됐어요.</p></div><div class="card"><span class="k">Next</span><h3>실차에 가까운 환경으로</h3><p>고충실도 시뮬레이터나 실차에서, 소음을 없앤 하드웨어로 팔·안전벨트 같은 다른 위치도 시험할 계획이에요.</p></div></div></section>
+  <nav class="pager" aria-label="다른 프로젝트"><a href="../wafer/"><small>← 이전 · 04</small><b>Pre-Aligner</b></a><a class="nx" href="../carla-6dof/"><small>다음 · 06 →</small><b>CARLA × 6DOF</b></a></nav>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>
