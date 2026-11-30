@@ -28,7 +28,8 @@ dict(
   ], note="역대 라이트온 프레임 중 가장 높은 비틀림 강성 (LEF-24 대비 +47%)"),
  sections=[
   dict(h="프레임 비틀림 강성", lead="LEF-26은 감속비가 커진 구동계와 전륜 푸시로드 전환으로 프레임 부담이 늘었어요. 목표 롤 강성(998 N·m/deg)의 3배인 3,000 N·m/deg를 목표로 두고, 중량은 30kg 이하로 묶었어요.",
-   blocks=[("math","K_t = T / φ = (F · d) / atan(Δz / (d/2))     [N·m/deg]\n  F: 암 포인트 하중 1,500 N (상하 반대 방향),  d: 좌우 암 포인트 간 거리,  Δz: 측정 변형량\n목표:  K_t ≥ 3 × K_roll(목표 998 N·m/deg) ≈ 3,000 N·m/deg,   프레임 질량 ≤ 30 kg"),
+   blocks=[("figs",[("lo-frame.jpg","LEF-26 프레임"),("lo-truss-25.jpg","LEF-25 전면 트러스: 하중점과 트러스가 수직이 아님"),("lo-truss-26.jpg","LEF-26 전면 트러스: 하중점과 수직 배치 (+10.04%)"),("lo-xnode-before.jpg","사각 결합 노드 (비교용)"),("lo-xnode-after.jpg","후방 X 노드 (+31.7%)"),("lo-xnode-jig.jpg","X 노드 용접용 3D 프린팅 지그"),("lo-torsion-fea.jpg","NX Nastran 비틀림 해석"),("lo-torsion-tool.jpg","MATLAB 비틀림 강성 계산기 (3,101 N·m/deg)"),("lo-mount.jpg","LEF-25 구동계 마운트 보강 부위")]),
+("math","K_t = T / φ = (F · d) / atan(Δz / (d/2))     [N·m/deg]\n  F: 암 포인트 하중 1,500 N (상하 반대 방향),  d: 좌우 암 포인트 간 거리,  Δz: 측정 변형량\n목표:  K_t ≥ 3 × K_roll(목표 998 N·m/deg) ≈ 3,000 N·m/deg,   프레임 질량 ≤ 30 kg"),
            ("insight","강성을 올리는 가장 싼 방법은 파이프를 더하는 게 아니라 하중 경로를 바로잡는 거였어요. 전면 트러스를 암 포인트와 수직으로만 돌려도 파이프 두께·치수를 그대로 둔 채 +10%가 나왔고, 후방은 X 노드 하나로 +31.7%를 얻으면서 무게는 0.11%만 늘었어요."),
            ("insight","X 노드는 설계 의도와 달리 한 번도 '하나의 노드'로 만들어진 적이 없었어요. 지그로 고정하기 어려운 형상이라 파이프 길이와 노칭만으로 용접해 왔기 때문이에요. 설계 강성은 제작이 따라올 때만 의미가 있어서, 3D 프린팅 지그를 처음 만들어 실제로 단일 노드를 구현했어요."),
 ("table",["차량","비틀림 강성 (N·m/deg)","프레임 중량"],[["LEF-24","2,104","27.85kg"],["LEF-25","2,838","27.50kg"],["LEF-26","3,101","27.73kg"]]),
@@ -44,7 +45,8 @@ dict(
 ("stats",[("3.1배","기본 셋업 프레임/서스펜션 롤 강성 비"),("최대 1.08%p","54개 셋업 전체의 LLTD 변화 (평균 0.35%p)"),("0.26%p","프레임을 4,160까지 올렸을 때 얻는 개선")]),
            ("p","프레임 강성을 전·후 축 롤 강성과 직렬로 두고 유효 롤 강성을 구해, 강체 가정 대비 LLTD 차이를 54개 셋업 전부에 대해 산출했어요. 가장 단단한 셋업에서 강성비를 3배로 맞추려면 프레임을 34% 더 강하게 만들어야 하지만 이득은 0.26%p에 그쳐서, 그만큼의 중량을 쓰지 않기로 했어요. 비틀림 해석 경계조건도 LEF-25부터 실제 시험처럼 하중이 서스펜션 암 포인트를 거쳐 들어가도록 다시 잡았어요.")]),
   dict(h="서스펜션 셋업 체계 (LEF-26)", lead="LEF-25는 ARB 비중을 줄이면서 스프링을 그대로 둬서 롤 강성과 휠레이트가 부족했고, 피칭과 조향 응답 지연으로 이어졌어요. LEF-26은 롤 억제를 스프링 쪽으로 옮겼어요.",
-   blocks=[("math","휠레이트  K_w = k_s · MR²\n라이드 주파수  f = (1 / 2π) · √(K_w / m_s)\n롤 강성  K_φ = (K_w,L · t²/2) · (π/180) + K_ARB        [N·m/deg]\n횡하중 이동 (축별)  ΔW = (m_s·a_y·h_RC)/t  +  (K_φ/ΣK_φ)·(m_s·a_y·(h_CG − h_RC))/t  +  (m_u·a_y·r_tire)/t\n                          [기하학적]                  [탄성]                                   [현가하]"),
+   blocks=[("figs",[("lo-arb.jpg","3년간 ARB 비율 변화 (후륜 70 → 67 → 12%)"),("lo-lltd.jpg","ARB × 모션비 조합별 LLTD 매트릭스 (MATLAB)")]),
+("math","휠레이트  K_w = k_s · MR²\n라이드 주파수  f = (1 / 2π) · √(K_w / m_s)\n롤 강성  K_φ = (K_w,L · t²/2) · (π/180) + K_ARB        [N·m/deg]\n횡하중 이동 (축별)  ΔW = (m_s·a_y·h_RC)/t  +  (K_φ/ΣK_φ)·(m_s·a_y·(h_CG − h_RC))/t  +  (m_u·a_y·r_tire)/t\n                          [기하학적]                  [탄성]                                   [현가하]"),
            ("insight","LEF-25의 문제는 ARB 비중을 줄이면서 스프링을 200 lb/in 그대로 둔 데서 왔어요. 롤 강성과 휠레이트가 함께 부족해져서 코너에서는 차체가 먼저 눕고 나서야 횡 그립이 생겼고, 가감속에서는 피칭이 컸어요. 그래서 LEF-26은 롤 억제를 스프링 쪽으로 옮기고, 모션비를 0.75로 올려 과한 스프링 없이 휠레이트를 확보했어요."),
            ("insight","LLTD를 3성분으로 나눠 보니, LEF-25 계산에서 롤센터 높이로 묶어 버렸던 현가하 질량 성분이 전체 하중 이동의 약 11%였어요. 작아 보이는 단순화가 셋업 판단을 틀리게 할 수 있다는 걸 숫자로 확인했어요."),
            ("insight","Olley의 flat ride 기준(후륜 RF가 전륜보다 10–20% 높을 것)을 보니 LEF-24·25는 모두 반대였어요. 후륜 RF를 올리는 방향이 피칭 억제, 후륜구동 스쿼트 감소, ARB를 줄인 만큼의 롤 강성 확보와 모두 같은 쪽이라, 세 목표가 충돌 없이 한 번에 정렬됐어요."),
@@ -53,7 +55,8 @@ dict(
                      ("Setup","54개 셋업 매트릭스","ARB 6조합 × 모션비 9조합을 MATLAB으로 계산해, 오버·뉴트럴·언더스티어를 한 셋업 체계 안에서 고를 수 있게 했어요."),
                      ("RF","Flat Ride · 스쿼트","Olley의 flat ride 기준에 맞춰 후륜 RF를 전륜보다 높였어요. 후륜구동 코너 탈출 시 스쿼트 진폭도 줄여요. 1.5g에서 롤각 약 1.26°.")])]),
   dict(h="조향 설계", lead="LEF-25는 고정 애커먼이라 코스별 슬립각 변화에 대응하기 어려웠고, 큰 조향각에서 외륜 캠버가 양(+)으로 넘어갔고, 조향축 출력축에 유격이 있었어요. LEF-26은 타이어 데이터에서 출발해 조향을 다시 설계했어요.",
-   blocks=[("math","정적 하중 이동 (1.5 G 스키드패드)  ΔW = m·a_y·h / t  →  외륜 ≈ 1,156 N, 내륜 ≈ 267 N\n애커먼 비율  K = (δ_in − δ_out) / (δ_in,Ack100 − δ_out) × 100 %\n슬립각  α = δ_실제 − δ_기하 (Pro 애커먼 100% 기준)\n조향 시 외륜 캠버 변화 (Seward)  Δγ = Δγ_caster(−) + Δγ_kingpin(+)"),
+   blocks=[("figs",[("lo-tire.jpg","Hoosier 18×7.5-10 슬립각–횡력 곡선 (Pacejka)"),("lo-ackermann.jpg","회전 반경별 애커먼 비율 K"),("lo-gg.jpg","g-g 선도와 스키드패드 · 슬라럼 작동점"),("lo-steer-ratio.jpg","더블 유니버설 조인트 위상별 조향비"),("lo-knuckle-fea.jpg","일체형 너클 타이로드 체결부 해석")]),
+("math","정적 하중 이동 (1.5 G 스키드패드)  ΔW = m·a_y·h / t  →  외륜 ≈ 1,156 N, 내륜 ≈ 267 N\n애커먼 비율  K = (δ_in − δ_out) / (δ_in,Ack100 − δ_out) × 100 %\n슬립각  α = δ_실제 − δ_기하 (Pro 애커먼 100% 기준)\n조향 시 외륜 캠버 변화 (Seward)  Δγ = Δγ_caster(−) + Δγ_kingpin(+)"),
            ("insight","애커먼 비율은 정답이 하나인 값이 아니라 회전 반경에 따라 달라져야 했어요. 소반경 헤어핀·슬라럼은 내륜 조향 의존도가 높아 Pro 쪽이, 고속 코너는 내륜이 피크 그립각(8°)을 넘지 않게 Parallel 쪽이 유리해서, 둘 사이를 오가는 가변 비율로 잡았어요."),
            ("insight","가장 조향각이 큰 슬라럼 진입에서도 슬립각이 외륜 2.01°, 내륜 1.31°로 선형 영역(0–2°) 안에 있어요. 선형 영역에서는 핸들을 돌린 만큼 횡력이 비례해서 나오기 때문에, 드라이버가 차의 반응을 예측하기 쉬워요."),
            ("insight","더블 유니버설 조인트는 양 끝 요크 위상에 따라 조향비가 중앙 3.55 ↔ 끝 2.86(상쇄)이 되기도, 2.76 ↔ 4.13(증폭)이 되기도 해요. 상쇄 위상을 고르고 꺾임각을 28°로 대칭으로 맞춰, 코너 진입 중 조향 토크가 갑자기 바뀌지 않게 했어요."),
@@ -66,7 +69,8 @@ dict(
                      ("Tie rod","일체형 너클 타이로드 체결부","약 5만 사이클 운용을 예상하고 10⁵ 사이클 피로 강도를 기준으로 해석해 안전율 약 1.6을 확보했어요."),
                      ("LEF-25","림 오프셋 변경","LEF-24는 선회 시 타이로드와 림이 간섭해 최소 회전 반경이 제한됐어요. 이너 6in·아우터 1.25in 림을 이너 5in·아우터 2in로 바꿔 회전 반경을 확보했어요.")])]),
   dict(h="서스펜션 지오메트리와 너클", lead="",
-   blocks=[("math","안티다이브 %  = tan θ_side · (L / h_CG) × 100        (θ_side: 측면 순간중심 각)\n롤 캠버 게인 (스키드패드 1.5 G)  Δγ = Δγ_ride + Δγ_roll · φ = −0.45 + (−0.517 × 1.26°) ≈ −1.1°\n잭킹 포스  F_jack = F_y · (h_RC / (t/2))"),
+   blocks=[("figs",[("lo-camber.jpg","조향각별 외륜 캠버 변화: LEF-25 vs LEF-26"),("lo-knuckle.jpg","LEF-26 일체형 너클")]),
+("math","안티다이브 %  = tan θ_side · (L / h_CG) × 100        (θ_side: 측면 순간중심 각)\n롤 캠버 게인 (스키드패드 1.5 G)  Δγ = Δγ_ride + Δγ_roll · φ = −0.45 + (−0.517 × 1.26°) ≈ −1.1°\n잭킹 포스  F_jack = F_y · (h_RC / (t/2))"),
            ("insight","킹핀각을 줄이면 보통 스크럽 반경이 커져요. 너클의 아우터 포인트 체결부를 다시 설계해서 킹핀각 11.4° → 8.1°와 스크럽 12 → 9.5 mm를 동시에 달성했고, 그 결과 최대 조향에서도 외륜 캠버가 음(−)을 유지해요."),
            ("insight","LEF-25에서 보고된 잭킹(코너에서 차체가 들리는 현상)을 줄이려고 전·후 롤센터 높이차를 줄이고, 횡력이 걸려도 롤센터가 1 mm 이상 움직이지 않게 했어요. 그 결과 총 잭킹 포스가 20.9% 줄었어요."),
 ("cards",[("LEF-25","풀로드 · 안티다이브","전륜을 푸시로드에서 풀로드로 바꾸고 댐퍼-벨크랭크-로드 하드포인트를 새로 잡았어요. 안티다이브는 28%로 올리고 범프 전 구간에서 일정하게 유지되도록 설계했어요."),
@@ -74,7 +78,8 @@ dict(
                      ("LEF-26","잭킹 포스 −20.9%","전·후 롤센터 높이차를 줄이고 횡력 작용 시 롤센터 변위를 1mm 이내로 유지했어요. 총 잭킹 포스 404.7 → 320.1N. 안티다이브 20 → 27%."),
                      ("LEF-26","너클 · 허브 경량화","일체형 너클로 바꾸고 너클 0.48 → 0.44kg, 허브 0.64 → 0.60kg. 업라이트 강성은 13.4% 향상. Altair MotionView와 Adams/Car로 교차 검증했어요.")])]),
   dict(h="벨크랭크", lead="",
-   blocks=[("math","정적 안전계수  n = S_y / σ_max = 503 / 206 ≈ 2.44 (전륜),  503 / 149 ≈ 3.37 (후륜)\n수정 Goodman  σ_a / S_e + σ_m / S_ut = 1 / n_f        (S_e ≈ 159 MPa, S_ut = 572 MPa)  →  n_f ≈ 1.2 (전), 1.7 (후)"),
+   blocks=[("figs",[("lo-bellcrank.jpg","LEF-26 벨크랭크 (위상최적 트러스 형상)"),("lo-bellcrank-fea.jpg","가장 가혹한 하중 조건의 응력 해석")]),
+("math","정적 안전계수  n = S_y / σ_max = 503 / 206 ≈ 2.44 (전륜),  503 / 149 ≈ 3.37 (후륜)\n수정 Goodman  σ_a / S_e + σ_m / S_ut = 1 / n_f        (S_e ≈ 159 MPa, S_ut = 572 MPa)  →  n_f ≈ 1.2 (전), 1.7 (후)"),
            ("insight","형상과 하중을 그대로 두고 재료만 S45C ↔ Al7075-T6로 바꿔 비교했어요. 같은 형상이면 본체 응력은 재료와 무관해서, 안전계수는 항복강도만으로 정해져요. 그래서 더 가벼운 Al7075가 오히려 더 높은 안전계수(1.66 → 2.44)와 64% 경량화를 동시에 줬어요."),
            ("insight","볼트 체결부의 국부 응력은 메시 크기에 따라 계속 커질 수 있어요. 접촉을 강체로 단순화하지 않고 surface-to-surface로 두고, 메시를 1 → 0.1 mm로 줄여 '본체 최대 응력'이 수렴하는 값을 기준으로 삼았어요."),
 ("stats",[("−54.4%","LEF-25 전륜 · 위상최적 (259 → 105g)"),("−64%","LEF-26 · Al7075-T6 (S45C 541/596g → 194/213g)"),("2.44 / 3.37","LEF-26 전/후 정적 안전계수")]),
@@ -352,6 +357,7 @@ p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-he
 .insight{margin:0 0 22px;padding:18px 22px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:0 16px 16px 0;font-size:16.5px;line-height:1.75;color:var(--ink);max-width:860px}.insight b{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}
 dl.spec{margin:0 0 20px;border-top:2px solid var(--ink);max-width:820px}dl.spec div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}dl.spec dt{color:var(--mute);font-weight:700;font-size:15px}dl.spec dd{margin:0;font-weight:600;font-size:16px}
 @media(max-width:600px){dl.spec div{grid-template-columns:96px minmax(0,1fr);gap:10px}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 24px}.figs figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}.figs img{display:block;width:100%;height:240px;object-fit:contain}.figs figcaption{margin-top:8px;font-size:13.5px;color:var(--mute);line-height:1.5}
 figure.fig{margin:0 0 24px}figure.fig img{display:block;width:100%;border-radius:22px;background:var(--gray)}figure.fig figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
 .tbl{overflow-x:auto;margin:0 0 20px;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;min-width:520px}
@@ -409,6 +415,8 @@ def block(b):
         return '<dl class="spec">' + "".join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in b[1]) + '</dl>'
     if t == "links":
         return '<div class="chiprow">' + "".join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(l)}</a>' for l, u in b[1]) + '</div>'
+    if t == "figs":
+        return '<div class="figs">' + "".join(f'<figure><img src="../../img/{E(src)}" alt="{E(c)}" loading="lazy" decoding="async"><figcaption>{E(c)}</figcaption></figure>' for src, c in b[1]) + '</div>'
     if t == "fig":
         return f'<figure class="fig"><img src="../../img/{E(b[1])}" alt="{E(b[2])}" loading="lazy" decoding="async"><figcaption>{E(b[2])}</figcaption></figure>'
     if t == "table":
