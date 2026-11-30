@@ -194,11 +194,11 @@ footer small{display:block;margin-top:40px;color:var(--mute);font-size:14px}
 <script>
 {
 const FEATURED = [
-  { no:"01", slug:"lighton-steering", name:"LightOn", tags:["2025–26","조향 · 발주","라이트온"],
-    title:"LEF-26 조향·서스펜션 부품 설계와 가공 발주",
-    stat:"−23.9%", cap:"BOM 기준 가공비 389만원 → 296만원 (−23.9%)",
-    desc:"학생 포뮬러 LEF-26의 너클·힌지·캠버심을 NX로 설계하고 CNC·레이저 가공 발주를 총괄했어요. 신규 가공업체를 직접 찾아 계약했어요.",
-    role:["조향·서스펜션 부품 설계, 가공 발주 총괄","Siemens NX"], need:"차량 앞바퀴 조향부 클로즈업 또는 NX 어셈블리 렌더",
+  { no:"01", slug:"lighton-steering", name:"LightOn", tags:["2024–26","프레임 · 서스펜션","라이트온"],
+    title:"LEF-25 · LEF-25 Evo · LEF-26 프레임·서스펜션 설계",
+    cap:"프레임 비틀림 강성 2,838 → 3,101 N·m/deg · 가공비 −23.9%",
+    desc:"학생 포뮬러팀 라이트온에서 전기 포뮬러 세 대의 프레임과 서스펜션을 설계했어요. 프레임 중량은 27.7kg 수준으로 유지하면서 비틀림 강성을 올렸고, 서스펜션 셋업 체계와 벨크랭크·너클을 다시 설계했어요. CNC·레이저 가공 발주도 총괄했어요.",
+    role:["프레임 · 서스펜션 설계, 가공 발주 총괄","Siemens NX · NX Nastran · MATLAB"], need:"",
     img:"img/lighton.jpg", alt:"라이트온 팀원들이 젖은 서킷 위 포뮬러 두 대 앞에서 찍은 단체사진", pos:"50% 60%" },
   { no:"02", slug:"reboot", name:"Reboot", tags:["2026","기구 · PCB","의료기기"],
     title:"파킨슨 환자용 스마트 지팡이",
@@ -222,12 +222,14 @@ const FEATURED = [
     title:"페달 입력 기반 전기차 운전자 햅틱 피드백",
     stat:"HCII 2026", cap:"HCI International 2026 Posters (Springer) 게재",
     desc:"페달 입력으로 급가속·급제동을 실시간 감지하고, 운전자 허벅지에 얹은 실리콘 발바닥이 부드럽게 쥐어 알려 주는 전기차용 햅틱 인터페이스예요. 햅틱 장치를 실물로 만들고 컨셉을 구조와 동작으로 구체화했어요.",
-    role:["햅틱 피드백 하드웨어 제작 · 아이디어 디벨롭","5인 공동연구"], need:"허벅지 위 발바닥 햅틱 장치 실물 사진" },
+    role:["햅틱 피드백 하드웨어 제작 · 아이디어 디벨롭","5인 공동연구"], need:"",
+    img:"img/pawtouch-thumb.jpg", alt:"운전석 참가자의 허벅지 위에 붉게 빛나는 로봇 손이 놓인 실험 장면", pos:"50% 50%" },
   { no:"06", slug:"carla-6dof", name:"CARLA × 6DOF", tags:["2026.04–07","UROP","시뮬레이터"],
     title:"SOTIF 오류 상황 탑승자 설명 HMI 테스트베드",
     stat:"60s · 120s", cap:"60s · 120s 시점 수막현상 이벤트 트리거",
     desc:"자율주행 탑승 중 답답함과 불안을 재현하는 피험자 실험 시스템이에요. CARLA 시나리오를 만들고, 매 tick 차량 데이터를 6DOF 플랫폼과 웹 HD맵으로 동시에 보내요.",
-    role:["CARLA 시나리오 · UDP/WebSocket 실시간 연동","Python"], need:"6DOF 플랫폼 + 화면 사진, 또는 CARLA 장면 캡처" }
+    role:["CARLA 시나리오 · UDP/WebSocket 실시간 연동","Python"], need:"",
+    img:"img/carla.jpg", alt:"6-DOF 시뮬레이터 안 운전석과 터치스크린, 전면 스크린의 CARLA 주행 장면", pos:"50% 50%" }
 ];
 const PROJECTS = [
   ["2026.09","Earth Rover Challenge: 원격 자율주행","카메라와 GPS만으로 Urban 트랙 5개 미션 중 2개를 완전 자율주행으로 완주","Robotics"],
@@ -254,7 +256,7 @@ const AWARDS = [
   ["2026.09","IROS 2026 Earth Rover Challenge","Urban 트랙 · 개인 출전","5개 중 2개 자율 완주"],
   ["2026","Race 2 Space Korea 2026 단축 시즌","IPA/N₂O 액체엔진 PDR · 연소실·인젝터·노즐","참가"],
   ["2026","KSAE 대학생 자작자동차대회","라이트온 LEF-26","내구레이스 완주"],
-  ["2025","KSAE 대학생 자작자동차대회","라이트온","동적 이벤트 전 종목 참가"],
+  ["2025","KSAE 대학생 자작자동차대회 (FSK)","라이트온 LEF-25 · 동적 이벤트 전 종목 참가","스키드패드 3위 (9.707초)"],
   ["2025.08","창의융합디자인엔지니어링캠프","NOURI · 홍익대·연세대·이화여대 연합","장려상",1],
   ["2024.08","Digital Fabrication 2024 (공학교육혁신센터)","IoT 압축 쓰레기통","장려상",1]
 ];

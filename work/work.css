@@ -68,6 +68,7 @@ section.blk h2{margin:6px 0 10px;font-size:clamp(28px,3.6vw,42px);letter-spacing
 .steps li:not(:last-child):after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:800;z-index:1;background:#fff;border-radius:50%;width:14px;text-align:center;font-size:13px}
 .steps{padding:0}
 p.body{margin:0 0 20px;color:var(--sub);font-size:17.5px;max-width:820px;line-height:1.8}
+figure.fig{margin:0 0 24px}figure.fig img{display:block;width:100%;border-radius:22px;background:var(--gray)}figure.fig figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
 .tbl{overflow-x:auto;margin:0 0 20px;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;min-width:520px}
 th,td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
