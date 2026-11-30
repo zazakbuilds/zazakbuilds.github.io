@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreXY 3D 프린터 — 송은채</title>
+<meta name="description" content="CoreXY 3D 프린터 — 메인보드까지 직접 만든 CoreXY 3D 프린터">
+<meta property="og:title" content="CoreXY 3D 프린터 — 송은채">
+<meta property="og:description" content="메인보드까지 직접 만든 CoreXY 3D 프린터">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom/">← ATOM</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">ATOM</span><span>2025 여름</span><span>Fabrication · ATOM 2호기</span></div>
+    <h1 class="rv">CoreXY 3D 프린터</h1>
+    <p class="tag rv">메인보드까지 직접 만든 CoreXY 3D 프린터</p>
+    <p class="intro rv">1호기(크로스 갠트리, 카르테시안 구조)를 만들며 겪은 유격과 진동 문제를 바탕으로 2호기를 만들었어요. CoreXY 모션과 리니어 레일, 가벼운 툴헤드로 바꾸고, RP2040 메인보드를 직접 설계했어요. 7월에 Fusion으로 설계하고 8월에 제작했어요.</p>
+    <div class="role rv"><b>맡은 일</b>팀 프로젝트 (설계 · 제작)</div>
+    <div class="chiprow rv"><a href="https://blog.naver.com/eunchae1113" target="_blank" rel="noopener">블로그 ↗</a></div>
+    <div class="chiprow tech rv"><span>Fusion</span><span>CoreXY</span><span>리니어 레일</span><span>RP2040</span><span>TMC2209</span><span>LM2576</span><span>LTSpice</span><span>Klipper</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">전원에서 노즐까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>전원</strong><em>24V SMPS</em></div><div class="node"><b>LM2576 벅 × 2</b><span>5V · 12V, 효율 약 85%</span></div><div class="node"><b>저ESR 커패시터</b><span>5V 리플 800 → 200 mVpp</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>메인보드</strong><em>RP2040</em></div><div class="node"><b>TMC2209 × 5</b><span>UART 설정</span></div><div class="node"><b>MOSFET</b><span>베드 IRFZ44N · 핫엔드 FQP20N06</span></div><div class="node"><b>센서</b><span>NTC × 2, BLTouch</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>모션</strong><em>CoreXY</em></div><div class="node"><b>A/B 벨트</b><span>모터 2개로 XY 구동</span></div><div class="node"><b>리니어 레일</b><span>유격 제거</span></div><div class="node"><b>경량 툴헤드</b><span>진동 감소, 고가속</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D4</b><strong>펌웨어</strong><em>Klipper</em></div><div class="node"><b>printer.cfg</b><span>직접 작성</span></div><div class="node"><b>Raspberry Pi</b><span>5V 라인 공급</span></div></div></div><p class="note">1호기 대비: 카르테시안 → CoreXY, 리니어 로드 → 리니어 레일</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>메인보드 설계</h2><p class="lead">회로를 부분별로 나눠 설계하고, 일부는 LTSpice로 먼저 검증했어요.</p><div class="cards"><div class="card"><span class="k">Power</span><h3>벅 컨버터와 리플</h3><p>리니어 레귤레이터 대신 LM2576 벅으로 24V에서 5V · 12V를 만들었어요. Pi용 5V 리플이 800mVpp로 커서, 스위칭 주파수(약 52kHz)에서도 ESR이 낮은 커패시터로 바꿔 200mVpp로 낮췄어요.</p></div><div class="card"><span class="k">Motor</span><h3>고속 토크</h3><p>고속에서는 홀딩 토크보다 코일 인덕턴스와 공급 전압이 중요해서 24V를 쓰고, RLC 미터로 잰 인덕턴스가 낮은 모터를 빠른 축에 배치했어요.</p></div><div class="card"><span class="k">MOSFET</span><h3>게이트 구동</h3><p>로직 레벨 MOSFET이 아니라서 게이트를 10V로 올리는 단을 넣었어요. Rds_on 기준 이론상 베드 40A, 핫엔드 20A까지 스위칭할 수 있어요.</p></div></div><dl class="spec"><div><dt>MCU</dt><dd>RP2040</dd></div><div><dt>모터</dt><dd>바이폴라 스테퍼 5개, TMC2209 UART</dd></div><div><dt>히터</dt><dd>핫베드 최대 30A, 핫엔드 최대 10A</dd></div><div><dt>팬</dt><dd>저전류 3개 + 고전류 1개</dd></div><div><dt>기타</dt><dd>5V/12V 출력, NTC × 2, BLTouch</dd></div></dl></section>
+  <nav class="pager" aria-label="다른 프로젝트"><a href="../atom-lerobot/"><small>← 이전 · ATOM</small><b>LeRobot 로봇팔</b></a><a class="nx" href="../atom-nurihong/"><small>다음 · ATOM →</small><b>NURIHONG</b></a></nav>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

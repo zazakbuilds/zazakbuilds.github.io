@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NURIHONG — 송은채</title>
+<meta name="description" content="NURIHONG — 라이트온과 ATOM이 함께 꾸린 약 30명 규모의 로켓단">
+<meta property="og:title" content="NURIHONG — 송은채">
+<meta property="og:description" content="라이트온과 ATOM이 함께 꾸린 약 30명 규모의 로켓단">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom/">← ATOM</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">ATOM</span><span>2026–27</span><span>Rocket · 로켓단</span></div>
+    <h1 class="rv">NURIHONG</h1>
+    <p class="tag rv">라이트온과 ATOM이 함께 꾸린 약 30명 규모의 로켓단</p>
+    <p class="intro rv">2027 대학생 로켓 발사대회(NURA) 출전을 목표로 만든 로켓단이에요. 1기 목표는 고득점보다 발사부터 회수까지 한 번에 성공하는 것이에요. 2026년에는 Race 2 Space Korea 단축 시즌에서 액체엔진 PDR도 진행했어요.</p>
+    <div class="role rv"><b>맡은 일</b>로켓단 리드</div>
+    <div class="chiprow rv"><span class="aw">R2SK 2026 단축 시즌 참가</span></div>
+    <div class="chiprow tech rv"><span>OpenRocket</span><span>Fusion</span><span>KNSB</span><span>GFRP</span><span>ESP32 + HX711</span><span>JLCPCB</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">1기 로켓 구성</p><div class="flow"><div class="col"><div class="h"><b>P</b><strong>추진</strong><em>Propulsion</em></div><div class="node"><b>KNSB 자작 모터</b><span>질산칼륨 + 소르비톨</span></div><div class="node"><b>노즐</b><span>강철 외피 + 흑연 목 인서트</span></div><div class="node"><b>연소시험 케이스</b><span>절대 터지지 않게 보수적으로 설계</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>A</b><strong>동체</strong><em>Airframe</em></div><div class="node"><b>동체</b><span>GFRP, 외경 100mm</span></div><div class="node"><b>핀</b><span>G10 유리섬유판</span></div><div class="node"><b>노즈콘</b><span>PETG 3D 프린팅</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>R</b><strong>회수</strong><em>Recovery</em></div><div class="node"><b>낙하산</b><span>착지 속도 규정 이내</span></div><div class="node"><b>사출</b><span>화약 없이 비화약 방식</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>E</b><strong>전자</strong><em>Avionics</em></div><div class="node"><b>비행컴퓨터</b><span>가속도계 포함 직접 설계 예정</span></div><div class="node"><b>학습용</b><span>EasyMini 오픈 하드웨어 복제 (JLCPCB)</span></div></div></div><p class="note">1기: 1단, 전체 길이 80cm, 목표 고도 400m · 이후 2단 600m</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>조직</h2><dl class="spec"><div><dt>인원</dt><dd>약 30명</dd></div><div><dt>파트</dt><dd>Propulsion · Airframe · Recovery · Avionics · Mission Control</dd></div><div><dt>설계 환경</dt><dd>Fusion 공유 프로젝트, 파트별 Notion 체크리스트</dd></div></dl></section><section class="blk rv"><span class="num">02</span><h2>지상 장비</h2><div class="cards"><div class="card"><span class="k">Test</span><h3>연소시험대</h3><p>ESP32 + HX711 + 압력센서로 추력과 연소실 압력을 동시에 측정해요.</p></div><div class="card"><span class="k">Launch</span><h3>발사대</h3><p>1010 T슬롯 알루미늄 프로파일 2m 레일.</p></div><div class="card"><span class="k">Sim</span><h3>OpenRocket</h3><p>안정성, 최고 고도, 착지 속도를 시뮬레이션해 설계를 정해요.</p></div></div></section><section class="blk rv"><span class="num">03</span><h2>R2SK 2026</h2><dl class="spec"><div><dt>대회</dt><dd>Race 2 Space Korea 2026 단축 시즌</dd></div><div><dt>과제</dt><dd>IPA/N₂O 액체엔진 PDR</dd></div><div><dt>설계 범위</dt><dd>연소실 · 인젝터 · 노즐</dd></div></dl></section>
+  <nav class="pager" aria-label="다른 프로젝트"><a href="../atom-corexy/"><small>← 이전 · ATOM</small><b>CoreXY 3D 프린터</b></a><a class="nx" href="../atom-harmonic-arm/"><small>다음 · ATOM →</small><b>하모닉 6축 로봇팔</b></a></nav>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4족 보행 로봇개 — 송은채</title>
+<meta name="description" content="4족 보행 로봇개 — 실리콘 발바닥을 주조해 보행을 안정화한 서보 4족 로봇">
+<meta property="og:title" content="4족 보행 로봇개 — 송은채">
+<meta property="og:description" content="실리콘 발바닥을 주조해 보행을 안정화한 서보 4족 로봇">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom/">← ATOM</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">ATOM</span><span>2025 겨울</span><span>Quadruped</span></div>
+    <h1 class="rv">4족 보행 로봇개</h1>
+    <p class="tag rv">실리콘 발바닥을 주조해 보행을 안정화한 서보 4족 로봇</p>
+    <p class="intro rv">Raspberry Pi 5와 서보 10개로 움직이는 4족 로봇이에요. 다리 역기구학을 직접 유도하고 베지어 곡선으로 발 궤적을 만들었어요. 발이 미끄러져 보행이 흔들리는 문제는 실리콘 발바닥을 직접 주조해서 해결했어요.</p>
+    <div class="role rv"><b>맡은 일</b>제작 · 보행 코드</div>
+    <div class="chiprow rv"><a href="https://github.com/zazakbuilds/Quadruped-Robot_ras5" target="_blank" rel="noopener">GitHub · Quadruped-Robot_ras5 ↗</a></div>
+    <div class="chiprow tech rv"><span>Raspberry Pi 5</span><span>PCA9685</span><span>서보 × 10</span><span>Python</span><span>Flask</span><span>실리콘 몰드 주조</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">조종에서 발끝까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>조종</strong><em>웹</em></div><div class="node"><b>웹 조이스틱</b><span>Flask, 포트 5000</span></div><div class="node"><b>키보드</b><span>로컬 · 네트워크 제어</span></div><div class="node"><b>카메라</b><span>picamera2 스트리밍</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>보행</strong><em>Raspberry Pi 5</em></div><div class="node"><b>발 궤적</b><span>베지어 곡선</span></div><div class="node"><b>역기구학</b><span>상완 10cm · 하완 10.5cm</span></div><div class="node"><b>계단 보행</b><span>별도 보행 로직</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>구동</strong><em>PCA9685</em></div><div class="node"><b>다리마다 어깨 · 팔꿈치</b><span>서보 8개</span></div><div class="node"><b>앞다리 엉덩이</b><span>서보 2개</span></div><div class="node"><b>실리콘 발바닥</b><span>접지력 확보</span></div></div></div><p class="note">서보 펄스 폭 500–2500µs, 캘리브레이션 스크립트 포함</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>구성</h2><dl class="spec"><div><dt>시기</dt><dd>2025 겨울</dd></div><div><dt>구동</dt><dd>서보 10개, PCA9685 16채널 서보 드라이버</dd></div><div><dt>다리</dt><dd>상완 10cm · 하완 10.5cm, 역기구학 직접 유도 (Jupyter)</dd></div><div><dt>보행</dt><dd>베지어 곡선 보행 궤적, 계단 보행 로직</dd></div><div><dt>조종</dt><dd>웹 조이스틱 (Flask), 카메라 스트리밍</dd></div><div><dt>발바닥</dt><dd>실리콘 몰드 주조</dd></div></dl></section>
+  <nav class="pager" aria-label="다른 프로젝트"><a href="../atom-alp/"><small>← 이전 · ATOM</small><b>ALP</b></a><a class="nx" href="../atom-bmo/"><small>다음 · ATOM →</small><b>BMO</b></a></nav>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

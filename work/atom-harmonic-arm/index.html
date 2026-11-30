@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하모닉 6축 로봇팔 — 송은채</title>
+<meta name="description" content="하모닉 6축 로봇팔 — NEMA 17 스테퍼와 3D 프린팅 하모닉 드라이브로 만드는 6축 로봇팔">
+<meta property="og:title" content="하모닉 6축 로봇팔 — 송은채">
+<meta property="og:description" content="NEMA 17 스테퍼와 3D 프린팅 하모닉 드라이브로 만드는 6축 로봇팔">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom/">← ATOM</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">ATOM</span><span>2026</span><span>Robot arm · 제작 중</span></div>
+    <h1 class="rv">하모닉 6축 로봇팔</h1>
+    <p class="tag rv">NEMA 17 스테퍼와 3D 프린팅 하모닉 드라이브로 만드는 6축 로봇팔</p>
+    <p class="intro rv">감속기부터 직접 설계하는 6축 로봇팔이에요. 관절마다 NEMA 17 스테퍼에 3D 프린팅 하모닉 드라이브를 물리고, 3D 프린터 보드(BTT Octopus)로 6축을 구동해요. 역기구학은 직접 구현했어요.</p>
+    <div class="role rv"><b>맡은 일</b>감속기 · 관절 설계, 제어 코드</div>
+    <div class="chiprow rv"><span class="aw">제작 중</span></div>
+    <div class="chiprow tech rv"><span>NEMA 17 × 6</span><span>하모닉 드라이브 (3D 프린팅)</span><span>BTT Octopus</span><span>TMC2209</span><span>Arduino</span><span>C#</span><span>역기구학</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">명령에서 관절까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>입력</strong><em>PC</em></div><div class="node"><b>C# GUI</b><span>목표 자세 입력</span></div><div class="node"><b>역기구학</b><span>자세 → 6개 관절각</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>제어</strong><em>BTT Octopus</em></div><div class="node"><b>펌웨어</b><span>관절각 → 스텝 수 변환</span></div><div class="node"><b>TMC2209 × 6</b><span>UART로 전류·마이크로스텝 설정</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>관절</strong><em>× 6</em></div><div class="node"><b>NEMA 17</b><span>관절당 1개</span></div><div class="node"><b>하모닉 드라이브</b><span>3D 프린팅 플렉스플라인 · 서큘러 스플라인</span></div><div class="node"><b>베어링</b><span>관절 지지</span></div></div></div><p class="note">8개 드라이버 슬롯 중 6개는 관절, 남는 슬롯은 그리퍼용</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>구성</h2><dl class="spec"><div><dt>상태</dt><dd>제작 중</dd></div><div><dt>감속기</dt><dd>3D 프린팅 하모닉 드라이브 (자체 설계)</dd></div><div><dt>구동</dt><dd>NEMA 17 스테퍼 × 6</dd></div><div><dt>제어 보드</dt><dd>BTT Octopus (STM32F446) + TMC2209</dd></div><div><dt>소프트웨어</dt><dd>Arduino 펌웨어 + C# WinForms GUI, 역기구학 직접 구현</dd></div></dl></section><section class="blk rv"><span class="num">02</span><h2>다음 단계</h2><ol class="steps"><li><b>영점</b><span>모터 영점을 맞춘 뒤 하모닉 조립</span></li><li><b>관절 영점</b><span>조립 후 관절별 오프셋 설정</span></li><li><b>호밍</b><span>센서리스 호밍 (StallGuard)</span></li><li><b>모션</b><span>관절 동시 구동, 비상 정지</span></li></ol></section>
+  <nav class="pager" aria-label="다른 프로젝트"><a href="../atom-nurihong/"><small>← 이전 · ATOM</small><b>NURIHONG</b></a><a class="nx" href="../atom-alp/"><small>다음 · ATOM →</small><b>ALP</b></a></nav>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

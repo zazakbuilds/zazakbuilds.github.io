@@ -3,7 +3,8 @@
 실행: python3 _tools/build_work.py  →  work/<slug>/index.html 생성
 내용은 아래 PROJECTS에서 고치면 된다.
 """
-import html, os, json
+import html, os, json, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = lambda s: html.escape(str(s), quote=True)
@@ -105,37 +106,16 @@ dict(
  sections=[
   dict(h="운영", lead="",
    blocks=[("cards",[("2025","관리부장","동아리 살림과 운영을 맡았어요."),("2026","기술부장","기술 세션과 프로젝트를 이끌었어요."),("Vacation","방학 팀 프로젝트","방학마다 팀 프로젝트를 기획하고 함께 만들었어요.")])]),
-  dict(h="하모닉 드라이브 6축 로봇팔", lead="NEMA 17 스테퍼와 3D 프린팅 하모닉 드라이브로 만드는 6축 로봇팔이에요. 진행 중이에요.",
-   blocks=[("spec",[("상태","제작 중"),("감속기","3D 프린팅 하모닉 드라이브 (자체 설계)"),("구동","NEMA 17 스테퍼 × 6"),("제어 보드","BTT Octopus + TMC2209"),("소프트웨어","Arduino 펌웨어 + C# GUI, 역기구학 직접 구현")])]),
-  dict(h="ALP 17자유도 강아지형 로봇", lead="다리 12축에 머리·귀·꼬리까지 서보 17개로 움직이는 강아지형 로봇이에요. KRoC 2027 RED Show(KROS RED Awards)에 출품했어요.",
-   blocks=[("fig","atom-alp.jpg","Version 1 프로토타입"),
-           ("spec",[("상태","V1 제작 완료, 보행 중심으로 재설계 예정"),("구동","서보 17개 (다리 12 · 머리 2 · 귀 2 · 꼬리 1)"),("다리","링크 구조, 서보 중립 위치 캘리브레이션"),("전자","Raspberry Pi 5, PCA9685, IMU, OLED, 카메라, 스피커, 배터리 모니터링"),("출품","KRoC 2027 RED Show (결과 발표 2027년 2월)")]),
-           ("p","V1을 통합하면서, 보행이 안정되기 전에 부가 기능을 너무 많이 넣었다는 걸 확인했어요. 머리·귀·꼬리와 전자부품 때문에 무게와 무게중심이 불리해졌고, 동시에 디버깅할 변수가 너무 많았어요. 다음 버전은 부가 기구를 빼고 12자유도 보행 플랫폼(ROS 2 Jazzy, IMU 자세 추정)부터 서기 → 느린 보행 순서로 다시 만들 계획이에요."),
-           ("links",[("GitHub · quadruped_robot_bgh ↗","https://github.com/GUNOBAE/quadruped_robot_bgh")])]),
-  dict(h="4족 보행 로봇개", lead="Raspberry Pi 5로 움직이는 서보 기반 4족 로봇이에요. 실리콘 발바닥을 직접 주조해 보행을 안정화했어요.",
-   blocks=[("spec",[("시기","2025 겨울"),("구동","서보 10개, PCA9685 16채널 서보 드라이버"),("다리","상완 10cm · 하완 10.5cm, 역기구학 직접 유도"),("보행","베지어 곡선 보행 궤적, 계단 보행 로직"),("조종","웹 조이스틱 (Flask), 카메라 스트리밍"),("발바닥","실리콘 몰드 주조")]),
-           ("links",[("GitHub · Quadruped-Robot_ras5 ↗","https://github.com/zazakbuilds/Quadruped-Robot_ras5")])]),
-  dict(h="BMO", lead="7인치 화면을 기준으로 원작보다 약 135% 크게 다시 설계한 대화형 BMO 로봇이에요. 음성으로 대화하고 표정·자막·팔 동작으로 반응해요.",
-   blocks=[("fig","atom-bmo.jpg","Fusion 360 본체 설계"),
-           ("spec",[("기구","Fusion 360 솔리드 모델, 원작 대비 약 135%, 3D 프린팅 (PLA)"),("메인 컴퓨터","Raspberry Pi 5 8GB, SSD, 7인치 DSI 터치 디스플레이"),("제어 PCB","RP2040-Zero 캐리어 보드 (KiCad), MPU6050 IMU, 버튼 7개, 양팔 SG90 서보, PCBWay SMT 실장"),("입출력","Camera Module 3 Wide, USB 마이크, MAX98357A 앰프 + 스피커"),("전원","Geekworm X1203 UPS + 18650 × 4"),("대화","음성 인식 → GPT API → Fish Audio 음성, 감정 표정 6종과 자막")]),
-           ("links",[("GitHub · BGH_BMO ↗","https://github.com/GUNOBAE/BGH_BMO")])]),
-  dict(h="SLAM Bot (ATOM Car)", lead="싼 부품으로도 ROS 2 SLAM과 자율주행이 되는지 확인하려고 만든 로봇이에요. 지도를 그리고, 그 지도 위에서 목표 지점까지 스스로 주행해요.",
-   blocks=[("spec",[("시기","2025 여름"),("컴퓨터","Orange Pi 5 (RK3588, 8GB), Ubuntu 22.04 + ROS 2 Humble"),("구동","JGA25-370 모터 + Cytron 13A 드라이버, PID 속도 제어"),("센서","YDLIDAR X4, IMU"),("MCU 통신","ESP32 + micro-ROS (Wi-Fi UDP)"),("차체","2020 알루미늄 프로파일 + 3D 프린팅 지그"),("전원","3S LiPo, SBC·라이다·모터 전원 분리 (DC-DC)"),("소프트웨어","IMU 상보 필터 → EKF(robot_localization) → Cartographer 지도 작성 → Nav2 (DWB)")]),
-           ("cards",[("Before","1차 시도에서 바꾼 것","Raspberry Pi 4는 SLAM 연산이 밀려 맵이 끊겼고, L298N 드라이버는 PWM이 불안정했고, 아크릴 섀시는 진동이 심했어요. 그래서 보드, 드라이버, 섀시를 모두 바꿨어요."),
-                     ("IMU","상보 필터 패키지","원시 IMU 값은 드리프트와 튐이 심해서 가속도·자이로를 상보 필터로 합쳐 쿼터니언으로 내보내는 패키지를 만들고, RViz 시각화용 런치를 따로 만들었어요."),
-                     ("LiDAR","라이다 안정화","udev 규칙으로 장치 이름을 고정하고, 전원 부족으로 스캔이 끊기는 문제는 유전원 USB 허브로 해결했어요."),
-                     ("Nav","지도에서 주행까지","Cartographer로 그린 지도를 저장하고, Nav2에서 초기 위치와 목표 자세를 주면 경로를 계산해 주행해요.")]),
-           ("links",[("GitHub · atom_car ↗","https://github.com/zazakbuilds/atom_car"),("블로그 ↗","https://blog.naver.com/eunchae1113")])]),
-  dict(h="LeRobot 로봇팔", lead="Hugging Face LeRobot 생태계의 3D 프린팅 로봇팔이에요. 사람이 리더 팔로 시연한 동작을 팔로워 팔이 모방학습으로 배워요.",
-   blocks=[("spec",[("시기","2024 겨울"),("팔","SO-101 (3D 프린팅)"),("데이터 수집","리더-팔로워 텔레오퍼레이션"),("학습","모방학습 (Python)")])]),
-  dict(h="CoreXY 3D 프린터 (ATOM 2호기)", lead="1호기(크로스 갠트리, 카르테시안) 경험을 바탕으로 더 빠르고 안정적인 2호기를 만들었어요. 메인보드까지 직접 설계했어요.",
-   blocks=[("spec",[("시기","2025 여름 (7월 설계, 8월 제작)"),("모션","CoreXY + 리니어 레일, 경량 툴헤드"),("설계","Fusion, 기구 파트별로 팀을 나눠 주간 리뷰"),("메인보드","RP2040, TMC2209 × 5 (UART), 히트베드 최대 30A · 핫엔드 10A, 팬 4채널, NTC × 2, BLTouch"),("전원","24V 입력, LM2576 벅 컨버터로 5V · 12V"),("펌웨어","Klipper (printer.cfg 직접 작성)")]),
-           ("cards",[("Ripple","5V 리플 800 → 200 mVpp","라즈베리파이용 5V 라인 리플이 컸어요. 스위칭 주파수(약 52kHz)에서도 ESR이 낮은 출력 커패시터로 바꾸고 오실로스코프로 확인했어요."),
-                     ("Motor","고속 축에 저인덕턴스 모터","고속에서 스텝 손실을 막으려면 홀딩 토크보다 코일 인덕턴스와 공급 전압이 중요해서 24V를 쓰고, 보유 모터의 인덕턴스를 RLC 미터로 재서 빠른 축에 낮은 것을 배치했어요."),
-                     ("MOSFET","파워 MOSFET 스위칭","로직 레벨이 아닌 IRFZ44N(베드), FQP20N06(핫엔드)을 쓰려고 게이트 전압을 10V로 올리는 단을 넣고 LTSpice로 먼저 검증했어요.")]),
-           ("links",[("블로그 ↗","https://blog.naver.com/eunchae1113")])]),
-  dict(h="로켓단 NURIHONG", lead="라이트온과 ATOM이 함께 꾸린 로켓 팀이에요.",
-   blocks=[("spec",[("대회","Race 2 Space Korea 2026 단축 시즌"),("과제","IPA/N₂O 액체엔진 PDR"),("설계 범위","연소실 · 인젝터 · 노즐"),("다음 목표","2027 대학생 로켓 발사대회 (NURA)")])]),
+  dict(h="프로젝트", lead="카드를 누르면 프로젝트별 구성과 과정을 볼 수 있어요.",
+   blocks=[("linkcards",[
+     ("Robot arm","하모닉 드라이브 6축 로봇팔","감속기를 자체 설계하고 있어요. 진행 중.","../atom-harmonic-arm/"),
+     ("Quadruped","ALP 17자유도 강아지형 로봇","KRoC 2027 RED Show에 출품했어요.","../atom-alp/"),
+     ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요.","../atom-quadruped/"),
+     ("Companion","BMO","7인치 화면에 맞춰 다시 설계한 대화형 로봇.","../atom-bmo/"),
+     ("Autonomy","SLAM Bot","Orange Pi 5 + YDLIDAR, Cartographer, Nav2.","../atom-slambot/"),
+     ("Learning","LeRobot 로봇팔","모방학습으로 동작을 가르쳤어요.","../atom-lerobot/"),
+     ("Fabrication","CoreXY 3D 프린터","메인보드까지 직접 만든 ATOM 2호기.","../atom-corexy/"),
+     ("Rocket","로켓단 NURIHONG","라이트온 × 아톰, NURA 2027 목표.","../atom-nurihong/")])]),
  ]),
 # ───────────────────────── 04 Pre-Aligner
 dict(
@@ -280,6 +260,7 @@ section.blk h2{margin:6px 0 10px;font-size:clamp(28px,3.6vw,42px);letter-spacing
 .lead{margin:0 0 28px;color:var(--sub);font-size:18px;max-width:780px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:0 0 20px}
 .card{background:var(--gray);border-radius:22px;padding:22px 22px 24px}
+a.card.lk{display:flex;flex-direction:column;transition:transform .2s,background .2s}a.card.lk:hover{transform:translateY(-3px);background:#e8ebee}.card .more{margin-top:auto;padding-top:14px;font-size:14px;font-weight:700;color:var(--blue)}
 .card .k{font-size:13px;font-weight:800;color:var(--blue)}
 .card h3{margin:6px 0 8px;font-size:19px;letter-spacing:-.02em;line-height:1.35}
 .card p{margin:0;color:var(--sub);font-size:15.5px;line-height:1.65}
@@ -344,6 +325,8 @@ def block(b):
         return '<div class="stats">' + "".join(f'<div><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in b[1]) + '</div>'
     if t == "steps":
         return '<ol class="steps">' + "".join(f'<li><b>{E(h)}</b><span>{E(s)}</span></li>' for h, s in b[1]) + '</ol>'
+    if t == "linkcards":
+        return '<div class="cards">' + "".join(f'<a class="card lk" href="{E(u)}"><span class="k">{E(k)}</span><h3>{E(h)}</h3><p>{E(p)}</p><span class="more">자세히 보기 →</span></a>' for k, h, p, u in b[1]) + '</div>'
     if t == "spec":
         return '<dl class="spec">' + "".join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in b[1]) + '</dl>'
     if t == "links":
@@ -368,7 +351,7 @@ def arch(a):
     note = f'<p class="note">{E(a["note"])}</p>' if a.get("note") else ""
     return f'<section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">{E(a["title"])}</p><div class="flow">{"".join(parts)}</div>{note}</section>'
 
-def page(p, prev, nxt):
+def page(p, prev, nxt, back=("../../#work","← 포트폴리오")):
     links = "".join(f'<a href="{E(u)}" target="_blank" rel="noopener">{E(l)}</a>' for l, u in p["links"])
     aws = "".join(f'<span class="aw">{E(a)}</span>' for a in p["awards"])
     chips = "".join(f"<span>{E(c)}</span>" for c in p["chips"])
@@ -401,7 +384,7 @@ def page(p, prev, nxt):
 <link rel="stylesheet" href="../work.css">
 </head>
 <body>
-<header><div class="wrap nav"><a class="back" href="../../#work">← 포트폴리오</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<header><div class="wrap nav"><a class="back" href="{back[0]}">{back[1]}</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
 <main class="wrap">
   <div class="top">
     <div class="eyebrow rv"><span class="n">{E(p["no"])}</span><span>{E(p["period"])}</span><span>{E(p["kicker"])}</span></div>
@@ -432,6 +415,13 @@ def main():
         d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(p, PROJECTS[(i - 1) % n], PROJECTS[(i + 1) % n]))
+        print("work/" + p["slug"])
+    from atom_subs import ATOM_SUBS
+    m = len(ATOM_SUBS)
+    for i, p in enumerate(ATOM_SUBS):
+        d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write(page(p, ATOM_SUBS[(i - 1) % m], ATOM_SUBS[(i + 1) % m], back=("../atom/", "← ATOM")))
         print("work/" + p["slug"])
 
 if __name__ == "__main__":
