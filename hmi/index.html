@@ -107,6 +107,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:1
       <h1 id="ttl">개요</h1>
       <span class="pill" id="livePill" hidden></span>
       <span class="pill"><span class="dot" id="dbDot"></span><span id="dbTxt">불러오는 중…</span></span>
+      <button class="pill" id="tabBtn" type="button"><span class="dot" id="tabDot"></span><span id="tabTxt">태블릿 연결</span></button>
       <button class="pill" id="fsBtn" type="button"><span class="dot" id="fsDot"></span><span id="fsTxt">PC 폴더 연결</span></button>
     </div>
     <div id="main"></div>
@@ -114,6 +115,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:1
 </div>
 <div class="toast" id="toast"></div>
 <input type="file" id="impFile" accept="application/json,.json" hidden>
+<script src="peerjs.min.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -170,6 +172,43 @@ $('#fsBtn').addEventListener('click',connectFs);
 function download(fn,data,type){const b=new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const st=j.store||j;if(!st||typeof st!=='object')throw 0;
  const n=Object.keys(st).filter(k=>!(k in store)).length;Object.keys(st).forEach(k=>{if(!(k in store))store[k]=st[k]});persist();toast(`백업에서 새 항목 ${n}개를 합쳤어요`)}catch(x){toast('백업 파일을 읽지 못했어요')}});
+
+/* ---------- 태블릿 실시간 연결 (WebRTC, PeerJS) ---------- */
+let peer=null,tconn=null,tcode='',tabOk=false;
+try{tcode=localStorage.getItem('sghmi.pc.code')||''}catch(e){}
+function setTab(c,t){$('#tabDot').className='dot '+c;$('#tabTxt').textContent=t}
+function newCode(){tcode=String(Math.floor(100000+Math.random()*900000));try{localStorage.setItem('sghmi.pc.code',tcode)}catch(e){}}
+function tabStart(){
+ if(typeof Peer==='undefined'){toast('연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하세요');return}
+ if(peer&&!peer.destroyed){toast(tabOk?'태블릿이 연결돼 있어요 (코드 '+tcode+')':'태블릿에서 코드 '+tcode+' 를 입력하세요');return}
+ if(!tcode)newCode();
+ setTab('warn','준비 중…');
+ peer=new Peer('sghmi-'+tcode);
+ peer.on('open',()=>{setTab('blue','태블릿 코드 '+tcode);toast('아이패드에서 eunchae13.me/hmi/tablet.html 을 열고 '+tcode+' 입력')});
+ peer.on('connection',c=>{
+  c.on('open',()=>{try{if(tconn&&tconn!==c)tconn.close()}catch(e){}tconn=c;tabOk=true;setTab('on','태블릿 연결됨 · '+tcode);toast('태블릿이 연결됐어요');soft()});
+  c.on('data',onTab);
+  c.on('close',()=>{if(tconn===c){tabOk=false;setTab('warn','태블릿 끊김 · 코드 '+tcode);soft()}});
+ });
+ peer.on('disconnected',()=>{setTab('warn','재연결 중… · '+tcode);try{peer.reconnect()}catch(e){}});
+ peer.on('error',err=>{if(err&&err.type==='unavailable-id'){try{peer.destroy()}catch(e){}peer=null;newCode();tabStart();return}
+  if(err&&err.type==='network'){setTab('off','네트워크 오류');return}setTab('off','연결 오류: '+((err&&err.type)||''))});
+}
+$('#tabBtn').addEventListener('click',tabStart);
+const tsend=o=>{if(tconn&&tconn.open){tconn.send(o);return true}return false};
+function tabShow(bk,id){tsend({t:'show',bk,id,name:scr(id).name,nonce:Math.random().toString(36).slice(2),src:'screens/'+encodeURIComponent(id)+'.png'})}
+function tabBlank(){tsend({t:'blank'})}
+function onTab(m){
+ if(!m||typeof m!=='object')return;
+ const s=ses();if(!s||s.status!=='진행중')return;
+ const o=s.obs?.[m.bk]?.[m.id];if(!o)return;
+ if(m.t==='shown'){upd(s,{obs:{[m.bk]:{[m.id]:{tabShown:m.at}}}})}
+ else if(m.t==='tap'){
+  const taps=[...(o.taps||[]),{x:m.x,y:m.y,rt:m.rt,at:m.at}];
+  const d={taps};if(!o.resp){Object.assign(d,{resp:m.at,rt:m.rt,rtSrc:'tablet',x:m.x,y:m.y});if(!o.type)d.type='터치'}
+  upd(s,{obs:{[m.bk]:{[m.id]:d}}});
+ }
+}
 
 let U=null,me='이 기기',admin=true,canWrite=true,cfg=null,P=[],S=[],view='overview',pending=false;
 let selSid=null;try{selSid=localStorage.getItem('sg.sid')}catch(e){}
