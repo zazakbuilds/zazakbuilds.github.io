@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>로봇팔 + 모바일 앱 제어 — 송은채</title>
-<meta name="description" content="로봇팔 + 모바일 앱 제어 — BLE와 시리얼로 6축 로봇팔을 실시간 제어">
+<meta name="description" content="로봇팔 + 모바일 앱 제어 — SolidWorks로 설계하고 앱 슬라이더로 6축을 실시간 제어한 첫 로봇팔">
 <meta property="og:title" content="로봇팔 + 모바일 앱 제어 — 송은채">
-<meta property="og:description" content="BLE와 시리얼로 6축 로봇팔을 실시간 제어">
+<meta property="og:description" content="SolidWorks로 설계하고 앱 슬라이더로 6축을 실시간 제어한 첫 로봇팔">
 <meta property="og:type" content="article">
 
 <meta name="theme-color" content="#ffffff">
@@ -17,17 +17,17 @@
 <header><div class="wrap nav"><a class="back" href="../../#archive">← Archive</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
 <main class="wrap">
   <div class="top">
-    <div class="eyebrow rv"><span class="n">Archive</span><span>2024.08</span><span>Robotics</span></div>
+    <div class="eyebrow rv"><span class="n">Archive</span><span>2024 여름</span><span>Robotics · ATOM</span></div>
     <h1 class="rv">로봇팔 + 모바일 앱 제어</h1>
-    <p class="tag rv">BLE와 시리얼로 6축 로봇팔을 실시간 제어</p>
-    <p class="intro rv">6축 로봇팔을 만들고, 모바일 앱에서 BLE와 시리얼로 관절을 실시간 제어할 수 있게 했어요.</p>
-    <div class="role rv"><b>맡은 일</b></div>
+    <p class="tag rv">SolidWorks로 설계하고 앱 슬라이더로 6축을 실시간 제어한 첫 로봇팔</p>
+    <p class="intro rv">메이커 동아리에서 맡은 첫 독립 프로젝트예요. 관절 파츠를 SolidWorks로 설계해 3D 프린팅으로 출력·조립하고, 모바일 앱을 직접 만들어 BLE와 시리얼로 6축을 실시간 제어했어요.</p>
+    <div class="role rv"><b>맡은 일</b>개인 (ATOM)</div>
     
-    <div class="chiprow tech rv"><span>BLE</span><span>Serial</span><span>6축</span></div>
+    <div class="chiprow tech rv"><span>SolidWorks</span><span>3D 프린팅</span><span>BLE</span><span>Serial</span><span>모바일 앱</span></div>
   </div>
   
-  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">앱에서 관절까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>입력</strong><em>모바일 앱</em></div><div class="node"><b>관절 조작</b><span></span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>통신</strong><em>BLE · 시리얼</em></div><div class="node"><b>실시간 명령</b><span></span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>구동</strong><em>6축 로봇팔</em></div><div class="node"><b>관절 서보</b><span></span></div></div></div></section>
-  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">앱에서 관절까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>입력</strong><em>모바일 앱</em></div><div class="node"><b>관절별 슬라이더</b><span>6축</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>통신</strong><em>BLE · 시리얼</em></div><div class="node"><b>실시간 명령</b><span></span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>구동</strong><em>6축 로봇팔</em></div><div class="node"><b>관절 서보</b><span>SolidWorks 설계, 3D 프린팅</span></div></div></div></section>
+  <section class="blk rv"><span class="num">01</span><h2>과정</h2><ol class="steps"><li><b>설계</b><span>SolidWorks로 관절 파츠</span></li><li><b>출력 · 조립</b><span>3D 프린팅</span></li><li><b>문제</b><span>공차 오류로 파츠가 맞지 않음</span></li><li><b>수정</b><span>설계 수정 후 재출력</span></li><li><b>제어</b><span>앱 슬라이더 → BLE/시리얼 → 6축</span></li></ol><div class="insight"><b>인사이트</b>설계 → 제작 → 통신 → 제어를 혼자 완주하면서, HW와 SW가 따로가 아니라 하나의 시스템이라는 걸 체감했어요. 이 로봇팔이 2026년 하모닉 드라이브 6축 로봇팔의 출발점이에요.</div></section>
 </main>
 <footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
 <script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
