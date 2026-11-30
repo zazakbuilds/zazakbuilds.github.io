@@ -1,99 +1,18 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Safe Guard HMI · 태블릿</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
-#pair{position:fixed;inset:0;background:#fff;color:#191f28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;touch-action:auto}
-#pair h1{margin:0;font-size:28px;letter-spacing:-.03em}
-#pair p{margin:0;color:#6b7684;text-align:center;line-height:1.6}
-#code{font:800 44px/1 Pretendard,sans-serif;letter-spacing:.3em;text-align:center;width:320px;padding:16px 10px 16px 24px;border:2px solid #e5e8eb;border-radius:18px;outline:none;color:#191f28;-webkit-user-select:text;user-select:text}
-#code:focus{border-color:#3182f6}
-#go{font:700 19px Pretendard,sans-serif;background:#3182f6;color:#fff;border:0;border-radius:16px;padding:16px 48px;min-height:56px}
-#go:disabled{opacity:.4}
-#msg{min-height:24px;color:#f04452;font-weight:600}
-#stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
-#stage.on{display:flex}
-#img{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain;display:none}
-#ph{display:none;flex-direction:column;align-items:center;gap:10px;color:#8b95a1;font-size:20px;text-align:center;padding:24px}
-#ph b{font:800 56px ui-monospace,Menlo,monospace;color:#fff}
-#wait{color:#4e5968;font-size:16px}
-#st{position:fixed;right:10px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#f04452;opacity:.7}
-#st.ok{background:#03b26c;opacity:.35}
-</style></head><body>
-<div id="pair">
-  <h1>Safe Guard HMI</h1>
-  <p>PC 실험 콘솔의 <b>태블릿 연결</b>에 뜬<br>6자리 코드를 입력하세요.</p>
-  <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
-  <button id="go">연결</button>
-  <div id="msg"></div>
-  <p style="font-size:13px">홈 화면에 추가해서 열면 주소창 없이 전체 화면으로 보여요.</p>
-</div>
-<div id="stage"><img id="img" alt=""><div id="ph"><b id="phId"></b><span id="phName"></span><span style="font-size:14px">(이미지 준비 전 · 터치는 기록돼요)</span></div><div id="wait">대기 중</div></div>
-<div id="st"></div>
-<script src="peerjs.min.js"></script>
+<title>Safe Guard HMI · 주소 이동</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#191f28;background:#fff;padding:24px}main{max-width:460px;line-height:1.7}h1{font-size:24px;margin:0 0 12px}a{color:#3182f6;font-weight:700}p{color:#4e5968}</style>
+</head><body><main>
+<h1>주소가 바뀌었어요</h1>
+<p>실험 콘솔은 이제 <a id="to" href="https://hmi.eunchae13.me/">hmi.eunchae13.me</a> 에서 열려요.</p>
+<p>이 주소에서 기록한 데이터가 있다면, 이 페이지 아래 버튼으로 백업 파일을 받은 뒤 새 주소의 <b>기록 → 백업 불러오기</b>로 옮기세요.</p>
+<p><button id="bk" style="font:inherit;font-weight:700;border:0;background:#f2f4f6;border-radius:12px;padding:10px 16px;cursor:pointer">이 주소의 기록 백업 받기</button> <span id="none" style="font-size:14px"></span></p>
+</main>
 <script>
-{
-const $=s=>document.querySelector(s);
-const code=$('#code'),go=$('#go'),msg=$('#msg'),img=$('#img'),ph=$('#ph'),wait=$('#wait'),stage=$('#stage'),dot=$('#st');
-let peer=null,conn=null,cur=null,shownPerf=0,lock=null,retry=0,lastCode='';
-try{lastCode=localStorage.getItem('sghmi.tab.code')||''}catch(e){}
-code.value=lastCode;
-const send=o=>{if(conn&&conn.open)conn.send(o)};
-async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!conn||!conn.open)connect(lastCode,true)}});
-
-function blank(){cur=null;img.style.display='none';ph.style.display='none';wait.style.display='block'}
-function show(m){
- cur={id:m.id,bk:m.bk,nonce:m.nonce,taps:0};wait.style.display='none';
- const mark=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(cur&&cur.nonce===m.nonce){shownPerf=performance.now();send({t:'shown',nonce:m.nonce,id:m.id,at:new Date().toISOString()})}}));
- const fallback=()=>{img.style.display='none';$('#phId').textContent=m.id;$('#phName').textContent=m.name||'';ph.style.display='flex';mark()};
- if(!m.src){fallback();return}
- const im=new Image();
- im.onload=()=>{if(!cur||cur.nonce!==m.nonce)return;img.src=im.src;ph.style.display='none';img.style.display='block';mark()};
- im.onerror=fallback;im.src=m.src;
-}
-stage.addEventListener('pointerdown',e=>{
- if(!cur)return;e.preventDefault();
- const now=performance.now();
- let x=null,y=null;
- if(img.style.display==='block'&&img.naturalWidth){const r=img.getBoundingClientRect(),s=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s,ox=r.left+(r.width-w)/2,oy=r.top+(r.height-h)/2;x=(e.clientX-ox)/w;y=(e.clientY-oy)/h}
- else{x=e.clientX/innerWidth;y=e.clientY/innerHeight}
- cur.taps++;
- send({t:'tap',nonce:cur.nonce,id:cur.id,bk:cur.bk,rt:Math.round(now-shownPerf),x:x==null?null:+x.toFixed(4),y:y==null?null:+y.toFixed(4),n:cur.taps,at:new Date().toISOString()});
-},{passive:false});
-document.addEventListener('gesturestart',e=>e.preventDefault());
-
-function setDot(ok){dot.className=ok?'ok':''}
-function connect(c,silent){
- c=String(c||'').replace(/\D/g,'');if(c.length!==6){if(!silent)msg.textContent='6자리 숫자를 입력하세요';return}
- lastCode=c;try{localStorage.setItem('sghmi.tab.code',c)}catch(e){}
- go.disabled=true;msg.textContent='';msg.style.color='#6b7684';msg.textContent='연결 중…';
- const open=()=>{
-  conn=peer.connect('sghmi-'+c,{reliable:true});
-  const to=setTimeout(()=>{if(!conn.open){msg.style.color='#f04452';msg.textContent='PC를 찾지 못했어요. 코드와 PC 콘솔 화면을 확인하세요';go.disabled=false}},9000);
-  conn.on('open',()=>{clearTimeout(to);retry=0;setDot(true);$('#pair').style.display='none';stage.classList.add('on');blank();wake();
-   send({t:'hello',ua:navigator.userAgent,w:innerWidth,h:innerHeight});
-   try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)}catch(e){}});
-  conn.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='show')show(m);else if(m.t==='blank')blank();else if(m.t==='ping')send({t:'pong',n:m.n})});
-  conn.on('close',()=>{setDot(false);setTimeout(()=>connect(lastCode,true),1500)});
-  conn.on('error',()=>{setDot(false)});
- };
- if(peer&&!peer.destroyed&&peer.open){open();return}
- try{peer&&peer.destroy()}catch(e){}
- peer=new Peer();
- peer.on('open',open);
- peer.on('error',err=>{setDot(false);go.disabled=false;msg.style.color='#f04452';msg.textContent=err&&err.type==='peer-unavailable'?'PC를 찾지 못했어요. 코드를 확인하세요':'연결 오류: '+((err&&err.type)||'')});
- peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-}
-go.addEventListener('click',()=>connect(code.value));
-code.addEventListener('keydown',e=>{if(e.key==='Enter')connect(code.value)});
-}
+{const PATH=location.pathname.endsWith('tablet.html')?'tablet.html':'';const to='https://hmi.eunchae13.me/'+PATH+location.hash;document.getElementById('to').href=to;
+let raw=null;try{raw=localStorage.getItem('sghmi.store.v1')}catch(e){}
+const has=raw&&raw!=='{}';
+if(!has){location.replace(to)}else{document.getElementById('bk').onclick=()=>{const b=new Blob([JSON.stringify({savedAt:new Date().toISOString(),store:JSON.parse(raw)},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='safeguard_hmi_backup_old.json';a.click()}}}
 </script>
 </body></html>
