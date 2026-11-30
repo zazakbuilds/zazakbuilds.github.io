@@ -251,7 +251,7 @@ function curBlock(s){return (s.order||[]).find(bk=>s.runs?.[bk]?.start&&!s.runs[
 function obsRow(s,bk,id,planned){
  const o=(s.obs||{})[bk]?.[id]||{},running=!!(s.runs?.[bk]?.start&&!s.runs[bk].end),now=o.shown&&!o.resp&&running;
  return `<div class="scr ${now?'now':''}"><div class="nm"><b>${esc(id)}</b>${esc(scr(id).name)}${planned?'':' <span class="mute small">(경로 밖)</span>'}</div>
-  <div class="rt">${o.shown?(o.resp?`반응 <b>${fmtRT(o.rt)}</b>`:`<span data-since="${esc(o.shown)}">0:00</span> 경과`):'<span class="mute">표시 전</span>'}</div>
+  <div class="rt">${o.shown?(o.resp?`반응 <b>${fmtRT(o.rt)}</b>${o.rtSrc==='tablet'?' <span class="st 진행중">태블릿</span>':''}${(o.taps||[]).length>1?` <span class="mute">터치 ${o.taps.length}회</span>`:''}`:`<span data-since="${esc(o.shown)}">0:00</span> 경과`):'<span class="mute">표시 전</span>'}</div>
   <div class="ctl">${!o.shown?`<button class="chip" data-act="show" data-bk="${esc(bk)}" data-id="${esc(id)}" ${running?'':'disabled'}>화면 표시</button>`:!o.resp?`<button class="chip on" data-act="resp" data-bk="${esc(bk)}" data-id="${esc(id)}">반응 ●</button>`:''}
    ${C().reactions.map(r=>`<button class="chip ${o.type===r?'on':''}" data-act="otype" data-bk="${esc(bk)}" data-id="${esc(id)}" data-v="${esc(r)}">${esc(r)}</button>`).join('')}
    <select data-of="path" data-bk="${esc(bk)}" data-id="${esc(id)}" aria-label="경로"><option value="">경로</option>${['예상대로','다른 선택','되돌아감'].map(x=>`<option ${o.path===x?'selected':''}>${x}</option>`).join('')}</select>
@@ -276,7 +276,7 @@ function vActive(s){
    ${survHtml(s,bk)}</section>`}).join('');
  const nd=blocks.filter(bk=>!blockDone(s,bk)).length;
  return `<section class="card"><div class="bh"><h2>${esc(s.pid)} <span class="mute small">${esc(s._id)}</span></h2><span class="timer" data-since="${esc(s.startedAt)}">0:00</span><button data-act="leave">목록으로</button></div>
-  <p class="small mute">단축키: <span class="kbd">N</span> 다음 화면 표시 · <span class="kbd">Space</span> 현재 화면 반응 기록 (입력칸 밖에서). 반응 시간은 '화면 표시'부터 '반응'까지예요.</p></section>
+  <p class="small" style="margin:0 0 6px">${tabOk?'<b style="color:var(--blue)">태블릿 연결됨</b> · 화면 표시를 누르면 아이패드에 뜨고, 참가자가 터치하면 반응 시간과 위치가 자동으로 기록돼요.':'<b>태블릿 미연결</b> · 오른쪽 위 <b>태블릿 연결</b>을 누르고 아이패드에서 eunchae13.me/hmi/tablet.html 을 여세요. 연결 없이도 수동 기록은 돼요.'}</p><p class="small mute">단축키: <span class="kbd">N</span> 다음 화면 표시 · <span class="kbd">Space</span> 현재 화면 반응 기록 (입력칸 밖에서). 반응 시간은 '화면 표시'부터 '반응'까지예요.</p></section>
  ${html}
  <section class="card"><h3>세션 메모</h3><textarea data-note style="font-family:inherit;font-size:15px" placeholder="사후 인터뷰 요약, 특이사항">${esc(s.note||'')}</textarea></section>
  <section class="card"><div class="row"><button class="pri" data-act="complete">${doneArm&&nd?`미완료 블록 ${nd}개, 그래도 완료`:'세션 완료'}</button><button class="stop" data-act="stopOpen">세션 중단</button></div>
@@ -331,7 +331,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){pe
 const sdoc=id=>db.doc('sessions/'+id);
 function upd(s,data){w(()=>sdoc(s._id).update(data))}
 function nextSeq(s){return Object.values(s.obs||{}).reduce((m,b)=>Math.max(m,...Object.values(b).map(o=>o.seq||0)),0)+1}
-function show(s,bk,id){upd(s,{obs:{[bk]:{[id]:{shown:nowI(),seq:nextSeq(s)}}}})}
+function show(s,bk,id){upd(s,{obs:{[bk]:{[id]:{shown:nowI(),seq:nextSeq(s)}}}});tabShow(bk,id)}
 function resp(s,bk,id){const o=s.obs?.[bk]?.[id];if(!o||!o.shown||o.resp)return;const t=nowI();upd(s,{obs:{[bk]:{[id]:{resp:t,rt:Date.parse(t)-Date.parse(o.shown)}}}})}
 
 function newP(){
@@ -346,6 +346,7 @@ function start(){
  w(async()=>{selSid=sid;try{localStorage.setItem('sg.sid',sid)}catch(e){}checks={};pickPid='';await sdoc(sid).set(doc);await db.doc('participants/'+p._id).update({status:'진행중'});render()});
 }
 function finish(s,status,reason){
+ tabBlank();
  const pst=status==='완료'?'완료':reason==='기술 문제'?'등록':'중도탈락';
  const runs={};(s.order||[]).forEach(bk=>{const r=s.runs?.[bk];if(r&&r.start&&!r.end)runs[bk]={end:nowI()}});
  w(async()=>{selSid=null;try{localStorage.removeItem('sg.sid')}catch(e){}stopOpen=false;stopReason='';doneArm=false;await sdoc(s._id).update({status,endedAt:nowI(),stopReason:reason||'',runs});await db.doc('participants/'+s.pid).update({status:pst});toast(status==='완료'?'세션을 완료했어요':'세션을 중단했어요');render()});
@@ -364,7 +365,7 @@ const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"
 function stamp(){const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`}
 function exp(kind){
  const list=S.filter(s=>(!filt.pid||s.pid===filt.pid)&&(!filt.st||s.status===filt.st));let rows,name;
- if(kind==='obs'){rows=[['session','participant','block_pos','scenario','scenario_name','screen','screen_name','in_path','seq','shown_at','response_at','rt_ms','reaction','path','understanding','note']];list.forEach(s=>(s.order||[]).forEach((bk,bi)=>{const ob=(s.obs||{})[bk]||{};Object.keys(ob).sort((a,b)=>(ob[a].seq||0)-(ob[b].seq||0)).forEach(id=>{const o=ob[id];rows.push([s._id,s.pid,bi+1,bk,scen(bk).name,id,scr(id).name,scen(bk).screens.includes(id)?1:0,o.seq,o.shown,o.resp,o.rt,o.type,o.path,o.u,o.note])})}));list.flatMap(s=>(s.markers||[]).map(m=>[s._id,s.pid,'',m.bk,scen(m.bk).name,'MARKER',m.label,'','',m.at,'',m.t,'','','',''])).forEach(r=>rows.push(r));name='screen_reactions'}
+ if(kind==='obs'){rows=[['session','participant','block_pos','scenario','scenario_name','screen','screen_name','in_path','seq','shown_at','response_at','rt_ms','rt_source','tap_x','tap_y','tap_count','reaction','path','understanding','note']];list.forEach(s=>(s.order||[]).forEach((bk,bi)=>{const ob=(s.obs||{})[bk]||{};Object.keys(ob).sort((a,b)=>(ob[a].seq||0)-(ob[b].seq||0)).forEach(id=>{const o=ob[id];rows.push([s._id,s.pid,bi+1,bk,scen(bk).name,id,scr(id).name,scen(bk).screens.includes(id)?1:0,o.seq,o.shown,o.resp,o.rt,o.rtSrc||(o.resp?'manual':''),o.x,o.y,(o.taps||[]).length,o.type,o.path,o.u,o.note])})}));list.flatMap(s=>(s.markers||[]).map(m=>[s._id,s.pid,'',m.bk,scen(m.bk).name,'MARKER',m.label,'','',m.at,'',m.t,'','','','','','','',''])).forEach(r=>rows.push(r));name='screen_reactions'}
  else if(kind==='resp'){rows=[['session','participant','block','block_name','survey','item','item_label','value']];list.forEach(s=>Object.entries(s.responses||{}).forEach(([bk,sv])=>Object.entries(sv).forEach(([vid,items])=>{const v=C().surveys.find(x=>x.id===vid)||{};Object.entries(items).forEach(([i,val])=>{if(val!==''&&val!==undefined)rows.push([s._id,s.pid,bk,bName(bk),vid,i,v.labels&&v.labels[i-1]||'',val])})})));name='surveys'}
  else if(kind==='ses'){const ids=C().scenarios.map(x=>x.id);rows=[['session','participant','order','status','started_at','ended_at','duration_s','stop_reason','researcher','note',...ids.flatMap(id=>[id+'_start',id+'_end',id+'_log'])]];list.forEach(s=>rows.push([s._id,s.pid,(s.order||[]).join('>'),s.status,s.startedAt,s.endedAt,s.endedAt?Math.round((Date.parse(s.endedAt)-Date.parse(s.startedAt))/1000):'',s.stopReason,s.researcher,s.note,...ids.flatMap(id=>{const r=s.runs?.[id]||{};return [r.start,r.end,r.logId]})]));name='sessions'}
  else{rows=[['participant','order_idx','order','status','age','sex','driving','created_at']];P.forEach(p=>rows.push([p._id,p.orderIdx,(p.order||[]).join('>'),p.status,p.age,p.sex,p.drive,p.createdAt]));name='participants'}
@@ -381,7 +382,7 @@ document.addEventListener('click',e=>{
  else if(a==='resume'){selSid=id;try{localStorage.setItem('sg.sid',id)}catch(e){}location.hash='run';render()}
  else if(a==='leave'){selSid=null;try{localStorage.removeItem('sg.sid')}catch(e){}render()}
  else if(a==='runStart'&&s)upd(s,{runs:{[bk]:{start:nowI()}}});
- else if(a==='runEnd'&&s)upd(s,{runs:{[bk]:{end:nowI()}}});
+ else if(a==='runEnd'&&s){upd(s,{runs:{[bk]:{end:nowI()}}});tabBlank()}
  else if(a==='mark'&&s){const st=s.runs?.[bk]?.start;upd(s,{markers:[...(s.markers||[]),{bk,label:b.dataset.v,at:nowI(),t:st?Date.now()-Date.parse(st):null}]});toast(b.dataset.v+' 마커 추가')}
  else if(a==='show'&&s)show(s,bk,id);
  else if(a==='resp'&&s)resp(s,bk,id);
