@@ -45,7 +45,7 @@ figure.hero figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
 .node span{display:block;font-size:13.5px;color:var(--sub);line-height:1.5;margin-top:2px}
 .flow.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .flow.many .col .h b:after{content:""}
-.archblk{margin-top:8px}
+.archblk{margin:8px 0 24px}.archblk h2{margin:0 0 4px!important;font-size:14px!important;font-weight:800;color:var(--blue);letter-spacing:0!important}.archblk .t{font-size:clamp(20px,2.2vw,26px)}
 .arrow{align-self:center;color:var(--mute);font-weight:800;font-size:18px;flex:none}
 .arch .note{margin:20px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
 .arch .note:before{content:"→ ";color:var(--blue)}

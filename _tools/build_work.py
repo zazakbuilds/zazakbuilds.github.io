@@ -176,7 +176,7 @@ dict(
    blocks=[("spec",[("주제","반도체 웨이퍼 handling arm + mini chuck에서 레이저를 이용한 alignment 기능"),("목표","공정 셀 안의 별도 coarse alignment 장비를 없애 공간과 설비 비용을 줄이고, 정렬 공정을 단순화"),("구성","handling arm + mini chuck에 레이저 센서 장착 → flat zone과 센서 사이 거리 측정 → 웨이퍼가 틀어진 각도 계산 → mini chuck 자동 회전"),("기대 효과","정렬 불량 개선, 기존 alignment 장비 대체 가능성 제시"),("확장 계획","공개 데이터셋 WM-811K wafermap으로 불량 유형 분류 모델을 학습해, 검사 결과와 함께 불량 원인 후보를 표시하는 HW + SW 기능")]),
            ("insight","전자전기 4명 사이에서 유일한 기계과라, 척·이송 축 같은 '움직이는 부분'과 센서가 붙을 자리를 정하는 일이 제 몫이었어요. 레이저가 어디를 보느냐가 정렬 알고리즘을 정하기 때문에 기구 배치가 곧 측정 설계였어요.")]),
   dict(h="정렬 원리", lead="웨이퍼 가장자리의 평탄부(flat zone)는 원형 둘레에서 반지름이 짧아지는 구간이에요. 척이 회전하는 동안 레이저 빛이 포토다이오드에 닿는 양이 이 구간에서 달라져요.",
-   blocks=[("math","평탄부 중심각  θ_c = (θ_start + θ_end) / 2\\n보정 회전량  Δθ = θ_target − θ_c        (wrap: −180° < Δθ ≤ 180°)\\n스텝 환산  N_step = Δθ / 360° × (200 · μ · i)        (μ: 마이크로스텝, i: 감속비)\\n평탄부 깊이 (현의 높이)  h = R − √(R² − (L/2)²)        (R: 웨이퍼 반지름, L: 평탄부 길이)"),
+   blocks=[("math","평탄부 중심각  θ_c = (θ_start + θ_end) / 2\n보정 회전량  Δθ = θ_target − θ_c        (wrap: −180° < Δθ ≤ 180°)\n스텝 환산  N_step = Δθ / 360° × (200 · μ · i)        (μ: 마이크로스텝, i: 감속비)\n평탄부 깊이 (현의 높이)  h = R − √(R² − (L/2)²)        (R: 웨이퍼 반지름, L: 평탄부 길이)"),
            ("insight","평탄부의 한 점이 아니라 시작각과 종료각 두 경계를 잡아 가운데를 쓰면, 센서 임계값이 조금 어긋나도 양쪽 오차가 같은 방향으로 생겨 중심각에서는 상쇄돼요.")]),
   dict(h="벤치마크", lead="산업용 장비 사양을 기준으로 두고 정량 비교했어요.",
    blocks=[("table",["항목","산업용 (RORZE RA 계열)","POC"],[["정렬 정확도","±0.2°","목표 ±0.5°, 측정값 근접"],["비용","약 $30,000","약 $3,000"],["구성","독립 장비","이송 암 통합"]]),
@@ -355,7 +355,7 @@ figure.hero figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
 .node span{display:block;font-size:13.5px;color:var(--sub);line-height:1.5;margin-top:2px}
 .flow.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .flow.many .col .h b:after{content:""}
-.archblk{margin-top:8px}
+.archblk{margin:8px 0 24px}.archblk h2{margin:0 0 4px!important;font-size:14px!important;font-weight:800;color:var(--blue);letter-spacing:0!important}.archblk .t{font-size:clamp(20px,2.2vw,26px)}
 .arrow{align-self:center;color:var(--mute);font-weight:800;font-size:18px;flex:none}
 .arch .note{margin:20px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
 .arch .note:before{content:"→ ";color:var(--blue)}
