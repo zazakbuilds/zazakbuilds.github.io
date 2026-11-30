@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NURA 2027 로켓 — 송은채</title>
+<meta name="description" content="NURA 2027 로켓 — 겨울 1단 400 m → 여름 2단 600 m">
+<meta property="og:title" content="NURA 2027 로켓 — 송은채">
+<meta property="og:description" content="겨울 1단 400 m → 여름 2단 600 m">
+<meta property="og:type" content="article">
+
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom-nurihong/">← NURIHONG</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">NURIHONG</span><span>2026.11–2027.08</span><span>전국대학교로켓발사대회</span></div>
+    <h1 class="rv">NURA 2027 로켓</h1>
+    <p class="tag rv">겨울 1단 400 m → 여름 2단 600 m</p>
+    <p class="intro rv">2027 전국대학교로켓발사대회(NURA) 출전 계획이에요. 늦게 결성된 팀이라 &#x27;올해 안에 최대한 많이 시험하고 최대한 많이 남기는 것&#x27;을 설계 목표로 두었고, 그래서 2단을 골랐어요. 설계 전에 2020–2025 학술대회 보고서 107개를 읽고 다른 팀들의 제원을 통계로 정리했어요.</p>
+    <div class="role rv"><b>맡은 일</b>로켓단 리드</div>
+    
+    <div class="chiprow tech rv"><span>OpenRocket</span><span>KNSB</span><span>GFRP</span><span>Fusion</span></div>
+  </div>
+  
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">1단 로켓 구성</p><div class="flow"><div class="col"><div class="h"><b>P</b><strong>추진</strong><em>Propulsion</em></div><div class="node"><b>KNSB 자작 모터</b><span>질산칼륨 + 소르비톨, 400 g 이하</span></div><div class="node"><b>노즐</b><span>강철 외피 + 흑연 목 인서트</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>A</b><strong>동체</strong><em>Airframe</em></div><div class="node"><b>동체</b><span>GFRP, 외경 104 mm</span></div><div class="node"><b>핀</b><span>G10</span></div><div class="node"><b>노즈콘</b><span>PETG 3D 프린팅</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>R</b><strong>회수</strong><em>Recovery</em></div><div class="node"><b>낙하산</b><span>종단속도 ≤ 11 m/s</span></div><div class="node"><b>사출</b><span>비화약 방식</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>E</b><strong>전자</strong><em>Avionics</em></div><div class="node"><b>비행 기록</b><span>시간 · 고도 · 이벤트를 기체에 저장</span></div><div class="node"><b>아밍</b><span>외부에서 아밍 · 해제, 상태 확인</span></div></div></div><p class="note">겨울 1단 기체를 여름 2단의 윗단으로 다시 써요</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>왜 2단인가</h2><p class="lead">고도가 아니라 반복 횟수 때문에 골랐어요.</p><div class="cards"><div class="card"><span class="k">Altitude</span><h3>고도 이득은 작음</h3><p>항공대 2단은 504 m (6.0 kg), 포스텍 단단은 589 m (3.35 kg)였어요.</p></div><div class="card"><span class="k">Tests</span><h3>시험할 거리가 많음</h3><p>분리, 공중 점화, 분리체별 회수가 각각 반복시험 대상이에요.</p></div><div class="card"><span class="k">Legacy</span><h3>남기는 것</h3><p>기준 제원, 점검표, 시험 로그, 설계·안전보고서, 실패 기록. 다음 기수의 출발점이에요.</p></div></div><ol class="steps"><li><b>겨울 1단</b><span>400 m 비행으로 비행·회수·로그 검증</span></li><li><b>봄 지상시험</b><span>연소 · 분리 · 점화 시험 반복</span></li><li><b>여름 2단</b><span>시험발사 1회 이상 + 승인 → 대회</span></li></ol></section><section class="blk rv"><span class="num">02</span><h2>보고서 107개 분석</h2><p class="lead">2025년 단단 로켓 약 20팀의 설계값을 모아 &#x27;보통&#x27;을 정했어요.</p><div class="tbl"><table><thead><tr><th>항목</th><th>보통</th><th>범위</th></tr></thead><tbody><tr><td>이륙 질량</td><td>3.5–4.5 kg (중앙값 3.9)</td><td>3.1–5.0 kg</td></tr><tr><td>전장</td><td>1.2–1.45 m (중앙값 1.28)</td><td>1.0–1.55 m</td></tr><tr><td>외경</td><td>104 mm (지관 100/104)</td><td>80–161 mm</td></tr><tr><td>평균 추력 (설계)</td><td>250–330 N (중앙값 280)</td><td>165–420 N</td></tr><tr><td>총역적</td><td>≈450 N·s (I급)</td><td>340–520 N·s</td></tr><tr><td>연소 시간</td><td>1.4–2.3 s</td><td></td></tr><tr><td>Static margin</td><td>1.5–2.5 cal</td><td></td></tr></tbody></table></div><div class="math">추중비  T/W = F_avg / (m g) ≥ 4        (3.9 kg → F_avg ≥ 153 N)
+총역적  I = ∫F dt ≈ F_avg · t_b,   I급 = 320–640 N·s
+안정 여유  SM = (x_CP − x_CG) / D  [cal]
+종단속도  v_t = √(2 m g / (ρ C_d A)) ≤ 11 m/s  →  필요 낙하산 면적  A ≥ 2 m g / (ρ C_d v_t²)</div><div class="insight"><b>인사이트</b>실측 추력은 설계값의 45–75 %였어요. 동국대 평균 326 → 132 N, 중앙대 380 → 272 N, 항공대 1단 효율 44.9 %. 그래서 시뮬레이션은 설계 추력이 아니라 지상 연소시험으로 얻은 실측 추력곡선으로 다시 돌리기로 했어요.</div></section><section class="blk rv"><span class="num">03</span><h2>2단 사례</h2><div class="tbl"><table><thead><tr><th>팀</th><th>연도</th><th>질량</th><th>분리</th><th>2단 점화</th></tr></thead><tbody><tr><td>한국항공대 S.R.S.</td><td>2025</td><td>≈6.0 kg</td><td>서보 2개 기계식 (고도 + 가속도 조건)</td><td>글로우플러그, 분리 확인(조도) → LoRa → 점화</td></tr><tr><td>고려대 ANAM-VI</td><td>2025</td><td>≈7.5–8 kg</td><td>—</td><td>내부 점화기 (흑색화약 ≤ 10 g, 슈퍼캐패시터)</td></tr><tr><td>중앙대 MRT-24</td><td>2024</td><td>—</td><td>스프링</td><td>속도·각도·각속도 조건 + 지상 비상 금지 버튼</td></tr><tr><td>연세대 Gemini-I</td><td>2024</td><td>7.19 kg</td><td>1단 연소 종료 0.5 s 후 기계식</td><td>분리 2.8 s 후 내부 점화</td></tr></tbody></table></div><div class="insight"><b>인사이트</b>2단 점화는 &#x27;언제 켜느냐&#x27;보다 &#x27;언제 안 켜느냐&#x27;가 핵심이었어요. 잘한 팀들은 기울기·속도 조건이 안 맞으면 점화를 금지하는 억제 로직을 따로 뒀어요. 그래서 전장 요구조건에 &#x27;비정상 상황에서 추가 동작 억제&#x27;를 넣었어요.</div></section><section class="blk rv"><span class="num">04</span><h2>전장 요구조건</h2><p class="lead">전장팀 첫 미팅에서 규정을 요구조건과 확인 방법으로 바꿨어요.</p><div class="tbl"><table><thead><tr><th>요구조건</th><th>확인 방법</th></tr></thead><tbody><tr><td>비행 기록 (시간 · 고도 · 이벤트)</td><td>입력 재현 시험, 통신이 끊겨도 회수 후 로그 판독</td></tr><tr><td>1단 회수</td><td>비위험 모의 입력 → 회수팀 지상 통합시험 → 시험비행 로그 비교</td></tr><tr><td>전원 · 배선 · 현장 운용</td><td>모의 운용에서 상태 확인·중단 절차 수행, 센서 이상·리셋·통신 끊김 재현</td></tr><tr><td>2단 추가</td><td>분리체별 회수·식별 검증, 정상·이상 시나리오 통합시험</td></tr></tbody></table></div></section><section class="blk rv"><span class="num">05</span><h2>점화계통</h2><div class="cards"><a class="card lk" href="../rocket-ignition/"><span class="k">Ignition</span><h3>점화 콘솔 · 릴레이박스</h3><p>2인 키 아밍, 하드와이어 점화 경로, 100 m 릴선.</p><span class="more">자세히 보기 →</span></a></div></section>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>
