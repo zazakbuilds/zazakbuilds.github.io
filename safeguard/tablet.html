@@ -67,6 +67,12 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard
 html[lang=zh] #frame{font-family:"Noto Sans SC",Inter,sans-serif}
 html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 @media (prefers-reduced-motion:reduce){.wave i,.dots i,.spin,.mic{animation:none}}
+.layer:not(.on){pointer-events:none}
+.layer.on{z-index:1}
+#press,#wait{z-index:2}
+#wait{pointer-events:none}
+.sedan{position:absolute;left:41.5%;top:27%;width:54.6%;height:58%;touch-action:none;cursor:grab;border-radius:6%;outline-offset:-4px}
+.sedan:active{cursor:grabbing}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -75,10 +81,10 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
   <button id="go"></button>
   <div id="msg"></div>
   <button id="demo"></button>
-  <div id="lsw"><span id="pLang"></span><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ko">한국어</button></div>
+  <div id="lsw"><span id="pLang"></span><button data-l="ko">한국어</button><button data-l="en">English</button><button data-l="zh">中文</button></div>
   <p style="font-size:13px" id="pFoot"></p>
 </div>
-<div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>请选择语言 · Choose your language<br>언어를 선택하세요</h2>
+<div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>언어를 선택하세요</h2>
  <div class="opts"><button data-lang="zh">中文<span>Chinese</span></button><button data-lang="en">English<span>英语 · 영어</span></button><button data-lang="ko">한국어<span>Korean</span></button></div></div></div>
 <div id="stage"><div id="frame"><div class="layer" id="L0"></div><div class="layer" id="L1"></div><div id="press"></div><div id="wait">대기 중</div></div></div>
 <div id="st"></div>
@@ -89,7 +95,7 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 const $=s=>document.querySelector(s);
 const W=2290,H=1600;
 const I18=window.SG_I18N||{tr:{},screens:{}};
-let lang='en';try{const l0=localStorage.getItem('sghmi.tab.lang');if(['en','ko','zh'].includes(l0))lang=l0}catch(e){}
+let lang='ko';
 const UI={wait:{en:'Please wait',ko:'잠시 기다려 주세요',zh:'请稍候'},sec:{en:'sec',ko:'초',zh:'秒'},
  proc:{en:'Processing…',ko:'처리하고 있어요…',zh:'正在处理…'},procSub:{en:'Finding the right service for you.',ko:'알맞은 서비스를 찾고 있어요.',zh:'正在为您寻找合适的服务。'},
  procBody:{en:'Processing your request…',ko:'요청을 처리하고 있어요…',zh:'正在处理您的请求…'},sorry:{en:'Sorry, I didn’t catch that.',ko:'죄송해요, 잘 못 들었어요.',zh:'抱歉，我没听清。'}};
@@ -200,10 +206,89 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStart)/1000)):CD_TOTAL;
 
 /* ---------- 화면 전환 ---------- */
+// Project the sedan mesh onto the participant display. Only the camera angle changes.
+function mountSedan(canvas) {
+ const ctx = canvas.getContext('2d');
+ if (!ctx) return;
+ const faces = [];
+ function face(points, color) { faces.push({points, color}); }
+ function loft(sections, profile, materials) {
+   const rings = sections.map(([x,width,base,height]) =>
+     profile.map(([side,h]) => [x,base+h*height,side*width]));
+   for(let i=1;i<rings.length;i++) for(let j=0;j<profile.length;j++){
+     const k=(j+1)%profile.length;
+     face([rings[i-1][j],rings[i][j],rings[i][k],rings[i-1][k]], materials[j]);
+   }
+   face([...rings[0]].reverse(),materials[0]);face(rings.at(-1),materials[0]);
+ }
+ const silver=[201,211,219], pearl=[231,235,239], sill=[57,65,73], glass=[45,67,84];
+ const bodyProfile=[[-.8,0],[-.99,.18],[-1,.55],[-.97,.80],[-.84,.99],[-.54,1],[.54,1],[.84,.99],[.97,.80],[1,.55],[.99,.18],[.8,0]];
+ loft([[-2.38,.70,.29,.44],[-2.28,.91,.24,.57],[-1.94,.98,.21,.71],[-1.41,1,.21,.76],[.58,1,.21,.76],[1.51,.98,.21,.67],[2.13,.90,.24,.54],[2.37,.74,.27,.39]],bodyProfile,[sill,silver,silver,pearl,pearl,pearl,pearl,pearl,silver,silver,sill,sill]);
+ const roof=[[-1,0],[-.92,.52],[-.78,.90],[-.62,1],[.62,1],[.78,.90],[.92,.52],[1,0]];
+ loft([[-1.93,.77,.915,.025],[-1.58,.88,.94,.27],[-1.03,.905,.963,.53],[-.63,.91,.973,.61],[.18,.91,.973,.615],[.55,.90,.96,.51],[1.20,.86,.915,.055]],roof,[glass,glass,pearl,[32,46,57],pearl,glass,glass,glass]);
+ for(const side of [-1,1]){
+   face([[-.45,.98,.916*side],[-.37,.98,.916*side],[-.40,1.54,.706*side],[-.48,1.54,.706*side]],[24,35,45]);
+   for(const x of [-1.50,1.48]){
+     const ring=(radius,z,i)=>[x+Math.cos(i*Math.PI/18)*radius,.41+Math.sin(i*Math.PI/18)*radius,z*side];
+     for(let i=0;i<36;i++){
+       const j=i+1;
+       face([ring(.404,.86,i),ring(.404,.86,j),ring(.404,1.026,j),ring(.404,1.026,i)],[30,34,39]);
+       face([ring(.404,1.026,i),ring(.404,1.026,j),ring(.31,1.046,j),ring(.31,1.046,i)],[27,30,34]);
+       face([ring(.31,1.046,i),ring(.31,1.046,j),ring(.278,1.052,j),ring(.278,1.052,i)],silver);
+       face([ring(.278,1.052,i),ring(.278,1.052,j),ring(.075,1.058,j),ring(.075,1.058,i)],i%4===0?[173,185,195]:[44,49,55]);
+     }
+     face(Array.from({length:36},(_,i)=>ring(.077,1.059,i)),silver);
+   }
+   for(const x of [-.99,.32]) face([[x,.845,side*.973],[x+.19,.845,side*.973],[x+.19,.87,side*.965],[x,.87,side*.965]],sill);
+ }
+ face([[-2.39,.652,-.71],[-2.39,.652,.71],[-2.39,.701,.71],[-2.39,.701,-.71]],[245,47,64]);
+ for(const side of [-1,1])face([[2.378,.59,.35*side],[2.378,.59,.72*side],[2.378,.642,.72*side],[2.378,.642,.35*side]],[207,247,255]);
+ // Roof-mounted sensor with a cyan scan band.
+ for(let i=0;i<24;i++)for(const [low,high,r,color] of [[1.59,1.64,.13,sill],[1.64,1.66,.13,[64,176,193]],[1.66,1.705,.115,sill]]){
+   const p=(j,h)=>[-.24+Math.cos(j*Math.PI/12)*r,h,Math.sin(j*Math.PI/12)*r];
+   face([p(i,low),p(i+1,low),p(i+1,high),p(i,high)],color);
+ }
+ let yaw=-2.23, elevation=.34, pointer=null;
+ function draw(){
+   const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+   canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+   const w=canvas.width,h=canvas.height, scale=Math.min(w/5.45,h/3.6);
+   const sy=Math.sin(yaw),cy=Math.cos(yaw),se=Math.sin(elevation),ce=Math.cos(elevation);
+   const project=([x,y,z])=>{const depth=x*cy+z*sy;
+     return [w*.5+(x*sy-z*cy)*scale,h*.55-((y-.68)*ce-depth*se)*scale,depth*ce+(y-.68)*se];};
+   ctx.fillStyle='#142a41';ctx.fillRect(0,0,w,h);
+   ctx.beginPath();ctx.ellipse(w*.5,h*.55+.66*scale,2.19*scale,.34*scale,0,0,Math.PI*2);ctx.fillStyle='#102337';ctx.fill();
+   const projected=faces.map(({points,color})=>{
+     const p=points.map(project),a=p[0],b=p[1],c=p[2];
+     const u=b.map((v,i)=>v-a[i]),v=c.map((n,i)=>n-a[i]);
+     const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+     const light=.80+.23*Math.abs((-.28*nx-.86*ny+.42*nz)/(Math.hypot(nx,ny,nz)||1));
+     return {p,depth:p.reduce((n,q)=>n+q[2],0)/p.length,fill:'rgb('+color.map(n=>Math.round(n*light)).join(',')+')'};
+   }).sort((a,b)=>a.depth-b.depth);
+   for(const {p,fill} of projected){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fillStyle=ctx.strokeStyle=fill;ctx.lineWidth=.55;ctx.fill();ctx.stroke();}
+ }
+ canvas.onpointerdown=e=>{e.stopPropagation();if(pointer!==null)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.focus({preventScroll:true});last=[e.clientX,e.clientY];};
+ let last;
+ canvas.onpointermove=e=>{if(e.pointerId!==pointer)return;const width=canvas.clientWidth||1;
+   yaw+=(e.clientX-last[0])*Math.PI*2/width;elevation=Math.max(.10,Math.min(.84,elevation+(e.clientY-last[1])*2/width));last=[e.clientX,e.clientY];draw();};
+ canvas.onlostpointercapture=()=>{pointer=null;};
+ canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();yaw+=(e.key==='ArrowRight'?1:-1)*.15;draw();};
+ const observer=new ResizeObserver(draw);observer.observe(canvas);
+ return ()=>observer.disconnect();
+}
+let releaseSedan;
+
 function render(id,quiet){
  const s=S[id];if(!s)return;
  const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
  next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);fitText(next);
+ releaseSedan?.(); releaseSedan=null;
+ if(id==='sg01'){
+   const car=document.createElement('canvas');
+   car.className='sedan';car.tabIndex=0;car.setAttribute('role','group');
+   car.setAttribute('aria-label',{ko:'자동차 360도 보기. 드래그하거나 좌우 방향키로 회전하세요.',en:'Rotate the car by dragging or using arrow keys.',zh:'拖动车辆或使用方向键旋转。'}[lang]);
+   next.append(car);releaseSedan=mountSedan(car);
+ }
  const im=next.querySelector('img');
  const go=()=>{next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
   if(!quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
@@ -228,7 +313,7 @@ function goTo(id,via,target,rt){
  if(id==='sg07'&&!pendingVoice)tAuto=setTimeout(()=>{if(cur==='sg07')goTo(speakFrom||'sg13','auto','listen timeout')},12000);
  if(via!=='pc')send({t:'nav',from,to:id,via,target:target||'',rt:rt??null,bk,nonce,at:new Date().toISOString()});
 }
-function blank(){cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
+function blank(){releaseSedan?.();releaseSedan=null;cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
 function act(go,label,rt){
  if(go==='back')return goTo(hist.pop()||'sg13','tap',label,rt);
  if(go==='speak'){speakFrom=cur;return goTo('sg07','tap',label,rt)}
