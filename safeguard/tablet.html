@@ -97,6 +97,25 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 .speech-controls button[hidden]{display:none}
 [data-say]{max-width:100%;overflow-wrap:anywhere;text-align:center}
 .tx{font-family:Pretendard,"Noto Sans SC",system-ui,sans-serif;line-height:1.18}
+
+#speechSetup{width:min(100%,448px);text-align:center}
+.prep-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prep-action{appearance:none;min-width:0;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce4ec;background:#fff;color:#20374d;border-radius:16px;min-height:60px;text-align:start;font:650 15px/1.3 Pretendard,-apple-system,sans-serif;cursor:pointer}
+.prep-symbol{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#edf4ff;color:#346bab}
+.prep-label{flex:1;word-break:keep-all}
+.prep-state{width:7px;height:7px;flex:none;border:solid #718397;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:3px}
+.prep-action:focus-visible{outline:3px solid #4e8bed;outline-offset:3px}
+@media(hover:hover){.prep-action:enabled:hover{background:#f6f9fd;border-color:#aabdd2}}
+.prep-action:enabled:active{background:#eaf1fa}
+.prep-action:disabled{opacity:1;cursor:default}
+.prep-action[data-state=ready]{background:#f4faf7;border-color:#cbe3d7;color:#285a44}
+.prep-action[data-state=ready] .prep-symbol{background:#dff2e7;color:#26734d}
+.prep-action[data-state=ready] .prep-state{height:11px;width:6px;border-color:#288359;border-width:0 2px 2px 0}
+.prep-action[aria-busy=true] .prep-state{width:13px;height:13px;border:2px solid #c6d8ed;border-top-color:#346bab;border-radius:50%;animation:prep-turn .8s linear infinite}
+@keyframes prep-turn{to{transform:rotate(405deg)}}
+@media(prefers-reduced-motion:reduce){.prep-action[aria-busy=true] .prep-state{animation:none}}
+#setupMsg:not(:empty){margin-top:8px;color:#9a422b;font-size:14px}
+@media(max-width:430px){.prep-action{gap:7px;padding:9px;font-size:14px}.prep-symbol{width:30px;height:32px}.prep-actions{gap:7px}}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -106,7 +125,7 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
   <div id="msg"></div>
   <button id="demo"></button>
   <div id="lsw"><span id="pLang"></span><button data-l="ko">한국어</button><button data-l="en">English</button><button data-l="zh">中文</button></div>
-  <div id="speechSetup" hidden style="text-align:center"><button type="button" id="prepModel"></button> <button type="button" id="prepMic"></button><p id="setupMsg" role="status"></p></div>
+  <div id="speechSetup" hidden><div class="prep-actions"><button type="button" id="prepModel" class="prep-action"><span class="prep-symbol"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span class="prep-label"></span><span class="prep-state" aria-hidden="true"></span></button><button type="button" id="prepMic" class="prep-action"><span class="prep-symbol"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5m-3 0h6"/></svg></span><span class="prep-label"></span><span class="prep-state" aria-hidden="true"></span></button></div><p id="setupMsg" role="status"></p></div>
   <p style="font-size:13px" id="pFoot"></p>
 </div>
 <div id="lang"><div class="box"><div class="logo"><i>🛡</i>Safe Guard</div><h2>언어를 선택하세요</h2>
@@ -207,7 +226,7 @@ const setupCopy={
  en:['Prepare speech model','Preparing model…','Speech model ready','Model unavailable. Check your connection and retry.','Check microphone access','Microphone available','Speak now…','Recognizing speech…'],
  zh:['准备语音模型','正在准备模型…','语音模型已就绪','模型加载失败。请检查网络并重试。','检查麦克风权限','麦克风可用','请说话…','正在识别…']
 };
-let worker, serial=0, readyModel=false,checkingModel=false, micChecked=false;
+let worker, serial=0, readyModel=false,checkingModel=false, micChecked=false,checkingMic=false;
 const jobs=new Map();
 function resetWorker(){
  worker?.terminate();worker=null;readyModel=false;
@@ -232,8 +251,10 @@ function askWorker(samples){
 function updateSpeechSetup(){
  const labels=setupCopy[lang];
  $('#speechSetup').hidden=!localAudio;
- $('#prepModel').textContent=labels[readyModel?2:checkingModel?1:0];$('#prepModel').disabled=readyModel||checkingModel;
- $('#prepMic').textContent=labels[micChecked?5:4];
+ $('#prepModel').dataset.state=readyModel?'ready':'idle';$('#prepModel').setAttribute('aria-busy',String(checkingModel));
+ $('#prepModel .prep-label').textContent=labels[readyModel?2:checkingModel?1:0];$('#prepModel').disabled=readyModel||checkingModel;
+ $('#prepMic').dataset.state=micChecked?'ready':'idle';$('#prepMic').disabled=checkingMic;$('#prepMic').setAttribute('aria-busy',String(checkingMic));
+ $('#prepMic .prep-label').textContent=checkingMic?{ko:'권한 확인 중…',en:'Checking access…',zh:'正在检查权限…'}[lang]:labels[micChecked?5:4];
 }
 $('#prepModel').onclick=async()=>{
  checkingModel=true;updateSpeechSetup();$('#setupMsg').textContent='';
@@ -241,9 +262,10 @@ $('#prepModel').onclick=async()=>{
  finally{checkingModel=false;updateSpeechSetup();}
 };
 $('#prepMic').onclick=async()=>{
+ checkingMic=true;micChecked=false;updateSpeechSetup();
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());micChecked=true;$('#setupMsg').textContent='';}
  catch{$('#setupMsg').textContent=speechCopy[lang][4];}
- updateSpeechSetup();
+ checkingMic=false;updateSpeechSetup();
 };
 async function startTabletCapture(button){
  const status=button.parentElement.querySelector('[role=status]'),copy=speechCopy[lang],labels=setupCopy[lang];
