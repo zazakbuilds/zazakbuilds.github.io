@@ -90,6 +90,8 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 .drive-title{font-size:calc(var(--u)*98);line-height:1.15;font-weight:750;letter-spacing:-.035em;margin:calc(var(--u)*32) 0;word-break:keep-all}
 .drive-distance{font-size:calc(var(--u)*39);font-weight:500;color:#bcd2e8}
 .drive-footer{top:89.1%;height:7.9%;border:1px solid #eff7ff;background:linear-gradient(165deg,#e8edf2,#c9d7e5);display:flex;align-items:center;padding:0 1.9%;color:#41566c;font-size:calc(var(--u)*34)}
+.speech-controls{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*38);padding:4%;border-radius:calc(var(--u)*36);background:#edf4fc;color:#263c50;text-align:center;font-size:calc(var(--u)*40)}
+.speech-controls button{font:inherit;font-weight:700;padding:.6em 1.2em;border:0;border-radius:1em;background:#244966;color:white;cursor:pointer}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -183,13 +185,71 @@ function fit(){const f=$('#frame');f.style.setProperty('--u',(f.getBoundingClien
 addEventListener('resize',fit);
 
 /* ---------- 오버레이: 화면 위에 움직이는 요소 ---------- */
+const speechConstructor=window.SpeechRecognition||window.webkitSpeechRecognition;
+const speechAPI=speechConstructor && 'processLocally' in speechConstructor.prototype && typeof speechConstructor.available==='function' ? speechConstructor : null;
+let recognizer=null;
+const speechCopy={
+ ko:['마이크 켜기','듣는 중…','다시 말하기','이 브라우저는 음성 인식을 지원하지 않아요. 아래 버튼으로 돌아가세요.','마이크 사용을 허용한 뒤 다시 시도하세요.','인식하지 못했어요. 다시 말해 주세요.','태블릿에서 음성을 인식해요. 예: “보험사에 연결해 줘”','음성 서비스에 연결할 수 없어요. 연결을 확인하고 다시 시도하세요.'],
+ en:['Enable microphone','Listening…','Try again','Speech recognition is unavailable here. Use the back button below.','Allow microphone access and try again.','Command unclear. Please try again.','Speech is recognized on this device. Try “Contact my insurer”.','Speech service unavailable. Check your connection and retry.'],
+ zh:['开启麦克风','正在聆听…','重试','此浏览器不支持语音识别。请点击下方按钮返回。','请允许使用麦克风后重试。','未识别指令，请重试。','语音在本机识别。试试说“联系保险公司”。','无法连接语音服务，请检查网络后重试。']
+};
+function speechTarget(raw){
+ const phrase=raw.toLowerCase().trim();
+ if(/하지\s*마|말아|말고|싫|필요\s*없|안\s*(해|돼|불러)|don't|do not|\bnot\b|不要|不用|别/.test(phrase))return null;
+ const commands=[
+  ['sg08',/119|일일구|일일일구|구급|응급차|ambulance|emergency services|救护/],
+  ['sg09',/보험|insur|保险/],['sg11',/경찰|112|police|报警|警察/],
+  ['sg12',/고객\s*(센터|지원)|상담원|customer (support|service)|客服/],
+  ['sg14',/내리(고|게)|내려\s*줘|하차|get out|exit the (car|vehicle)|下车/]
+ ];
+ const matches=commands.filter(([,pattern])=>pattern.test(phrase));
+ return matches.length===1?matches[0][0]:null;
+}
+function stopRecognition(){
+ const old=recognizer;recognizer=null;
+ if(old){old.onresult=old.onerror=old.onend=old.onstart=null;try{old.abort()}catch{}}
+}
+async function startRecognition(button){
+ if(cur!=='sg07'||recognizer||!speechAPI)return;
+ const copy=speechCopy[lang],status=button.parentElement.querySelector('[role=status]');
+ const rec=new speechAPI();recognizer=rec;rec.processLocally=true;rec.lang={ko:'ko-KR',zh:'zh-CN',en:'en-US'}[lang];
+ rec.interimResults=true;rec.continuous=false;button.disabled=true;
+ function retry(message){stopRecognition();button.disabled=false;button.textContent=copy[2];status.textContent=message;}
+ rec.onstart=()=>{button.textContent=copy[1];status.textContent='…';};
+ rec.onresult=e=>{
+  if(recognizer!==rec||cur!=='sg07')return;
+  const result=e.results[e.resultIndex],spoken=result[0].transcript.trim();
+  status.textContent=spoken;
+  if(!result.isFinal)return;
+  const target=speechTarget(spoken);
+  if(!target){retry(copy[5]);return;}
+  stopRecognition();pendingVoice={text:spoken};processing(target,'voice',target);
+ };
+ rec.onerror=e=>retry(copy[['not-allowed','service-not-allowed','audio-capture'].includes(e.error)?4:e.error==='network'?7:5]);
+ rec.onend=()=>{if(recognizer===rec)retry(copy[5]);};
+ try{
+  const options={langs:[rec.lang],processLocally:true};
+  const available=await speechAPI.available(options);
+  if(recognizer!==rec||!button.isConnected)return;
+  if(available==='available'){rec.start();return;}
+  if(available==='unavailable'||typeof speechAPI.install!=='function'){retry(copy[3]);return;}
+  if(!button.dataset.install){
+    retry({ko:'기기에서 인식하려면 언어팩이 필요해요.',en:'On-device recognition needs a language pack.',zh:'本地识别需要语言包。'}[lang]);
+    button.dataset.install='1';button.textContent={ko:'언어팩 설치',en:'Install language pack',zh:'安装语言包'}[lang];return;
+  }
+  delete button.dataset.install;
+  const installed=await speechAPI.install(options);
+  if(recognizer===rec)retry(installed?copy[6]:copy[7]);
+ }catch{if(recognizer===rec)retry(copy[7]);}
+}
+
 function overlays(id){
  const s=S[id];let h=textBoxes(id);
  if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">${ui('sec')}</span></div>`}
  if(s.listen||s.proc){
   h+=`<div class="ov ${s.proc?'dots':'wave'}${s.listen?' idle':''}" data-wave data-bx="${[880,724,1410,934]}" style="${box(880,724,1410,934)};background:#edf4fc">${s.proc?'<i></i><i></i><i></i>':[.35,.55,.8,.62,1,.9,1,.7,.85,.5,.3].map((k,i)=>`<i style="height:${u(Math.round(190*k))};animation-delay:${(i%4)*.12}s"></i>`).join('')}</div>`;
   h+=`<div class="ov" data-bx="${[330,946,1960,1046]}" style="${box(330,946,1960,1046)};background:#edf4fc;justify-content:center"><span data-say style="font:800 ${u(62)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1)}">${s.proc&&pendingVoice?`“${esc(pendingVoice.text)}”`:'…'}</span></div>`;
-  if(s.listen)h+=`<div class="mic" style="${box(1044,516,1244,716)}"></div>`;
+  if(s.listen){const copy=speechCopy[lang];h+=`<div class="speech-controls" style="${box(290,495,2000,1130)}"><button type="button" data-mic ${speechAPI?'':'disabled'}>${copy[0]}</button><span role="status">${speechAPI?copy[6]:copy[3]}</span></div>`;}
   if(s.proc){
    h+=`<div class="ov" data-bx="${[60,222,1200,372]}" style="${box(60,222,1200,372)};background:#edf4fc;flex-direction:column;align-items:flex-start;justify-content:center;gap:${u(14)};padding-left:${u(20)}"><span style="font:700 ${u(64)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1.5)}">${ui('proc')}</span><span style="font:400 ${u(30)}/1 Inter,sans-serif;color:#5d7790">${ui('procSub')}</span></div>`;
    h+=`<div class="ov" data-bx="${[600,1060,1700,1132]}" style="${box(600,1060,1700,1132)};background:#edf4fc;justify-content:center"><span style="font:400 ${u(40)}/1 Inter,sans-serif;color:#5d7790">${ui('procBody')}</span></div>`;
@@ -326,6 +386,7 @@ function render(id,quiet){
 /* via: pc(연구자) · tap(참가자 터치) · auto(시간) · voice(음성) */
 function goTo(id,via,target,rt){
  if(!S[id])return;
+ stopRecognition();
  const from=cur;
  if(from&&via!=='pc'&&!['back'].includes(via))hist.push(from);
  if(hist.length>30)hist.shift();
@@ -338,10 +399,9 @@ function goTo(id,via,target,rt){
  cur=id;taps=0;nonce=Math.random().toString(36).slice(2);
  if(sameLook){shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}else render(id);
  if(s.auto)tAuto=setTimeout(()=>goTo(s.auto[1],'auto'),s.auto[0]);
- if(id==='sg07'&&!pendingVoice)tAuto=setTimeout(()=>{if(cur==='sg07')goTo(speakFrom||'sg13','auto','listen timeout')},12000);
  if(via!=='pc')send({t:'nav',from,to:id,via,target:target||'',rt:rt??null,bk,nonce,at:new Date().toISOString()});
 }
-function blank(){releaseSedan?.();releaseSedan=null;cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
+function blank(){stopRecognition();releaseSedan?.();releaseSedan=null;cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
 function act(go,label,rt){
  if(go==='back')return goTo(hist.pop()||'sg13','tap',label,rt);
  if(go==='speak'){speakFrom=cur;return goTo('sg07','tap',label,rt)}
@@ -353,6 +413,7 @@ function act(go,label,rt){
 function processing(target,via,label,rt){pendingVoice=pendingVoice||{text:tr(label)};goTo('sg25',via,label,rt);clearTimeout(tAuto);tAuto=setTimeout(()=>{pendingVoice=null;goTo(target,'auto')},1300)}
 /* 연구자가 고른 음성(오즈의 마법사 방식) */
 function voice(m){
+ stopRecognition();
  const ctx=S[cur]||{};let target=m.go;
  if(target==='yes'||target==='no'){target=(ctx.voice||{})[target]||(S[speakFrom]?.voice||{})[target];if(!target)target='retry'}
  if(target==='cancel')target=CD.has(cur)||cur==='sg03'||cdStart?'sg06':'retry';
@@ -382,6 +443,7 @@ setInterval(()=>{
 /* ---------- 터치 ---------- */
 let corner=null;
 $('#stage').addEventListener('pointerdown',e=>{
+  if(e.target.closest('.speech-controls'))return;
   e.preventDefault();
  if(e.clientX<90&&e.clientY<90){clearTimeout(corner);corner=setTimeout(()=>{if(demo){blank();goTo('sg01','pc')}},1500)}
  if(!cur)return;
@@ -394,6 +456,8 @@ $('#stage').addEventListener('pointerdown',e=>{
  if(hit){const p=$('#press');p.setAttribute('style',box(hit[1],hit[2],hit[3],hit[4]));p.classList.add('on');
   setTimeout(()=>{p.classList.remove('on');act(hit[5],hit[0],rt)},130)}
 },{passive:false});
+$('#stage').addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(b)startRecognition(b);});
+addEventListener('pagehide',stopRecognition);
 addEventListener('pointerup',()=>clearTimeout(corner));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
@@ -404,7 +468,7 @@ function setDot(ok){$('#st').className=ok?'ok':''}
 let afterLang=null,asked=false;
 function askLang(then){if(then)then()}
 function markLang(){pairText();document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
-function switchLang(l,via){if(!['en','ko','zh'].includes(l)||l===lang)return;lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');try{localStorage.setItem('sghmi.tab.lang',l)}catch(x){}markLang();
+function switchLang(l,via){if(!['en','ko','zh'].includes(l)||l===lang)return;stopRecognition();lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');try{localStorage.setItem('sghmi.tab.lang',l)}catch(x){}markLang();
  send({t:'lang',lang:l,via:via||'participant',screen:cur||'',at:new Date().toISOString()});if(cur)render(cur,true)}
 $('#lsw').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)switchLang(b.dataset.l,'participant')});
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;document.documentElement.lang=lang;
@@ -444,7 +508,7 @@ function connect(c,silent){
 $('#go').addEventListener('click',()=>connect($('#code').value));
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('#code').value)});
 /* 주소 끝에 #preview=sg07 처럼 붙이면 그 화면을 바로 미리봐요. &lang=zh|en|ko 로 언어를 고정할 수 있어요 */
-function demoSetup(){demo=true;S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];if(!S.sg07.hot.some(x=>x[5]==='demo-voice'))S.sg07.hot=[...S.sg07.hot,['Demo: say something',300,480,1990,1120,'demo-voice']]}
+function demoSetup(){demo=true;S.sg01.hot=[['Simulate collision',0,0,W,H,'sg02']];}
 function setLang(l){lang=l;document.documentElement.lang=l;$('#wait').textContent=ui('wait');markLang()}
 document.documentElement.lang=lang;markLang();$('#wait').textContent=ui('wait');
 {const m=location.hash.match(/preview=(sg\d\d)/),lm=location.hash.match(/lang=(en|ko|zh)/);
