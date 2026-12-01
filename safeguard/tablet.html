@@ -92,6 +92,11 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 .drive-footer{top:89.1%;height:7.9%;border:1px solid #eff7ff;background:linear-gradient(165deg,#e8edf2,#c9d7e5);display:flex;align-items:center;padding:0 1.9%;color:#41566c;font-size:calc(var(--u)*34)}
 .speech-controls{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*38);padding:4%;border-radius:calc(var(--u)*36);background:#edf4fc;color:#263c50;text-align:center;font-size:calc(var(--u)*40)}
 .speech-controls button{font:inherit;font-weight:700;padding:.6em 1.2em;border:0;border-radius:1em;background:#244966;color:white;cursor:pointer}
+.speak-hit{position:absolute;z-index:1;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.speak-hit:focus-visible{outline:3px solid #3182f6;outline-offset:-4px}
+.speech-controls button[hidden]{display:none}
+[data-say]{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.tx{font-family:Pretendard,"Noto Sans SC",system-ui,sans-serif;line-height:1.18}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -213,8 +218,8 @@ async function startRecognition(button){
  if(cur!=='sg07'||recognizer||!speechAPI)return;
  const copy=speechCopy[lang],status=button.parentElement.querySelector('[role=status]');
  const rec=new speechAPI();recognizer=rec;rec.processLocally=true;rec.lang={ko:'ko-KR',zh:'zh-CN',en:'en-US'}[lang];
- rec.interimResults=true;rec.continuous=false;button.disabled=true;
- function retry(message){stopRecognition();button.disabled=false;button.textContent=copy[2];status.textContent=message;}
+ rec.interimResults=true;rec.continuous=false;button.hidden=true;button.disabled=true;status.textContent=copy[1];
+ function retry(message){stopRecognition();button.hidden=false;button.disabled=false;button.textContent=copy[2];status.textContent=message;}
  rec.onstart=()=>{button.textContent=copy[1];status.textContent='…';};
  rec.onresult=e=>{
   if(recognizer!==rec||cur!=='sg07')return;
@@ -239,12 +244,14 @@ async function startRecognition(button){
   }
   delete button.dataset.install;
   const installed=await speechAPI.install(options);
-  if(recognizer===rec)retry(installed?copy[6]:copy[7]);
+  if(recognizer===rec){if(installed)rec.start();else retry(copy[7]);}
  }catch{if(recognizer===rec)retry(copy[7]);}
 }
 
 function overlays(id){
  const s=S[id];let h=textBoxes(id);
+ const speak=s.hot?.find(hit=>hit[5]==='speak');
+ if(speak)h+=`<button type="button" class="speak-hit" data-speak aria-label="${esc(tr(speak[0]))}" style="${box(...speak.slice(1,5))}"></button>`;
  if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">${ui('sec')}</span></div>`}
  if(s.listen||s.proc){
   h+=`<div class="ov ${s.proc?'dots':'wave'}${s.listen?' idle':''}" data-wave data-bx="${[880,724,1410,934]}" style="${box(880,724,1410,934)};background:#edf4fc">${s.proc?'<i></i><i></i><i></i>':[.35,.55,.8,.62,1,.9,1,.7,.85,.5,.3].map((k,i)=>`<i style="height:${u(Math.round(190*k))};animation-delay:${(i%4)*.12}s"></i>`).join('')}</div>`;
@@ -265,11 +272,42 @@ function overlays(id){
  }
  return h;
 }
-const smp={};
-function sampler(src){return smp[src]||(smp[src]=new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);res(x)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src}))}
-async function paintBg(layer,src){const x=await sampler(src);if(!x)return;
- const px=(a,b)=>{let r=0,g=0,bl=0;for(let k=-2;k<=2;k++){const d=x.getImageData(Math.max(0,Math.min(W-1,a)),Math.max(0,Math.min(H-1,b+k*6)),1,1).data;r+=d[0];g+=d[1];bl+=d[2]}return `rgb(${r/5|0},${g/5|0},${bl/5|0})`};
- layer.querySelectorAll('[data-bx]').forEach(el=>{const[x0,y0,x1,y1]=el.dataset.bx.split(',').map(Number),ym=(y0+y1)/2;el.style.background=`linear-gradient(90deg,${px(x0-3,ym)},${px((x0+x1)/2,y0-4)} 50%,${px(x1+3,ym)})`})}
+// Estimate the local surface color per tile. The median rejects glyphs,
+// icon strokes and JPEG fringes that used to tint whole label backgrounds.
+const surfaceCache=new Map();
+function restoreSurfaces(layer,img){
+ const targets=[...layer.querySelectorAll('[data-bx]')];
+ if(!targets.length||!img.naturalWidth)return;
+ const src=img.getAttribute('src');
+ let pixels;
+ for(const el of targets){
+  const key=src+'|'+el.dataset.bx;
+  if(!surfaceCache.has(key)){
+   if(!pixels){
+    const sample=document.createElement('canvas');sample.width=W;sample.height=H;
+    const ctx=sample.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,W,H);
+    pixels=ctx.getImageData(0,0,W,H).data;
+   }
+   const [left,top,right,bottom]=el.dataset.bx.split(',').map(Number);
+   const tile=document.createElement('canvas');
+   tile.width=Math.max(1,Math.round((right-left)/70));tile.height=Math.max(1,Math.round((bottom-top)/42));
+   const ctx=tile.getContext('2d');
+   for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++){
+    const colors=[];
+    for(let j=0;j<9;j++)for(let i=0;i<11;i++){
+     const px=Math.min(W-1,Math.max(0,Math.floor(left+(x+(i+.5)/11)*(right-left)/tile.width)));
+     const py=Math.min(H-1,Math.max(0,Math.floor(top+(y+(j+.5)/9)*(bottom-top)/tile.height)));
+     const offset=4*(py*W+px);
+     colors.push([pixels[offset],pixels[offset+1],pixels[offset+2]]);
+    }
+    colors.sort((a,b)=>(a[0]+2*a[1]+a[2])-(b[0]+2*b[1]+b[2]));
+    ctx.fillStyle='rgb('+colors[49].join(',')+')';ctx.fillRect(x,y,1,1);
+   }
+   surfaceCache.set(key,'url('+tile.toDataURL()+') center/100% 100% no-repeat');
+  }
+  el.style.background=surfaceCache.get(key);
+ }
+}
 function drivingScreen(){
  const status=tr('Autonomous driving');
  const distance={ko:'목적지로 이동 중',en:'En route to destination',zh:'正在前往目的地'}[lang];
@@ -289,7 +327,9 @@ function textBoxes(id){
  return rows.map(([x0,y0,x1,y1,k,al,size,wt,col,ml])=>{const p=6;
   return `<div class="ov" data-bx="${[x0-p,y0-p,x1+p,y1+p]}" style="${box(x0-p,y0-p,x1+p,y1+p)};background:#edf4fc;padding:0 ${u(p)};justify-content:${al==='c'?'center':al==='r'?'flex-end':'flex-start'}"><span class="tx${ml?' ml':''}" data-fit="${size}" style="font-size:${u(size)};font-weight:${lang==='zh'&&wt>=700?700:wt};color:${col};text-align:${al==='c'?'center':al==='r'?'right':'left'};letter-spacing:${lang==='en'?0:u(-.3)}">${esc(tr(k))}</span></div>`}).join('');
 }
-function fitText(layer){layer.querySelectorAll('.tx[data-fit]').forEach(el=>{let s=+el.dataset.fit,n=0;while(n++<14&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.parentNode.clientHeight+2)){s*=.93;el.style.fontSize=`calc(var(--u)*${s})`}})}
+document.fonts?.ready.then(()=>document.querySelectorAll('.layer').forEach(fitText));
+addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.layer').forEach(fitText)));
+function fitText(layer){layer.querySelectorAll('.tx[data-fit]').forEach(el=>{let s=+el.dataset.fit,n=0;el.style.fontSize=u(s);while(n++<14&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.parentNode.clientHeight+2)){s*=.93;el.style.fontSize=`calc(var(--u)*${s})`}})}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cdLeft=()=>cdStart?Math.max(0,Math.ceil(CD_TOTAL-(performance.now()-cdStart)/1000)):CD_TOTAL;
 
@@ -366,10 +406,10 @@ function mountSedan(canvas) {
 }
 let releaseSedan;
 
-function render(id,quiet){
+function render(id,quiet,participantSpeech=false){
  const s=S[id];if(!s)return;
  const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
- next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;paintBg(next,`screens/${s.img}.jpg`);fitText(next);
+ next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;fitText(next);
  releaseSedan?.(); releaseSedan=null;
  if(id==='sg01'){
    const car=document.createElement('canvas');
@@ -377,8 +417,9 @@ function render(id,quiet){
    car.setAttribute('aria-label',{ko:'자동차 360도 보기. 드래그하거나 좌우 방향키로 회전하세요.',en:'Rotate the car by dragging or using arrow keys.',zh:'拖动车辆或使用方向键旋转。'}[lang]);
    next.append(car);releaseSedan=mountSedan(car);
  }
+ if(participantSpeech && speechAPI)startRecognition(next.querySelector('[data-mic]'));
  const im=next.querySelector('img');
- const go=()=>{next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
+ const go=()=>{if(cur!==id||im!==next.querySelector('img.base'))return;restoreSurfaces(next,im);fitText(next);next.classList.add('on');prev.classList.remove('on');layerIx=1-layerIx;setTimeout(()=>{if(!prev.classList.contains('on'))prev.innerHTML=''},260);
   if(!quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}))};
  if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=go}
  $('#wait').style.display='none';
@@ -397,7 +438,7 @@ function goTo(id,via,target,rt){
  if(s.timer)timerStart=performance.now();
  const sameLook=from&&S[from]&&S[from].img===s.img&&s.cd&&S[from].cd;
  cur=id;taps=0;nonce=Math.random().toString(36).slice(2);
- if(sameLook){shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}else render(id);
+ if(sameLook){shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}else render(id,false,id==='sg07'&&via==='tap'&&S[from]?.hot?.some(h=>h[5]==='speak'));
  if(s.auto)tAuto=setTimeout(()=>goTo(s.auto[1],'auto'),s.auto[0]);
  if(via!=='pc')send({t:'nav',from,to:id,via,target:target||'',rt:rt??null,bk,nonce,at:new Date().toISOString()});
 }
@@ -443,7 +484,7 @@ setInterval(()=>{
 /* ---------- 터치 ---------- */
 let corner=null;
 $('#stage').addEventListener('pointerdown',e=>{
-  if(e.target.closest('.speech-controls'))return;
+  if(e.target.closest('.speech-controls,[data-speak]'))return;
   e.preventDefault();
  if(e.clientX<90&&e.clientY<90){clearTimeout(corner);corner=setTimeout(()=>{if(demo){blank();goTo('sg01','pc')}},1500)}
  if(!cur)return;
@@ -456,7 +497,17 @@ $('#stage').addEventListener('pointerdown',e=>{
  if(hit){const p=$('#press');p.setAttribute('style',box(hit[1],hit[2],hit[3],hit[4]));p.classList.add('on');
   setTimeout(()=>{p.classList.remove('on');act(hit[5],hit[0],rt)},130)}
 },{passive:false});
-$('#stage').addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(b)startRecognition(b);});
+$('#stage').addEventListener('click',e=>{
+ if(e.target.closest('[data-speak]')){
+  const hit=S[cur]?.hot?.find(h=>h[5]==='speak');if(!hit)return;
+  const rt=Math.round(performance.now()-shownPerf);
+  const bounds=$('#frame').getBoundingClientRect();
+  const x=e.detail?(e.clientX-bounds.left)/bounds.width:(hit[1]+hit[3])/(2*W);
+  const y=e.detail?(e.clientY-bounds.top)/bounds.height:(hit[2]+hit[4])/(2*H);
+  send({t:'tap',nonce,id:cur,bk,rt,x:+x.toFixed(4),y:+y.toFixed(4),h:hit[0],n:++taps,at:new Date().toISOString()});
+  act(hit[5],hit[0],rt);return;
+ }
+ const b=e.target.closest('[data-mic]');if(b)startRecognition(b);});
 addEventListener('pagehide',stopRecognition);
 addEventListener('pointerup',()=>clearTimeout(corner));
 document.addEventListener('gesturestart',e=>e.preventDefault());
