@@ -292,6 +292,8 @@ function restoreSurfaces(layer,img){
    const tile=document.createElement('canvas');
    tile.width=Math.max(1,Math.round((right-left)/70));tile.height=Math.max(1,Math.round((bottom-top)/42));
    const ctx=tile.getContext('2d');
+   const ink=el.querySelector('.tx')?.style.color.match(/\d+/g)?.map(Number);
+   const rank=ink && (ink[0]+2*ink[1]+ink[2])/4>180?12:86;
    for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++){
     const colors=[];
     for(let j=0;j<9;j++)for(let i=0;i<11;i++){
@@ -301,7 +303,7 @@ function restoreSurfaces(layer,img){
      colors.push([pixels[offset],pixels[offset+1],pixels[offset+2]]);
     }
     colors.sort((a,b)=>(a[0]+2*a[1]+a[2])-(b[0]+2*b[1]+b[2]));
-    ctx.fillStyle='rgb('+colors[49].join(',')+')';ctx.fillRect(x,y,1,1);
+    ctx.fillStyle='rgb('+colors[rank].join(',')+')';ctx.fillRect(x,y,1,1);
    }
    surfaceCache.set(key,'url('+tile.toDataURL()+') center/100% 100% no-repeat');
   }
@@ -324,7 +326,9 @@ function textBoxes(id){
  const src=id==='sg25'?'sg07':/^sg2[1-4]$/.test(id)?'sg20':id;
  let rows=I18.screens[src]||[];
  if(id==='sg25')rows=rows.filter(r=>!['Listening...','Tell me which service you need.',"Speak naturally. We're listening."].includes(r[4]));
- return rows.map(([x0,y0,x1,y1,k,al,size,wt,col,ml])=>{const p=6;
+ return rows.map(([x0,y0,x1,y1,k,al,size,wt,col,ml])=>{
+  if(k==='Stop speaking'){x0=973;x1=1360;al='c';}
+  const p=6;
   return `<div class="ov" data-bx="${[x0-p,y0-p,x1+p,y1+p]}" style="${box(x0-p,y0-p,x1+p,y1+p)};background:#edf4fc;padding:0 ${u(p)};justify-content:${al==='c'?'center':al==='r'?'flex-end':'flex-start'}"><span class="tx${ml?' ml':''}" data-fit="${size}" style="font-size:${u(size)};font-weight:${lang==='zh'&&wt>=700?700:wt};color:${col};text-align:${al==='c'?'center':al==='r'?'right':'left'};letter-spacing:${lang==='en'?0:u(-.3)}">${esc(tr(k))}</span></div>`}).join('');
 }
 document.fonts?.ready.then(()=>document.querySelectorAll('.layer').forEach(fitText));
