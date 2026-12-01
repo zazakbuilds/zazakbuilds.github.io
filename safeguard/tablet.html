@@ -73,6 +73,23 @@ html[lang=ko] #frame{font-family:Pretendard,Inter,sans-serif}
 #wait{pointer-events:none}
 .sedan{position:absolute;left:41.5%;top:27%;width:54.6%;height:58%;touch-action:none;cursor:grab;border-radius:6%;outline-offset:-4px}
 .sedan:active{cursor:grabbing}
+
+/* The driving screen uses live text at every language and display scale. */
+.drive-screen{position:absolute;inset:0;overflow:hidden;border:1px solid #526779;border-radius:calc(var(--u)*52);background:linear-gradient(145deg,#193550,#102238);font-family:Pretendard,Inter,system-ui,sans-serif;line-height:1.25}
+.drive-header,.drive-body,.drive-footer{position:absolute;left:2.45%;right:2.45%;border-radius:calc(var(--u)*40)}
+.drive-header{top:3%;height:8%;background:#182f49;border:1px solid #314c66;display:flex;align-items:center;justify-content:space-between;padding:0 1.4%}
+.drive-brand,.drive-status{display:flex;align-items:center;gap:calc(var(--u)*20);white-space:nowrap}
+.drive-brand{font-size:calc(var(--u)*44);font-weight:750;color:#f5faff}
+.drive-shield,.drive-icon{display:block;flex:none;background-image:url(screens/sg01.jpg);background-size:calc(var(--u)*2290) calc(var(--u)*1600)}
+.drive-shield{width:calc(var(--u)*75);height:calc(var(--u)*75);border-radius:28%;background-position:calc(var(--u)*-84) calc(var(--u)*-73)}
+.drive-status{color:#c5ddf5;font-size:calc(var(--u)*36);font-weight:600;gap:calc(var(--u)*14)}
+.drive-status::after{content:"";width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;background:#77d8c0}
+.drive-body{top:13.6%;bottom:13.7%;border:1px solid #2c465e;background:#142a41}
+.drive-copy{position:absolute;left:3.7%;top:30%;width:40%;color:#f7fdfe}
+.drive-icon{width:calc(var(--u)*115);height:calc(var(--u)*115);border-radius:29%;background-position:calc(var(--u)*-138) calc(var(--u)*-572)}
+.drive-title{font-size:calc(var(--u)*98);line-height:1.15;font-weight:750;letter-spacing:-.035em;margin:calc(var(--u)*32) 0;word-break:keep-all}
+.drive-distance{font-size:calc(var(--u)*39);font-weight:500;color:#bcd2e8}
+.drive-footer{top:89.1%;height:7.9%;border:1px solid #eff7ff;background:linear-gradient(165deg,#e8edf2,#c9d7e5);display:flex;align-items:center;padding:0 1.9%;color:#41566c;font-size:calc(var(--u)*34)}
 </style></head><body>
 <div id="pair">
   <h1>Safe Guard HMI</h1>
@@ -193,7 +210,18 @@ function sampler(src){return smp[src]||(smp[src]=new Promise(res=>{const im=new 
 async function paintBg(layer,src){const x=await sampler(src);if(!x)return;
  const px=(a,b)=>{let r=0,g=0,bl=0;for(let k=-2;k<=2;k++){const d=x.getImageData(Math.max(0,Math.min(W-1,a)),Math.max(0,Math.min(H-1,b+k*6)),1,1).data;r+=d[0];g+=d[1];bl+=d[2]}return `rgb(${r/5|0},${g/5|0},${bl/5|0})`};
  layer.querySelectorAll('[data-bx]').forEach(el=>{const[x0,y0,x1,y1]=el.dataset.bx.split(',').map(Number),ym=(y0+y1)/2;el.style.background=`linear-gradient(90deg,${px(x0-3,ym)},${px((x0+x1)/2,y0-4)} 50%,${px(x1+3,ym)})`})}
+function drivingScreen(){
+ const status=tr('Autonomous driving');
+ const distance={ko:'목적지로 이동 중',en:'En route to destination',zh:'正在前往目的地'}[lang];
+ return `<div class="drive-screen"><div class="drive-header">
+   <div class="drive-brand"><i class="drive-shield" aria-hidden="true"></i>Safe Guard</div>
+   <div class="drive-status">${esc(status)}</div></div>
+   <div class="drive-body"><div class="drive-copy"><i class="drive-icon" aria-hidden="true"></i>
+   <h1 class="drive-title">${esc(status)}</h1><div class="drive-distance">${esc(distance)}</div></div></div>
+   <div class="drive-footer">${esc(tr('Navigation active.'))}</div></div>`;
+}
 function textBoxes(id){
+ if(id==='sg01')return drivingScreen();
  if(lang==='en')return '';
  const src=id==='sg25'?'sg07':/^sg2[1-4]$/.test(id)?'sg20':id;
  let rows=I18.screens[src]||[];
