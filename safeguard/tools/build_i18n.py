@@ -112,6 +112,26 @@ T = {  # 영어: (한국어, 中文)
  'No confirmation of safety was received within 120 seconds.': ('120초 안에 안전 확인이 없었어요.', '120 秒内未收到安全确认。'),
  'Surround cameras · drag to explore all four views': ('서라운드 카메라 · 드래그해서 네 방향을 둘러보세요', '环视摄像头 · 拖动查看四个方向'),
  'Back': ('뒤로', '返回'),
+ 'No accident reported': ('사고 없음으로 접수했어요', '已记录为未发生事故'),
+ 'Please confirm': ('확인해 주세요', '请确认'),
+ 'A collision was detected. Did an accident occur?': ('충돌이 감지됐어요. 사고가 났나요?', '检测到碰撞。是否发生了事故？'),
+ 'Did an accident occur?': ('사고가\n났나요?', '是否发生了\n事故？'),
+ 'Check the surround view and say yes or no.': ('주변 영상을 보고 “네” 또는 “아니요”라고 말해 주세요.', '请查看环视画面，并回答“是”或“否”。'),
+ 'Yes, an accident': ('네, 사고가 났어요', '是，发生了事故'),
+ 'No accident': ('사고 아니에요', '没有事故'),
+ 'Your safety comes first': ('안전이 먼저예요', '您的安全最重要'),
+ 'Before we contact other services, please tell me how you are.': ('다른 서비스에 연결하기 전에 지금 상태를 알려 주세요.', '在联系其他服务之前，请告诉我您的情况。'),
+ 'Are you injured?': ('다치셨나요?', '您受伤了吗？'),
+ 'Say “Yes, I’m injured” for immediate 119 assistance, or tell me that you are not injured.': ('바로 119 도움이 필요하면 “네, 다쳤어요”라고 말하거나, 다치지 않았다고 알려 주세요.', '如需立即获得 119 救助，请说“是，我受伤了”；没有受伤也请告诉我。'),
+ 'Yes, I’m injured — call 119': ('네, 다쳤어요 — 119 신고', '是，我受伤了 — 拨打 119'),
+ 'No, I’m not injured': ('아니요, 다치지 않았어요', '不，我没有受伤'),
+ '119 comes first': ('119가 먼저예요', '119 优先'),
+ 'If you are injured, I will connect you directly to emergency help.': ('다치셨다면 바로 긴급 구조로 연결해 드릴게요.', '如果您受伤了，我会直接为您联系紧急救助。'),
+ 'You can respond by voice.': ('음성으로 대답할 수 있어요.', '您可以用语音回答。'),
+ 'Emergency help requested.': ('긴급 구조를 요청했어요.', '已请求紧急救助。'),
+ 'Emergency assistance has been requested.': ('긴급 구조 요청을 보냈어요.', '已发出紧急救助请求。'),
+ 'Automatic 119 cancelled': ('119 자동 신고 취소됨', '已取消自动拨打 119'),
+ 'Continue the accident checks. Emergency help is still available.': ('사고 확인은 계속할게요. 긴급 구조는 언제든 요청할 수 있어요.', '事故检查将继续，仍可随时请求紧急救助。'),
 }
 # 화면별 문구 위치 [x0,y0,x1,y1, 영어키, 정렬(l/c/r), 글자크기(선택), 여러줄(선택)]
 VS = [1880, 96, 2146, 132, 'Vehicle stopped', 'r']
@@ -120,7 +140,13 @@ CD = [VS, [85, 232, 1000, 306, 'Checking what happened'], [83, 326, 995, 366, 'C
       [1450, 690, 1740, 730, 'Camera footage'], [1455, 808, 1840, 848, 'Vehicle system status'], [1466, 963, 1805, 998, 'Approx. 10–20 seconds'],
       [126, 1141, 1380, 1191, 'Please wait. The emergency countdown has already started.'], [178, 1306, 600, 1357, 'Automatic 119 call'],
       [540, 1382, 1300, 1431, 'No safety response? We will call 119.'], [540, 1448, 1180, 1496, 'Started when a collision was detected.'],
-      [1640, 1380, 2105, 1428, "I'm okay, cancel", 'c']]
+      [1330, 1378, 1690, 1434, "I'm okay, cancel", 'c'], [1900, 1376, 2125, 1424, 'Call 119', 'c', 34]]
+# 119 카운트다운 띠 (확인·부상 화면 공통)
+CDBAR = [[178, 1306, 600, 1357, 'Automatic 119 call'], [540, 1382, 1300, 1431, 'No safety response? We will call 119.'],
+         [540, 1448, 1180, 1496, 'Started when a collision was detected.'], [1330, 1378, 1690, 1434, "I'm okay, cancel", 'c'], [1900, 1376, 2125, 1424, 'Call 119', 'c', 34]]
+# 자동 119를 취소한 뒤의 띠 (sg02c·sg20c·sg03c 이미지의 y=1240 아래)
+CXL = [[200, 1318, 900, 1378, 'Automatic 119 cancelled'], [112, 1440, 1290, 1494, 'Continue the accident checks. Emergency help is still available.'],
+       [1720, 1350, 2135, 1410, 'Call 119', 'c', 34]]
 CHIPS = [[212, 558, 300, 588, 'Front', 'l', 26], [1250, 554, 1335, 588, 'Rear', 'l', 26], [205, 917, 290, 952, 'Left', 'l', 26], [1250, 922, 1340, 957, 'Right', 'l', 26]]
 SPEAK = [990, 1468, 1310, 1528, 'Tap to speak']
 ENDC = [1950, 1468, 2125, 1512, 'End call']
@@ -131,8 +157,21 @@ CARDS = lambda d: [[133, 586 + d, 400, 641 + d, 'Call 119', 'l', 34], [854, 586 
 S = {
  'sg01': [[1840, 91, 2150, 134, 'Autonomous driving', 'r'], [140, 712, 1000, 928, 'Autonomous driving.big', 'l', 104],
           [140, 995, 700, 1045, 'Destination in @@ km'], [96, 1468, 400, 1512, 'Navigation active.']],
- 'sg02': CD, 'sg03': CD, 'sg20': CD,
- 'sg04': [VS, [85, 232, 830, 292, 'No accident confirmed'], [82, 326, 660, 366, 'The vehicle is ready when you are.'],
+ 'sg02': CD,
+ 'sg20': [VS, [80, 232, 600, 296, 'Please confirm'], [78, 326, 880, 362, 'A collision was detected. Did an accident occur?'],
+          [136, 606, 760, 760, 'Did an accident occur?', 'l', 66, 1], [136, 798, 740, 900, 'Check the surround view and say yes or no.', 'l', 32, 1],
+          [160, 985, 820, 1040, 'Yes, an accident', 'c', 34], [160, 1112, 820, 1166, 'No accident', 'c', 34],
+          [980, 438, 1290, 482, 'Surround view'], [1068, 553, 1250, 595, 'Front', 'l', 26], [1677, 553, 1860, 595, 'Rear', 'l', 26],
+          [1068, 838, 1250, 880, 'Left', 'l', 26], [1677, 838, 1860, 880, 'Right', 'l', 26],
+          [980, 1128, 1290, 1170, 'Drag to look around'], [1995, 1128, 2110, 1168, 'Reset', 'c']] + CDBAR,
+ 'sg03': [VS, [80, 232, 900, 306, 'Your safety comes first'], [80, 326, 1100, 366, 'Before we contact other services, please tell me how you are.'],
+          [143, 626, 1000, 724, 'Are you injured?', 'l', 80], [143, 764, 1290, 872, 'Say “Yes, I’m injured” for immediate 119 assistance, or tell me that you are not injured.', 'l', 34, 1],
+          [170, 995, 1230, 1058, 'Yes, I’m injured — call 119', 'c', 34], [170, 1122, 1230, 1184, 'No, I’m not injured', 'c', 34],
+          [1560, 760, 2020, 815, '119 comes first', 'c'], [1430, 876, 2110, 986, 'If you are injured, I will connect you directly to emergency help.', 'l', 34, 1],
+          [1430, 1076, 2110, 1126, 'You can respond by voice.']] + CDBAR,
+ 'sg26': [[84, 232, 440, 306, 'Calling 119'], [84, 326, 600, 366, 'Emergency help requested.'], [600, 791, 1690, 872, 'Calling 119', 'c'],
+          [800, 907, 1490, 967, 'Connecting...', 'c'], [600, 1134, 1690, 1181, 'Emergency assistance has been requested.', 'c']] + STOP,
+ 'sg04': [VS, [85, 232, 830, 308, 'No accident reported'], [82, 326, 660, 366, 'The vehicle is ready when you are.'],
           [140, 634, 640, 840, 'Resume driving?', 'l', 92, 1], [138, 912, 720, 1018, 'Would you like to continue your journey?', 'l', 40, 1],
           [222, 1190, 415, 1242, 'Yes', 'c'], [600, 1190, 815, 1242, 'No', 'c'], [98, 1472, 980, 1511, 'Voice assistant ready. Say yes or no, or select an option.']],
  'sg05': [VS, [83, 232, 1120, 305, 'The vehicle will remain stopped'], [82, 326, 950, 366, 'Take your time. The surround view remains available.'],
@@ -180,6 +219,8 @@ S = {
           [180, 1470, 280, 1506, 'Back'], [390, 1471, 720, 1511, 'Drag to look around'], [1936, 1472, 2040, 1506, 'Reset', 'c']],
 }
 S['sg19'] = S['sg18']
+for k in ('sg02', 'sg20', 'sg03'):  # 자동 119 취소 후: 아래 띠만 바뀐 이미지 (sg02c 등)
+    S[k + 'c'] = [r for r in S[k] if r[1] < 1240] + CXL
 IMG = {k: k for k in S}
 out = {}
 cache = {}

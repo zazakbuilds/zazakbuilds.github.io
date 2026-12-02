@@ -145,11 +145,12 @@ const TITLES={overview:'개요',participants:'참가자',run:'세션 진행',rec
 const STOPS=['참가자 요청 (철회)','멀미·불편 호소','기술 문제','기타'];
 const MARKS=['멀미·불편','기술 문제','참가자 발화','연구자 개입'];
 const DEF={title:'Safe Guard HMI 사용자 반응 실험',irb:'',period:'',target:24,
- screens:[['sg01','정상 자율주행'],['sg02','카메라·센서 확인 (119 카운트다운)'],['sg03','사고 여부 확인'],['sg04','주행 재개 질문'],['sg05','정차 유지 · 주변 영상'],['sg06','음성 서비스 선택'],['sg07','음성 듣는 중'],['sg08','119 연결 (음성 요청)'],['sg09','보험사 연결 · 사고 정보 전송'],['sg10','보험사 통화 완료'],['sg11','경찰 연결'],['sg12','고객센터 연결'],['sg13','추가 요청 선택'],['sg14','다른 차량 요청 질문'],['sg15','다른 차량 요청 중'],['sg16','안전 하차 (주변 영상)'],['sg17','자동 119 연결'],['sg18','서라운드 뷰'],['sg19','서라운드 뷰 확대'],['sg20','무응답 카운트다운 100초'],['sg21','무응답 카운트다운 80초'],['sg22','무응답 카운트다운 60초'],['sg23','무응답 카운트다운 40초'],['sg24','무응답 카운트다운 20초'],['sg25','음성 처리 중']].map(([id,name])=>({id,name})),
+ screens:[['sg01','정상 자율주행'],['sg02','카메라·센서 확인 (119 카운트다운)'],['sg03','부상 여부 확인 (카운트다운)'],['sg04','사고 아님 → 주행 재개 질문'],['sg05','정차 유지 · 주변 영상'],['sg06','음성 서비스 선택'],['sg07','음성 듣는 중'],['sg08','119 연결 (음성 요청)'],['sg09','보험사 연결 · 사고 정보 전송'],['sg10','보험사 통화 완료'],['sg11','경찰 연결'],['sg12','고객센터 연결'],['sg13','추가 요청 선택'],['sg14','다른 차량 요청 질문'],['sg15','다른 차량 요청 중'],['sg16','안전 하차 (주변 영상)'],['sg17','자동 119 연결'],['sg18','서라운드 뷰'],['sg19','서라운드 뷰 확대'],['sg20','사고 여부 확인 · 카운트다운 100초'],['sg21','사고 여부 확인 · 80초'],['sg22','사고 여부 확인 · 60초'],['sg23','사고 여부 확인 · 40초'],['sg24','사고 여부 확인 · 20초'],['sg25','음성 처리 중'],['sg26','119 연결 (부상·직접 요청)']].map(([id,name])=>({id,name})),
  scenarios:[{id:'PR',name:'연습: 충돌 후 사고 아님 → 주행 재개',practice:true,screens:['sg01','sg02','sg04']},
   {id:'A',name:'보험사 연결 후 하차',screens:['sg01','sg02','sg06','sg07','sg25','sg09','sg10','sg13','sg14','sg15','sg16']},
   {id:'B',name:'무응답 → 자동 119',screens:['sg01','sg02','sg20','sg21','sg22','sg23','sg24','sg17']},
-  {id:'C',name:'음성으로 119 요청',screens:['sg01','sg02','sg06','sg07','sg25','sg08']}],
+  {id:'C',name:'음성으로 119 요청',screens:['sg01','sg02','sg06','sg07','sg25','sg08']},
+  {id:'D',name:'사고 확인 → 부상 → 119',screens:['sg01','sg02','sg20','sg03','sg26']}],
  reactions:['터치','음성','무반응','혼란·질문','오조작'],
  surveys:[{id:'BLK',name:'블록 평가',when:'block',min:1,max:7,labels:['상황 이해','화면 신뢰','안심감','다음 행동 명확성']},
   {id:'SUS',name:'SUS 사용성',when:'post',min:1,max:5,labels:['자주 쓰고 싶다','불필요하게 복잡하다','쓰기 쉽다','도움이 필요하다','기능이 잘 통합됨','일관성이 없다','빨리 배울 수 있다','번거롭다','자신 있게 썼다','배울 게 많다']}],
@@ -225,7 +226,7 @@ function carlaConnect(){
 }
 $('#carlaBtn').addEventListener('click',()=>{if(carlaOk){toast('CARLA 연결돼 있어요'+(carlaSt&&carlaSt.ego===false?' · 자차를 아직 못 찾았어요':''));return}carlaConnect()});
 const csend=o=>{if(cws&&cws.readyState===1){cws.send(JSON.stringify(o));return true}return false};
-const INCIDENT=new Set(['sg02','sg03','sg04','sg05','sg06','sg07','sg08','sg09','sg10','sg11','sg12','sg13','sg14','sg15','sg16','sg17','sg18','sg19','sg20','sg21','sg22','sg23','sg24','sg25']);
+const INCIDENT=new Set(['sg02','sg03','sg04','sg05','sg06','sg07','sg08','sg09','sg10','sg11','sg12','sg13','sg14','sg15','sg16','sg17','sg18','sg19','sg20','sg21','sg22','sg23','sg24','sg25','sg26']);
 const carlaTxt=()=>carlaSt?(carlaSt.ego===false?'자차를 찾는 중 (role_name 확인)':`${carlaSt.speed_kmh??'—'} km/h · sim ${carlaSt.sim_time??'—'}s${carlaSt.recording?' · ● 녹화 중':''}`):'—';
 function onCarla(m){
  if(m.t==='state'){carlaSt=m;const el=document.querySelector('[data-carla-st]');if(el)el.textContent=carlaTxt();return}
@@ -248,7 +249,7 @@ const LANGN={en:'English',ko:'한국어',zh:'中文'};
 function logEv(s,ev){if(!s||s.status!=='진행중')return;ev={at:nowI(),...ev};const sid=s._id;w(()=>{const d=store['sessions/'+sid];return sdoc(sid).update({events:[...((d&&d.events)||[]),ev]})})}
 function pushFeed(ev){feed.unshift({at:nowI(),...ev});feed=feed.slice(0,14)}
 const VOICE=[['119 불러줘','Call 119.','sg08'],['보험사 연결해줘','Contact my insurer.','sg09'],['경찰 불러줘','Call the police.','sg11'],['고객센터','Customer support.','sg12'],['내리고 싶어요','I want to get out.','sg14'],['네','Yes.','yes'],['아니요','No.','no'],['괜찮아요 (취소)','I\'m okay, cancel.','cancel'],['못 알아들음','…','retry']];
-const SITU=[['sg01','자율주행 중'],['sg02','충돌 발생'],['sg04','판정: 사고 아님'],['sg03','판정: 사고 확인']];
+const SITU=[['sg01','자율주행 중'],['sg02','충돌 발생'],['sg04','판정: 사고 아님'],['sg03','판정: 사고 확인 → 부상 질문']];
 function onTab(m){
  if(!m||typeof m!=='object')return;
  if(m.t==='lang'&&m.lang){tabLang=m.lang;pushFeed({k:'lang',btn:(LANGN[m.lang]||m.lang)+(m.via==='researcher'?' (연구자)':m.via==='participant'?' (참가자)':'')});const s0=ses();if(s0&&s0.status==='진행중'){upd(s0,{lang:m.lang});w(()=>db.doc('participants/'+s0.pid).update({lang:m.lang}).catch(()=>{}));logEv(s0,{kind:'language',screen:m.screen||'',button:m.lang,via:m.via||''})}soft();return}

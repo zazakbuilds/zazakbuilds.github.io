@@ -165,15 +165,19 @@ const SAY={sg08:{en:'Call 119.',ko:'119 불러 주세요.',zh:'请拨打 119。'
 /* ---------- 화면 정의 ----------
    좌표는 2290×1600 디자인 픽셀. hot: [이름, x0,y0,x1,y1, 이동]
    이동: 화면 ID · 'back'(이전 화면) · 'speak'(음성 듣기) · 'cancel'(119 카운트다운 취소) · 'zoom' 등 */
-const CANCEL=['I\'m okay, cancel',1571,1349,2173,1456,'cancel'];
+const CANCEL=['I\'m okay, cancel',1305,1351,1706,1454,'cancel'];
+const CALL=['Call 119',1746,1351,2170,1454,'sg26'];
+/* 자동 119를 취소한 뒤(cxl)에는 아래 띠가 'Automatic 119 cancelled'로 바뀌고 버튼은 Call 119 하나만 남아요 */
+const CALLC=['Call 119',1689,1329,2165,1430,'sg26'];
+const TILES4=['Surround view tile',974,515,2173,1064,'sg18'];
 const SPEAK=['Tap to speak',80,1429,2210,1552,'speak'];
 const ENDCALL=['End call',1797,1437,2203,1541,'sg13'];
 const TILES=['Surround view tile',116,516,2176,1220,'sg18'];
 const CD=new Set(['sg02','sg20','sg21','sg22','sg23','sg24']);
 const S={
  sg01:{img:'sg01'},
- sg02:{img:'sg02',cd:1,hot:[CANCEL]},
- sg03:{img:'sg03',cd:1,hot:[CANCEL]},
+ sg02:{img:'sg02',cd:1,hot:[CANCEL,CALL]},
+ sg03:{img:'sg03',cd:1,hot:[['Yes, I’m injured — call 119',147,977,1253,1078,'sg26'],['No, I’m not injured',147,1100,1253,1204,'sg06'],CANCEL,CALL],voice:{yes:'sg26',no:'sg06'}},
  sg04:{img:'sg04',hot:[['Yes',140,1165,495,1269,'sg01'],['No',527,1165,884,1269,'sg05']],voice:{yes:'sg01',no:'sg05'}},
  sg05:{img:'sg05',hot:[SPEAK,TILES]},
  sg06:{img:'sg06',hot:[['Call 119',80,413,763,813,'via:sg08'],['Contact my insurer',804,413,1482,813,'via:sg09'],['Call the police',1523,413,2205,813,'via:sg11'],['Customer support',80,904,2205,1040,'via:sg12'],SPEAK]},
@@ -190,11 +194,15 @@ const S={
  sg17:{img:'sg17',hot:[ENDCALL]},
  sg18:{img:'sg18',surround:4,hot:[['Back',92,1432,320,1540,'back'],['Zoom in',1650,1432,1745,1540,'sg19'],['Camera view',92,252,2200,1380,'sg19']]},
  sg19:{img:'sg19',surround:1,hot:[['Back',92,1432,320,1540,'sg18'],['Zoom out',1528,1432,1612,1540,'sg18']]},
- sg20:{img:'sg20',cd:1,hot:[CANCEL]},sg21:{img:'sg20',cd:1,hot:[CANCEL]},sg22:{img:'sg20',cd:1,hot:[CANCEL]},
- sg23:{img:'sg20',cd:1,hot:[CANCEL]},sg24:{img:'sg20',cd:1,hot:[CANCEL]},
- sg25:{img:'sg07',proc:1}
+ sg25:{img:'sg07',proc:1},
+ sg26:{img:'sg26',hot:[ENDCALL]}
 };
+/* sg20~24: 사고 여부 확인 (카운트다운 100초 이하 구간마다 하나씩, 화면은 같음) */
+for(const k of ['sg20','sg21','sg22','sg23','sg24'])S[k]={img:'sg20',cd:1,hot:[['Yes, an accident',140,962,842,1062,'sg03'],['No accident',140,1086,842,1190,'sg04'],TILES4,CANCEL,CALL],voice:{yes:'sg03',no:'sg04'}};
 const CD_TOTAL=120;
+let cxl=false;
+const imgOf=id=>S[id].img+(cxl&&S[id].cd?'c':'');
+const hotOf=id=>{const h=S[id].hot||[];return cxl&&S[id].cd?h.filter(x=>x!==CANCEL&&x!==CALL).concat([CALLC]):h};
 const band=r=>r>100?'sg02':r>80?'sg20':r>60?'sg21':r>40?'sg22':r>20?'sg23':'sg24';
 
 /* ---------- 상태 ---------- */
@@ -373,7 +381,7 @@ function overlays(id){
  const s=S[id];let h=textBoxes(id);
  const speak=s.hot?.find(hit=>hit[5]==='speak');
  if(speak)h+=`<button type="button" class="speak-hit" data-speak aria-label="${esc(tr(speak[0]))}" style="${box(...speak.slice(1,5))}"></button>`;
- if(s.cd){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">${ui('sec')}</span></div>`}
+ if(s.cd&&!cxl){h+=`<div class="ov" data-bx="${[92,1372,500,1528]}" style="${box(92,1372,500,1528)};background:#edf4fc;align-items:flex-end;padding:0 0 ${u(22)} ${u(10)};gap:${u(30)}"><span data-cd style="font:800 ${u(158)}/.78 Inter,sans-serif;color:#152b42;letter-spacing:${u(-4)};font-variant-numeric:tabular-nums">${cdLeft()}</span><span style="font:700 ${u(40)}/1 Inter,sans-serif;color:#4d6580">${ui('sec')}</span></div>`}
  if(s.listen||s.proc){
   h+=`<div class="ov ${s.proc?'dots':'wave'}${s.listen?' idle':''}" data-wave data-bx="${[880,724,1410,934]}" style="${box(880,724,1410,934)};background:#edf4fc">${s.proc?'<i></i><i></i><i></i>':[.35,.55,.8,.62,1,.9,1,.7,.85,.5,.3].map((k,i)=>`<i style="height:${u(Math.round(190*k))};animation-delay:${(i%4)*.12}s"></i>`).join('')}</div>`;
   h+=`<div class="ov" data-bx="${[330,946,1960,1046]}" style="${box(330,946,1960,1046)};background:#edf4fc;justify-content:center"><span data-say style="font:800 ${u(62)}/1 Inter,sans-serif;color:#152b42;letter-spacing:${u(-1)}">${s.proc&&pendingVoice?`“${esc(pendingVoice.text)}”`:'…'}</span></div>`;
@@ -444,7 +452,7 @@ function drivingScreen(){
 function textBoxes(id){
  if(id==='sg01')return drivingScreen();
  if(lang==='en')return '';
- const src=id==='sg25'?'sg07':/^sg2[1-4]$/.test(id)?'sg20':id;
+ const src=(id==='sg25'?'sg07':/^sg2[1-4]$/.test(id)?'sg20':id)+(cxl&&S[id]?.cd?'c':'');
  let rows=I18.screens[src]||[];
  if(id==='sg25')rows=rows.filter(r=>!['Listening...','Tell me which service you need.',"Speak naturally. We're listening."].includes(r[4]));
  return rows.map(([x0,y0,x1,y1,k,al,size,wt,col,ml])=>{
@@ -529,12 +537,12 @@ function mountSedan(canvas) {
  const observer=new ResizeObserver(draw);observer.observe(canvas);
  return ()=>observer.disconnect();
 }
-let releaseSedan;
+let releaseSedan,shownImg='';
 
 function render(id,quiet,participantSpeech=false){
  const s=S[id];if(!s)return;
  const next=$('#L'+(1-layerIx)),prev=$('#L'+layerIx);
- next.innerHTML=`<img class="base" alt="" src="screens/${s.img}.jpg">${overlays(id)}`;fitText(next);
+ next.innerHTML=`<img class="base" alt="" src="screens/${imgOf(id)}.jpg">${overlays(id)}`;shownImg=imgOf(id);fitText(next);
  releaseSedan?.(); releaseSedan=null;
  if(id==='sg01'){
    const car=document.createElement('canvas');
@@ -554,24 +562,24 @@ function goTo(id,via,target,rt){
  if(!S[id])return;
  stopRecognition();
  const from=cur;
- if(from&&via!=='pc'&&!['back'].includes(via))hist.push(from);
+ if(from&&from!==id&&via!=='pc'&&!['back'].includes(via))hist.push(from);
  if(hist.length>30)hist.shift();
  clearTimeout(tAuto);
  const s=S[id];
- if(s.cd&&!cdStart)cdStart=performance.now();
- if(['sg01','sg04','sg05','sg06','sg17'].includes(id))cdStart=0;
+ if(s.cd&&!cdStart){cdStart=performance.now();cxl=false}
+ if(['sg01','sg04','sg05','sg06','sg08','sg17','sg26'].includes(id)){cdStart=0;cxl=false}
  if(s.timer)timerStart=performance.now();
- const sameLook=from&&S[from]&&S[from].img===s.img&&s.cd&&S[from].cd;
+ const sameLook=from&&S[from]&&s.cd&&S[from].cd&&shownImg===imgOf(id);
  cur=id;taps=0;nonce=Math.random().toString(36).slice(2);
  if(sameLook){shownPerf=performance.now();send({t:'shown',nonce,id,bk,at:new Date().toISOString()})}else render(id,false,id==='sg07'&&via==='tap'&&S[from]?.hot?.some(h=>h[5]==='speak'));
  if(s.auto)tAuto=setTimeout(()=>goTo(s.auto[1],'auto'),s.auto[0]);
  if(via!=='pc')send({t:'nav',from,to:id,via,target:target||'',rt:rt??null,bk,nonce,at:new Date().toISOString()});
 }
-function blank(){stopRecognition();releaseSedan?.();releaseSedan=null;cur=null;clearTimeout(tAuto);cdStart=0;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
+function blank(){stopRecognition();releaseSedan?.();releaseSedan=null;cur=null;clearTimeout(tAuto);cdStart=0;cxl=false;$('#L0').classList.remove('on');$('#L1').classList.remove('on');$('#wait').style.display='flex'}
 function act(go,label,rt){
  if(go==='back')return goTo(hist.pop()||'sg13','tap',label,rt);
  if(go==='speak'){speakFrom=cur;return goTo('sg07','tap',label,rt)}
- if(go==='cancel'){cdStart=0;return goTo('sg06','tap',label,rt)}
+ if(go==='cancel'){cxl=true;return goTo(cur,'tap',label,rt)}
  if(go==='demo-voice')return voice({text:'Contact my insurer.',go:'sg09'});
  if(go.startsWith('via:'))return processing(go.slice(4),'tap',label,rt);
  goTo(go,'tap',label,rt);
@@ -582,7 +590,7 @@ function voice(m){
  stopRecognition();
  const ctx=S[cur]||{};let target=m.go;
  if(target==='yes'||target==='no'){target=(ctx.voice||{})[target]||(S[speakFrom]?.voice||{})[target];if(!target)target='retry'}
- if(target==='cancel')target=CD.has(cur)||cur==='sg03'||cdStart?'sg06':'retry';
+ if(target==='cancel'){const from=S[cur]?.cd?cur:S[speakFrom]?.cd?speakFrom:null;target=from||cdStart?'cxl':'retry'}
  const run=()=>{
   pendingVoice={text:m.text};
   const say=document.querySelector('.layer.on [data-say]'),wv=document.querySelector('.layer.on [data-wave]');
@@ -590,7 +598,8 @@ function voice(m){
   const said=(SAY[m.go]||{})[lang]||m.text;pendingVoice={text:said};let i=0;const full=lang==='zh'?`“${said}”`:`“${said}”`;clearTimeout(tAuto);
   const tick=()=>{if(cur!=='sg07')return;if(say)say.textContent=full.slice(0,++i);if(i<full.length)tAuto=setTimeout(tick,38);else tAuto=setTimeout(()=>{
    if(target==='retry'){pendingVoice=null;if(say)say.textContent=ui('sorry');tAuto=setTimeout(()=>{if(cur==='sg07'&&say)say.textContent='…'},1800);return}
-   if(target==='cancel'||target==='sg06'){pendingVoice=null;cdStart=0;goTo('sg06','voice',m.text);return}
+   if(target==='cxl'){pendingVoice=null;cxl=true;const back=S[speakFrom]?.cd?(CD.has(speakFrom)?band(cdLeft()):speakFrom):band(cdLeft());goTo(back,'voice',m.text);return}
+   if(target==='sg06'){pendingVoice=null;cdStart=0;goTo('sg06','voice',m.text);return}
    if(['sg01','sg05','sg15','sg16','sg14'].includes(target)){pendingVoice=null;goTo(target,'voice',m.text);return}
    processing(target,'voice',m.text)},650)};
   tick();
@@ -601,8 +610,8 @@ function voice(m){
 setInterval(()=>{
  if(!cur)return;
  if(cdStart){const r=cdLeft();document.querySelectorAll('.layer.on [data-cd]').forEach(e=>e.textContent=r);
-  if(CD.has(cur)){if(r<=0){cdStart=0;goTo('sg17','auto','countdown 0')}else if(band(r)!==cur)goTo(band(r),'auto','countdown')}
-  else if(cur==='sg03'&&r<=0){cdStart=0;goTo('sg17','auto','countdown 0')}}
+  if(CD.has(cur)){if(r<=0){if(!cxl){cdStart=0;goTo('sg17','auto','countdown 0')}}else if(band(r)!==cur)goTo(band(r),'auto','countdown')}
+  else if(cur==='sg03'&&r<=0&&!cxl){cdStart=0;goTo('sg17','auto','countdown 0')}}
  if(S[cur]&&S[cur].timer){const s=Math.floor((performance.now()-timerStart)/1000);document.querySelectorAll('.layer.on [data-timer]').forEach(e=>e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))}
 },250);
 
@@ -616,7 +625,7 @@ $('#stage').addEventListener('pointerdown',e=>{
  const r=$('#frame').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  if(x<0||x>1||y<0||y>1)return;
  const rt=Math.round(performance.now()-shownPerf),px=x*W,py=y*H;
- const hit=(S[cur].hot||[]).find(h=>px>=h[1]&&px<=h[3]&&py>=h[2]&&py<=h[4]);
+ const hit=hotOf(cur).find(h=>px>=h[1]&&px<=h[3]&&py>=h[2]&&py<=h[4]);
  taps++;
  send({t:'tap',nonce,id:cur,bk,rt,x:+x.toFixed(4),y:+y.toFixed(4),h:hit?hit[0]:'',n:taps,at:new Date().toISOString()});
  if(hit){const p=$('#press');p.setAttribute('style',box(hit[1],hit[2],hit[3],hit[4]));p.classList.add('on');
@@ -653,7 +662,7 @@ $('#lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');
 function enter(){$('#pair').style.display='none';$('#stage').classList.add('on');fit();wake();try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)}catch(e){}}
 function onData(m){
  if(!m||typeof m!=='object')return;
- if(m.t==='show'){bk=m.bk||bk;if(m.id&&S[m.id]){if(S[m.id].cd&&!CD.has(cur)&&cur!=='sg03')cdStart=performance.now();goTo(m.id,'pc')}else blank()}
+ if(m.t==='show'){bk=m.bk||bk;if(m.id&&S[m.id]){if(S[m.id].cd&&!CD.has(cur)&&cur!=='sg03'){cdStart=performance.now();cxl=false}goTo(m.id,'pc')}else blank()}
  else if(m.t==='blank')blank();
  else if(m.t==='voice')voice(m);
  else if(m.t==='ping')send({t:'pong',n:m.n});
