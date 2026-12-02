@@ -109,6 +109,10 @@ class CarlaSim(Sim):
         for v in vs:
             if v.attributes.get("role_name") == args.role:
                 return v
+        # --role 을 따로 준 경우(예: rear_end_ego)엔 그 차가 생길 때까지 기다려요.
+        # 아무 차에나 붙으면 시나리오의 주변 차량 충돌이 sg02 로 잘못 넘어가요.
+        if args.role != "hero":
+            return None
         return vs[0] if len(vs) else None
 
     def attach(self):
@@ -180,6 +184,8 @@ class CarlaSim(Sim):
         self.ego.set_autopilot(True, args.tm_port)
 
     def rear_end(self):
+        if args.no_control:  # 시나리오 스크립트가 추돌을 직접 만들 때는 콘솔 버튼을 무시
+            return "시나리오 스크립트가 추돌을 만들어요 (--no-control 실행 중)"
         if not self.ego:
             return "자차를 못 찾았어요"
         c = self.carla

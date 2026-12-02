@@ -48,6 +48,19 @@ pip install websockets
 - 콘솔 **기록 → 터치·전환 로그 CSV**: 참가자 터치, 화면 전환, CARLA 이벤트가 한 표에 시간순으로 있고 `carla_sim_time`, `carla_frame` 열로 CARLA 녹화와 맞출 수 있어요.
 - 브리지 폴더의 `bridge_log_YYYYMMDD.csv`: 브리지가 받은 명령과 CARLA 이벤트 (시뮬레이터 시간 포함).
 
+## safeguard-carla 후방 추돌 시나리오와 같이 쓰기
+
+[safeguard-carla](https://github.com/choimail2017/safeguard-carla) 의 `rear_end_scenario.py` 는 CARLA 와 6DOF 만 다루고 콘솔에는 아무것도 안 보내요.
+브리지를 옆에 같이 켜 두면 브리지가 그 시나리오의 자차(`role_name = rear_end_ego`)에 충돌 센서를 붙여서, 뒤차가 들이받는 순간 아이패드에 sg02 가 떠요. 시나리오 코드는 고칠 필요 없어요.
+
+1. CARLA 서버 켜기
+2. safeguard-carla 폴더에서 `RUN_REAR_END.bat` (시나리오 시작 → 자차 생성)
+3. 이 폴더의 `RUN_WITH_REAR_END.bat` 더블클릭 (= `python carla_bridge.py --role rear_end_ego --no-control`)
+   - 시나리오보다 먼저 켜도 돼요. 자차가 생길 때까지 기다렸다가 붙어요.
+4. 콘솔 **CARLA 연결** → "충돌 나면 아이패드에 sg02 자동 표시" 체크
+
+주의: 이 모드에선 차 조종을 시나리오가 하므로 콘솔의 **후방 추돌 만들기 / 차 세우기 / 자율주행 재개** 버튼과 아이패드 sg04 의 "주행 재개"는 CARLA 에 아무 영향이 없어요.
+
 ## 내 시나리오 스크립트에서 이벤트 보내기
 
 시나리오 러너(예: 교차로 교착, 회전교차로 상태 머신)에서 상태가 바뀔 때 알려 주면 콘솔 로그에 같이 찍혀요.
