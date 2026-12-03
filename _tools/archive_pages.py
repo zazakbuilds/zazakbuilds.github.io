@@ -130,3 +130,11 @@ P("arcade-stick","아케이드 조이스틱","2023","Electronics","축제 부스
 ("cards",[("Before","리듬게임기","윗판을 조이스틱 크기를 생각하지 않고 만들었고, 전선이 겹쳐 가운데 버튼을 누르면 옆 버튼 불까지 들어왔어요."),("After","케이스 설계","주문한 부품 치수에 맞춰 케이스를 설계했어요. 조이스틱 나사 구멍을 빼먹어서 나무젓가락을 덧대 살렸어요.")])])],
   links=[("블로그 ↗","https://blog.naver.com/eunchae1113")], chips=["USB 엔코더","아케이드 버튼","케이스 설계"]),
 ]
+
+_PHOTOS = {
+    "lamp": ("lamp.jpg", "켜진 전등: 사인파 캠 위로 블레이드가 겹쳐 올라간 모습", "켜진 상태의 전등"),
+    "arcade-stick": ("arcade-rhythm.jpg", "노란 판에 불이 들어오는 아케이드 버튼과 노트북 리듬게임 화면", "첫 버전: 고1 축제 리듬게임기"),
+}
+for _p in ARCHIVE_EXTRA:
+    if _p["slug"] in _PHOTOS:
+        _p["img"], _p["alt"], _p["cap"] = _PHOTOS[_p["slug"]]

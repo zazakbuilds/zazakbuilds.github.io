@@ -8,7 +8,7 @@
 <meta property="og:title" content="CoreXY 3D 프린터 — 송은채">
 <meta property="og:description" content="메인보드까지 직접 만든 CoreXY 3D 프린터">
 <meta property="og:type" content="article">
-
+<meta property="og:image" content="https://eunchae13.me/img/corexy.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../work.css?v=7b3cec97">
@@ -25,7 +25,7 @@
     <div class="chiprow rv"><a href="https://blog.naver.com/eunchae1113" target="_blank" rel="noopener">블로그 ↗</a></div>
     <div class="chiprow tech rv"><span>Fusion</span><span>CoreXY</span><span>리니어 레일</span><span>RP2040</span><span>TMC2209</span><span>LM2576</span><span>LTSpice</span><span>Klipper</span></div>
   </div>
-  
+  <figure class="hero rv"><img src="../../img/corexy.jpg" alt="작업대 위의 CoreXY 3D 프린터 프레임과 리니어 레일, 툴헤드" decoding="async"><figcaption>조립 중인 ATOM 2호기</figcaption></figure>
   <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">전원에서 노즐까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>전원</strong><em>24V SMPS</em></div><div class="node"><b>LM2576 벅 × 2</b><span>5V · 12V, 효율 약 85%</span></div><div class="node"><b>저ESR 커패시터</b><span>5V 리플 800 → 200 mVpp</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>메인보드</strong><em>RP2040</em></div><div class="node"><b>TMC2209 × 5</b><span>UART 설정</span></div><div class="node"><b>MOSFET</b><span>베드 IRFZ44N · 핫엔드 FQP20N06</span></div><div class="node"><b>센서</b><span>NTC × 2, BLTouch</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>모션</strong><em>CoreXY</em></div><div class="node"><b>A/B 벨트</b><span>모터 2개로 XY 구동</span></div><div class="node"><b>리니어 레일</b><span>유격 제거</span></div><div class="node"><b>경량 툴헤드</b><span>진동 감소, 고가속</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D4</b><strong>펌웨어</strong><em>Klipper</em></div><div class="node"><b>printer.cfg</b><span>직접 작성</span></div><div class="node"><b>Raspberry Pi</b><span>5V 라인 공급</span></div></div></div><p class="note">1호기 대비: 카르테시안 → CoreXY, 리니어 로드 → 리니어 레일</p></section>
   <section class="blk rv"><span class="num">01</span><h2>메인보드 설계</h2><p class="lead">회로를 부분별로 나눠 설계하고, 일부는 LTSpice로 먼저 검증했어요.</p><div class="math">CoreXY 기구학  ΔX = (ΔA + ΔB) / 2,   ΔY = (ΔA − ΔB) / 2
 벅 컨버터  V_out ≈ D · V_in,   출력 리플  ΔV ≈ ΔI_L · ESR + ΔI_L / (8 · f_sw · C)

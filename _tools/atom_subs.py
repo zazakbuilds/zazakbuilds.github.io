@@ -144,3 +144,7 @@ dict(slug="atom-corexy", no="ATOM", name="CoreXY 3D 프린터", kicker="Fabricat
            ("spec",[("MCU","RP2040"),("모터","바이폴라 스테퍼 5개, TMC2209 UART"),("히터","핫베드 최대 30A, 핫엔드 최대 10A"),("팬","저전류 3개 + 고전류 1개"),("기타","5V/12V 출력, NTC × 2, BLTouch")])]),
  ]),
 ]
+
+for _p in ATOM_SUBS:
+    if _p["slug"] == "atom-corexy":
+        _p["img"], _p["alt"], _p["cap"] = "corexy.jpg", "작업대 위의 CoreXY 3D 프린터 프레임과 리니어 레일, 툴헤드", "조립 중인 ATOM 2호기"
