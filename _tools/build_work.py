@@ -150,8 +150,7 @@ dict(
      ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요.","../atom-quadruped/"),
      ("Autonomy","SLAM Bot","Orange Pi 5 + YDLIDAR, Cartographer, Nav2.","../atom-slambot/"),
      ("Learning","LeRobot 로봇팔","모방학습으로 동작을 가르쳤어요.","../atom-lerobot/"),
-     ("Fabrication","CoreXY 3D 프린터","메인보드까지 직접 만든 ATOM 2호기.","../atom-corexy/"),
-     ("Rocket","로켓단 NURIHONG","R2SK 2 kN 액체엔진 PDR, NURA 2027 2단 로켓.","../atom-nurihong/")])]),
+     ("Fabrication","CoreXY 3D 프린터","메인보드까지 직접 만든 ATOM 2호기.","../atom-corexy/") ])]),
  ]),
 # ───────────────────────── 04 Pre-Aligner
 dict(
@@ -551,12 +550,6 @@ def main():
         d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(p, ATOM_SUBS[(i - 1) % m], ATOM_SUBS[(i + 1) % m], back=("../atom/", "← ATOM")))
-        print("work/" + p["slug"])
-    from rocket_subs import ROCKET_SUBS
-    for p in ROCKET_SUBS:
-        d = os.path.join(ROOT, "work", p["slug"]); os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "index.html"), "w") as f:
-            f.write(page(p, p, p, back=("../atom-nurihong/", "← NURIHONG")))
         print("work/" + p["slug"])
 
 if __name__ == "__main__":
