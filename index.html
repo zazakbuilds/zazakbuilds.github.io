@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eunchae13.me</title>
+<title>송은채 · 기계설계 포트폴리오</title>
 <meta name="description" content="송은채의 프로젝트 포트폴리오">
 <meta property="og:title" content="eunchae13.me">
 <meta property="og:site_name" content="eunchae13.me">
@@ -14,13 +14,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/*
-VOICE: 한 화면에 한 메시지. 결과 숫자가 먼저 말한다.
-IDEA: 토스식 스크롤 내러티브 — 대표작 6개가 한 장면씩 넘어간다.
-PICTURE: 장면마다 화면 절반을 채우는 실물/렌더 이미지(지금은 촬영 지시가 적힌 자리).
-COLOUR/TYPE: 흰 바탕, 먹색 #191f28, 회색 #f2f4f6, 포인트 블루 #3182f6. Pretendard 4단계.
-LAYOUT: 첫 화면 → 대표작 6장면 → 아카이브 → 수상·논문·교육 → 연락처.
-*/
+
 :root{--bg:#fff;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;--gray:#f2f4f6;--blue:#3182f6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -37,46 +31,62 @@ header.on{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow
 .menu a{padding:8px 12px;border-radius:10px}
 .menu a:hover{background:var(--gray);color:var(--ink)}
 
-/* 첫 화면 */
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:120px;padding-bottom:64px}
-.hero .eyebrow{font-size:17px;font-weight:700;color:var(--blue);margin-bottom:20px}
-.hero h1{margin:0;font-size:clamp(40px,7.2vw,88px);line-height:1.12;letter-spacing:-.045em;font-weight:800;text-wrap:balance}
-.hero h1 span{color:var(--mute)}
-.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:64px}
-.count div{background:var(--gray);border-radius:24px;padding:24px 26px}
-.count b{display:block;font-size:clamp(34px,4.6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-.count span{display:block;margin-top:10px;color:var(--sub);font-weight:600;font-size:15px}
-.scrollhint{margin-top:48px;color:var(--mute);font-size:14px;font-weight:600}
-
-/* 대표작 장면 */
-.scene{min-height:100svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding:96px 0;border-top:1px solid var(--line)}
-.scene:nth-of-type(even) .pic{order:-1}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.meta span{font-size:13.5px;font-weight:700;color:var(--sub);background:var(--gray);padding:6px 11px;border-radius:999px}
-.meta .n{background:var(--ink);color:#fff}
-.scene h2{margin:0 0 18px;font-size:clamp(28px,3.4vw,40px);line-height:1.25;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
-.stat{font-size:clamp(48px,7vw,92px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--blue);margin:8px 0 22px;font-variant-numeric:tabular-nums}
-.stat small{display:block;font-size:16px;letter-spacing:0;color:var(--mute);font-weight:600;margin-top:12px;white-space:normal}
-.aw{list-style:none;margin:6px 0 24px;padding:0;display:grid;gap:8px}
-.aw li{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.35;position:relative}
-.scene h2.nm{font-size:clamp(44px,7.4vw,104px);line-height:1.05;letter-spacing:-.055em;margin:0 0 18px;color:var(--ink);white-space:nowrap}
-.scene h2.nm a:hover{color:var(--blue)}
-.pic.link{cursor:pointer}.pic.link img{transition:transform .5s}.pic.link:hover img{transform:scale(1.03)}
-.sub{font-size:clamp(19px,1.9vw,23px);font-weight:700;letter-spacing:-.02em;color:var(--sub);margin-bottom:18px;line-height:1.4}
-.fact{display:inline-block;font-size:15px;font-weight:700;color:var(--ink);background:var(--gray);padding:8px 13px;border-radius:10px;margin-bottom:22px}
-.aw.win li{font-size:clamp(18px,1.9vw,22px);font-weight:800;color:var(--blue);letter-spacing:-.02em}
-.scene p{margin:0;color:var(--sub);font-size:18px;line-height:1.7}
-.role{margin-top:26px;display:grid;gap:10px}
-.role div{display:flex;gap:12px;font-size:16px}
-.role dt{color:var(--mute);font-weight:600;width:56px;flex:none}
-.role dd{margin:0;font-weight:600}
-.go{display:inline-flex;align-items:center;gap:6px;margin-top:30px;font-weight:700;font-size:16px;color:var(--blue);padding:12px 18px;border-radius:14px;background:#e8f3ff;min-height:44px}
-.go:hover{background:#d4e7ff}
-.pic{aspect-ratio:4/3.4;border-radius:32px;background:var(--gray);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:26px}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pic .need{position:relative;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;color:var(--sub);line-height:1.5;box-shadow:0 6px 24px rgba(0,27,55,.08)}
-.pic .need b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
-
+/* 소개 */
+.wrap{max-width:1180px;padding-inline:clamp(22px,5vw,60px)}
+.hero,.scene{display:grid;grid-template-columns: .88fr 1.12fr;align-items:center;gap:6%}
+.hero{padding-block:clamp(114px,17vh,168px) 64px}
+h1{font-size:clamp(56px,6vw,80px);letter-spacing:-.065em;line-height:1.12;margin:0 0 18px}
+.intro p{font-size:18px;letter-spacing:-.03em;color:var(--sub);margin:0}
+.intro strong{display:block;color:#246ed7;font-size:17px;margin-bottom:14px}
+.actions{display:flex;gap:10px;margin-top:32px}
+.actions a,.go{font-weight:700;font-size:16px;border-radius:14px;padding:13px 18px;background:var(--gray)}
+.actions a:first-child{background:#236fe0;color:white}
+.actions a:hover{filter:brightness(.94)}
+.show{position:relative;border-radius:28px;overflow:hidden;background:#273343;color:white}
+.show img,.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+.show>a{display:block;width:100%;aspect-ratio:1.24}
+.show>a:hover img,.pic:hover img{transform:scale(1.035)}
+.show span{position:absolute;inset:auto 0 0;padding:78px 24px 20px;background:linear-gradient(transparent,#09111dd9);font-weight:700}
+.switch{position:absolute;bottom:14px;right:16px;display:flex;gap:6px}
+.switch button{border:none;border-radius:50%;width:44px;height:44px;color:white;background:#ffffff30;backdrop-filter:blur(12px);font:26px/1 sans-serif;cursor:pointer}
+.switch button:hover{background:#ffffff55}
+.count{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0;border-radius:22px;background:#f7f9fc}
+.count a{text-align:center;color:var(--sub);font-size:15px;font-weight:600}
+.count a+a{border-left:1px solid var(--line)}
+.count b{display:block;color:var(--ink);font-size:30px;line-height:1.3}
+.count a:hover b,.scene h2:hover{color:var(--blue)}
+/* 프로젝트 */
+#work{margin-top:70px}
+.scene{padding:100px 0}
+.scene+.scene{border-top:1px solid var(--line)}
+.scene:nth-child(odd){grid-template-columns:1.12fr .88fr}
+.scene:nth-child(odd) .pic{order:-1}
+.scene h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.045em;line-height:1.26;margin:12px 0 20px;text-wrap:balance}
+.meta,.go{color:#216bd2;font-weight:700}
+.meta small{color:var(--sub);margin-left:12px}
+.scene p{color:var(--sub);font-size:18px;letter-spacing:-.02em}
+.go{display:inline-block;background:#edf5ff;margin-top:24px}
+.go:hover{background:#dfedff}
+.pic{width:100%;aspect-ratio:1.15;overflow:hidden;border-radius:26px;background:var(--gray)}
+.results{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}
+.results span{font-size:14px;color:var(--sub)}
+.results b{display:block;font-size:26px;color:var(--ink);letter-spacing:-.03em}
+.note{font-size:15px;color:var(--sub);font-weight:600}
+@media(max-width:900px){
+.hero,.scene:nth-child(odd){grid-template-columns:1fr;gap:30px}
+.hero{padding-block:105px 28px}
+.show>a,.pic{aspect-ratio:1.55}
+#work{margin-top:20px}
+}
+@media(max-width:600px){
+.count{padding:18px 0;row-gap:18px}
+.count a:nth-child(3){border:0}
+.count b{font-size:24px}
+.show span{font-size:15px;padding:70px 16px 20px}
+.switch{right:10px;bottom:10px}
+.intro p{font-size:16px}
+.results{gap:14px}
+}
 /* 공통 섹션 */
 .block{padding-top:120px}
 .block h2{margin:0 0 10px;font-size:clamp(32px,4.4vw,52px);letter-spacing:-.04em;line-height:1.15;font-weight:800}
@@ -118,8 +128,8 @@ footer h2{margin:0 0 24px;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.035e
 .links a:hover{color:var(--blue)}
 footer small{display:block;margin-top:40px;color:var(--mute);font-size:14px}
 
-.rv{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){.rv{opacity:1;transform:translateY(14px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 @media(max-width:900px){
@@ -143,17 +153,25 @@ footer small{display:block;margin-top:40px;color:var(--mute);font-size:14px}
   <div class="wrap nav">
     <a class="logo" href="#top">eunchae13<i>.</i>me</a>
     <nav class="menu">
-      <a class="keep" href="#work">Work</a><a href="#archive">Archive</a><a href="#awards">Awards</a><a href="#training">Training</a><a class="keep" href="#contact">Contact</a>
+      <a class="keep" href="#work">프로젝트</a><a href="#archive">아카이브</a><a href="#awards">수상·논문</a><a href="#training">교육</a><a class="keep" href="#contact">연락처</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="wrap hero">
-    <h1 class="rv">송은채</h1>
-    <div class="count rv" id="count"></div>
-    <div class="scrollhint rv">↓ 스크롤해서 보기</div>
+    <div class="intro">
+      <strong>기계설계 · 로보틱스</strong>
+      <h1>송은채</h1>
+      <p>홍익대학교 기계·시스템디자인공학과</p>
+      <div class="actions"><a href="#work">프로젝트 보기 ↓</a><a href="#papers">논문 보기</a></div>
+    </div>
+    <div class="show">
+      <a id="cover" href="work/lighton-steering/"><img fetchpriority="high" src="img/lighton.jpg" alt="서킷 위 라이트온 팀과 포뮬러 차량 두 대"><span aria-live="polite">LightOn</span></a>
+      <div class="switch"><button aria-label="이전 사진">‹</button><button aria-label="다음 사진">›</button></div>
+    </div>
   </section>
+  <div class="wrap"><div class="count" id="count"></div></div>
 
   <div class="wrap" id="work"></div>
 
@@ -188,7 +206,7 @@ footer small{display:block;margin-top:40px;color:var(--mute);font-size:14px}
 
 <footer id="contact">
   <div class="wrap">
-    <h2>같이 만들 일이 있다면</h2>
+    <h2>연락처</h2>
     <div class="links">
       <a href="https://github.com/zazakbuilds" target="_blank" rel="noopener">GitHub ↗</a>
       <a href="https://www.instagram.com/zazak.builds/" target="_blank" rel="noopener">Instagram ↗</a>
@@ -201,41 +219,72 @@ footer small{display:block;margin-top:40px;color:var(--mute);font-size:14px}
 <script>
 {
 const FEATURED = [
-  { no:"01", slug:"lighton-steering", name:"LightOn", tags:["2024–26","프레임 · 서스펜션 · 조향","라이트온"],
-    title:"전기 포뮬러 프레임·서스펜션·조향 설계",
-    desc:"학생 포뮬러팀 라이트온에서 LEF-25와 LEF-26의 프레임, 서스펜션, 조향 설계를 맡았어요.",
-    role:["프레임 · 서스펜션 · 조향 설계, 가공 발주 총괄","Siemens NX · NX Nastran · MATLAB"], need:"",
-    img:"img/lighton.jpg", alt:"라이트온 팀원들이 젖은 서킷 위 포뮬러 두 대 앞에서 찍은 단체사진", pos:"50% 60%" },
-  { no:"02", slug:"reboot", name:"Reboot", tags:["2026","기구 · PCB","의료기기"],
-    title:"파킨슨 환자용 스마트 지팡이",
-    awards:["홍익대 창의적 종합설계경진대회 2위 (창의상)","고려대 주관 컨소시엄 예선 우수상","공학페스티벌 특별상 (한국이공학진흥원장상)"],
-    desc:"사용자별 IMU 데이터를 받는 의료용 지팡이예요. 키에 맞춰 늘어나는 길이 조절 기구와 반으로 열리는 손잡이를 설계하고, 센서 보드 PCB 아트웍을 맡았어요.",
-    role:["길이 조절 기구 · 분할형 손잡이 · 센서 보드 PCB","Fusion 360 · KiCad"], need:"지팡이 전체 실물 사진 (사람 없이, 흰 배경)",
-    img:"img/reboot.jpg", alt:"사용자 발 옆에 놓인 Reboot 스마트 지팡이, 내부 회로와 LED가 보이는 손잡이", pos:"35% 50%" },
-  { no:"03", slug:"atom", name:"ATOM", tags:["2025–26","임원진","메이커 동아리"],
-    title:"메이커 동아리 운영과 팀 프로젝트",
-    cap:"2025 관리부장 · 2026 기술부장",
-    list:["하모닉 드라이브 6축 로봇팔 (35:1 · 24:1 감속기 자체 설계, 진행 중)","ALP 17자유도 강아지형 로봇 (KRoC 2027 RED Show 출품)","4족 보행 로봇개 (실리콘 발바닥 주조로 보행 안정화)","SLAM Bot (ROS 2 · Cartographer · Nav2)","LeRobot 로봇팔 + 모방학습","CoreXY 3D 프린터 (RP2040 메인보드 자체 제작)"],
-    desc:"방학마다 팀 프로젝트를 기획하고 직접 만들었어요. 운영진으로 동아리 활동을 꾸리면서 로봇·자율주행 프로젝트를 이어 왔어요.",
-    role:["동아리 운영 · 프로젝트 기획과 제작","SolidWorks · Fusion 360 · ROS 2"], need:"동아리 프로젝트 결과물 모음 사진 (사람 없이)",
-    img:"img/atom.jpg", alt:"강의실을 가득 채운 ATOM 동아리원들이 노트북으로 세션을 듣는 모습", pos:"50% 50%" },
-  { no:"04", slug:"wafer", name:"Pre-Aligner", tags:["2026.1학기","캡스톤","반도체 장비"],
-    title:"웨이퍼 이송 암에 통합한 프리얼라이너 POC",
-    desc:"별도 프리얼라이너 장비 없이 이송 암 안에서 웨이퍼를 정렬하는 5인 팀 캡스톤이에요. 5축 스테퍼 모션 시스템의 기구를 설계·제작했어요.",
-    role:["기구설계 · 프로토타이핑","ATmega128A · 레이저/포토다이오드"], need:"",
-    img:"img/wafer.jpg", alt:"작업대 위 흰색 3D 프린팅 웨이퍼 이송 암과 척, 레이저 센서에서 붉은 빛이 나오는 프리얼라이너 POC", pos:"50% 30%" },
-  { no:"05", slug:"pawtouch", name:"PawTouch", tags:["2025–26","하드웨어","HCI 논문"],
-    title:"페달 입력 기반 전기차 운전자 햅틱 피드백",
-    stat:"HCII 2026", cap:"HCI International 2026 Posters (Springer) 게재",
-    desc:"페달 입력으로 급가속·급제동을 실시간 감지하고, 운전자 허벅지에 얹은 실리콘 발바닥이 부드럽게 쥐어 알려 주는 전기차용 햅틱 인터페이스예요. 햅틱 장치를 실물로 만들고 컨셉을 구조와 동작으로 구체화했어요.",
-    role:["햅틱 피드백 하드웨어 제작 · 아이디어 디벨롭","5인 공동연구"], need:"",
-    img:"img/pawtouch-thumb.jpg", alt:"운전석 참가자의 허벅지 위에 붉게 빛나는 로봇 손이 놓인 실험 장면", pos:"50% 50%" },
-  { no:"06", slug:"carla-6dof", name:"CARLA × 6DOF", tags:["2026.04–07","UROP","시뮬레이터"],
-    title:"SOTIF 오류 상황 탑승자 설명 HMI 테스트베드",
-    stat:"60s · 120s", cap:"60s · 120s 시점 수막현상 이벤트 트리거",
-    desc:"자율주행 탑승 중 답답함과 불안을 재현하는 피험자 실험 시스템이에요. CARLA 시나리오를 만들고, 매 tick 차량 데이터를 6DOF 플랫폼과 웹 HD맵으로 동시에 보내요.",
-    role:["CARLA 시나리오 · UDP/WebSocket 실시간 연동","Python"], need:"",
-    img:"img/carla.jpg", alt:"6-DOF 시뮬레이터 안 운전석과 터치스크린, 전면 스크린의 CARLA 주행 장면", pos:"50% 50%" }
+  {
+    "slug": "lighton-steering",
+    "name": "LightOn",
+    "year": "2024–26",
+    "img": "img/lighton.jpg",
+    "alt": "라이트온 팀원들이 젖은 서킷 위 포뮬러 두 대 앞에서 찍은 단체사진",
+    "pos": "50% 60%",
+    "title": "전기 포뮬러 설계 및 제작",
+    "desc": "LEF-25와 LEF-26의 프레임, 서스펜션, 조향 시스템을 설계하고 가공 발주를 총괄했습니다.",
+    "note": "LEF-26 벨크랭크의 소재를 S45C에서 Al7075-T6로 변경했습니다."
+  },
+  {
+    "slug": "reboot",
+    "name": "Reboot",
+    "year": "2026",
+    "img": "img/reboot.jpg",
+    "alt": "사용자 발 옆에 놓인 Reboot 스마트 지팡이, 내부 회로와 LED가 보이는 손잡이",
+    "pos": "35% 50%",
+    "title": "파킨슨병 환자를 위한 스마트 지팡이",
+    "desc": "사용자 키에 맞춰 길이를 조절하는 기구와 분할형 손잡이를 설계했습니다. 보행 데이터를 수집하는 IMU 센서 보드의 PCB 배선도 맡았습니다.",
+    "note": "홍익대 창의적 종합설계경진대회 2위 외 2건 수상"
+  },
+  {
+    "slug": "atom",
+    "name": "ATOM",
+    "year": "2025–26",
+    "img": "img/atom.jpg",
+    "alt": "강의실을 가득 채운 ATOM 동아리원들이 노트북으로 세션을 듣는 모습",
+    "pos": "50% 50%",
+    "title": "하모닉 드라이브 기반 6축 로봇팔",
+    "desc": "ATOM에서 35:1과 24:1 감속기를 직접 설계해 6축 로봇팔을 제작하고 있습니다. 이외에도 17자유도 로봇개 ALP와 자율주행 로봇을 팀 프로젝트로 진행했습니다.",
+    "note": "ATOM 관리부장(2025) · 기술부장(2026)"
+  },
+  {
+    "slug": "wafer",
+    "name": "Pre-Aligner",
+    "year": "2026.1학기",
+    "img": "img/wafer.jpg",
+    "alt": "작업대 위 흰색 3D 프린팅 웨이퍼 이송 암과 척, 레이저 센서에서 붉은 빛이 나오는 프리얼라이너 POC",
+    "pos": "50% 30%",
+    "title": "웨이퍼 이송 암 일체형 프리얼라이너",
+    "desc": "이송 암에서 웨이퍼를 정렬하기 위해 5축 스테퍼 모션 시스템의 기구를 설계하고 시제품을 제작했습니다.",
+    "note": "5인 캡스톤 프로젝트 · 개념 검증"
+  },
+  {
+    "slug": "pawtouch",
+    "name": "PawTouch",
+    "year": "2025–26",
+    "img": "img/pawtouch-thumb.jpg",
+    "alt": "운전석 참가자의 허벅지 위에 붉게 빛나는 로봇 손이 놓인 실험 장면",
+    "pos": "50% 50%",
+    "title": "전기차 운전자용 햅틱 피드백 장치",
+    "desc": "급가속이나 급제동을 감지하면 운전자의 허벅지를 가볍게 쥐는 실리콘 햅틱 장치를 제작했습니다.",
+    "note": "HCI International 2026 Posters 게재"
+  },
+  {
+    "slug": "carla-6dof",
+    "name": "CARLA × 6DOF",
+    "year": "2026.04–07",
+    "img": "img/carla.jpg",
+    "alt": "6-DOF 시뮬레이터 안 운전석과 터치스크린, 전면 스크린의 CARLA 주행 장면",
+    "pos": "50% 50%",
+    "title": "자율주행 탑승자 실험용 시뮬레이터",
+    "desc": "CARLA에서 수막현상 시나리오를 구현하고 차량 데이터를 6축 모션 플랫폼과 웹 지도에 실시간으로 전송했습니다.",
+    "note": "AutomotiveUI 2026 Adjunct 게재"
+  }
 ];
 const PROJECTS = [
   ["2026.09","Earth Rover Challenge: 원격 자율주행","카메라와 GPS만으로 Urban 트랙 5개 미션 중 2개를 완전 자율주행으로 완주","Robotics","work/earth-rover/"],
@@ -305,24 +354,33 @@ const KMOOC = [
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+const cover=document.getElementById("cover");
+let current=0;
+document.querySelectorAll(".switch button").forEach((btn,i)=>btn.onclick=()=>{
+  current=(current+(i?1:-1)+FEATURED.length)%FEATURED.length;
+  const p=FEATURED[current];
+  cover.href="work/"+p.slug+"/";
+  const img=cover.querySelector("img");
+  img.src=p.img;img.alt=p.alt;img.style.objectPosition=p.pos;
+  cover.querySelector("span").textContent=p.name;
+});
 document.getElementById("work").innerHTML=FEATURED.map(p=>`
   <section class="scene">
-    <div class="txt rv">
-      <div class="meta"><span class="n">${p.no}</span>${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-      <h2 class="nm"><a href="work/${p.slug}/">${esc(p.name)}</a></h2>
-      <div class="sub">${esc(p.title)}</div>
-      ${p.cap?`<div class="fact">${esc(p.cap)}</div>`:""}${(p.awards||p.list)?`<ul class="aw${p.awards?" win":""}">${(p.awards||p.list).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    <div class="rv">
+      <div class="meta">${esc(p.name)}<small>${esc(p.year)}</small></div>
+      <h2><a href="work/${p.slug}/">${esc(p.title)}</a></h2>
       <p>${esc(p.desc)}</p>
-      <dl class="role"><div><dt>맡은 일</dt><dd>${esc(p.role[0])}</dd></div><div><dt>도구</dt><dd>${esc(p.role[1])}</dd></div></dl>
-      <a class="go" href="work/${p.slug}/">자세히 보기 →</a>
+      <div class="note">${esc(p.note)}</div>
+      ${p.slug==="lighton-steering"?'<div class="results"><span><b>64%</b>벨크랭크 경량화</span><span><b>23.9%</b>가공비 절감</span><span><b>3위</b>2025 스키드패드</span></div>':""}
+      <a class="go" href="work/${p.slug}/">${p.slug==="atom"?"ATOM 프로젝트 보기":"자세히 보기"} →</a>
     </div>
-    <a class="pic rv link" href="work/${p.slug}/" aria-label="${esc(p.name)} 자세히 보기">${p.img?`<img src="${p.img}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="object-position:${p.pos||"50% 50%"}">`:`<div class="need"><b>들어갈 이미지</b>${esc(p.need)}</div>`}</a>
+    <a class="pic rv" href="work/${p.slug}/" aria-label="${esc(p.name)} 자세히 보기"><img src="${p.img}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="object-position:${p.pos}"></a>
   </section>`).join("");
 
 const wins=AWARDS.filter(a=>a[4]===1).length;
 document.getElementById("count").innerHTML=[
   [FEATURED.length+PROJECTS.length,"프로젝트"],[AWARDS.length,"대회 출전"],[wins,"수상"],[PAPERS.length,"논문"]
-].map(([n,l])=>`<div><b data-n="${n}">0</b><span>${l}</span></div>`).join("");
+].map(([n,l],i)=>`<a href="#${["work","awards","awards","papers"][i]}"><b>${n}</b><span>${l}</span></a>`).join("");
 
 const cats=["전체",...new Set(PROJECTS.map(p=>p[3]))];let active="전체";
 const fl=document.getElementById("filters");
@@ -345,14 +403,9 @@ document.getElementById("trainRows").innerHTML=TRAINING.map(r=>tr(r)).join("")+
   `<details class="km"><summary>K-MOOC ${kn}과목 이수 <span>펼쳐 보기</span></summary>`+
   KMOOC.map(g=>`<div class="kg">${esc(g[0])}</div>`+g[1].map(r=>tr(r)).join("")).join("")+`</details>`;
 
-const fitNames=()=>document.querySelectorAll(".scene h2.nm").forEach(h=>{h.style.fontSize="";const w=h.parentElement.clientWidth;if(h.scrollWidth>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/h.scrollWidth*.98)+"px"});
-fitNames();(document.fonts?.ready||Promise.resolve()).then(fitNames);let fitT;addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(fitNames,100)});
-
 const hd=document.getElementById("hd");
 const onScroll=()=>hd.classList.toggle("on",scrollY>20);addEventListener("scroll",onScroll,{passive:true});onScroll();
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const countUp=el=>{const n=+el.dataset.n;if(reduce){el.textContent=n;return}let t0;const f=t=>{t0??=t;const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll("[data-n]").forEach(countUp);io.unobserve(e.target)}}),{threshold:.15});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:0});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 }
 </script>
