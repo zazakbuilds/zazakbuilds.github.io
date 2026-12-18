@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NURIHONG — 홍익대학교 로켓팀 누리홍</title>
+<meta name="description" content="홍익대학교 로켓팀 누리홍의 3D 콘셉트 로켓을 돌려 보고 구조, 전장, 추진 파트를 만나보세요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#050912;font-family:Pretendard,Arial,sans-serif}button,a{color:inherit;font:inherit;text-decoration:none}button{cursor:pointer;border:0;background:none;padding:0}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ff9367;outline-offset:4px}
+main{min-height:max(720px,100svh);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 54% 74% at 79% 62%,#2364ce 0%,#113476 35%,transparent 85%),linear-gradient(135deg,#050912 12%,#08152e 68%,#071128)}
+#sky,.shade{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}.shade{background:linear-gradient(0deg,#040917de,transparent 26%);z-index:-1}
+header,footer{display:flex;align-items:center;justify-content:space-between;position:absolute;left:6%;right:6%;z-index:3}header{top:0;height:92px;border-bottom:1px solid #ffffff2e}.brand{display:flex;align-items:center;gap:11px;font:italic 900 21px Arial;letter-spacing:-1px}.brand svg{width:40px}nav{display:flex;gap:32px;font-size:15px;font-weight:600}nav button:hover,nav a:hover{color:#9dc7ff}
+article{position:absolute;left:7%;top:48%;transform:translateY(-50%);width:45%;pointer-events:none}article button{pointer-events:auto}
+small,footer,.label{font:12px 'Courier New',monospace;letter-spacing:.12em;color:#c7dafb}small{display:flex;align-items:center;gap:12px;font-weight:bold}small:before{content:'';width:30px;height:2px;background:#ff6634}
+h1{font:900 8.55vw/.96 Arial,sans-serif;letter-spacing:-.075em;margin:22px 0 20px -0.05em}h2{font-size:clamp(21px,2vw,36px);letter-spacing:-.04em;margin:0}p{color:#c6d4ed;font-size:17px;line-height:1.7;word-break:keep-all;margin:13px 0 28px;max-width:420px}
+.action{display:inline-flex;align-items:center;gap:26px;border-radius:40px;background:#ff602e;padding:16px 24px;font-weight:700}.action:hover{background:#ff784e}.action span{font-size:21px;line-height:1}
+#view{position:absolute;inset:92px 0 104px 47%;display:grid;place-items:center;touch-action:none;cursor:grab}#view:active{cursor:grabbing}#view canvas{position:absolute;width:100%;height:100%;inset:0}
+.orbit{position:absolute;width:88%;aspect-ratio:1;border:1px solid #b4d7ff35;border-radius:50%;pointer-events:none;max-width:64vh}.orbit:after,.orbit:before{position:absolute;content:'';inset:10%;border:1px dashed #d4e8ff26;border-radius:50%}.orbit:before{inset:-7%;border:1px solid #b4d7ff14}
+#tools{position:absolute;right:5%;top:50%;transform:translateY(-50%);display:grid;gap:7px;z-index:2}#tools button{width:42px;height:42px;font-size:22px;border-radius:50%;border:1px solid #ffffff45;background:#04143666}#tools button:hover{background:#ffffff30}
+footer{bottom:0;min-height:104px;border-top:1px solid #ffffff30;gap:15px}.tabs{display:flex;gap:7px}.tabs button{border-radius:30px;font:600 15px Pretendard,sans-serif;padding:12px 20px;color:#bed0ee}.tabs button[aria-pressed=true]{background:white;color:#081531}.tabs button:hover{box-shadow:inset 0 0 0 1px white}.hint{font:14px Pretendard,sans-serif;letter-spacing:0}.label{position:absolute;bottom:124px;right:6%;pointer-events:none;font-size:11px}
+dialog{background:#0d1b34;color:white;border:1px solid #ffffff40;width:min(440px,90%);padding:32px;border-radius:20px}dialog::backdrop{background:#020712bb}dialog button{float:right;font-size:24px}dialog h2{margin:25px 0 10px}
+@media(max-width:800px){main{min-height:max(750px,100svh);display:flex;flex-direction:column}header{height:68px}.brand{font-size:17px;gap:6px}.brand svg{width:32px}nav{font-size:14px;gap:18px}article{position:relative;left:auto;top:auto;transform:none;width:auto;margin:102px 6% 0}small{font-size:10px}h1{font-size:16.2vw;margin:12px 0}h2{font-size:20px}p{margin:8px 0 0;font-size:15px;line-height:1.5;min-height:45px}.action{display:none}#view{position:relative;inset:auto;flex:1;min-height:320px;margin:0 0 128px}.orbit{max-width:min(36vh,72vw)}#tools{right:4%}#tools button{width:38px;height:38px}footer{height:102px;flex-direction:column;justify-content:center;gap:10px}.tabs button{padding:10px 16px}.hint{font-size:12px}.label{bottom:115px;font-size:9px}main{background:radial-gradient(ellipse 85% 48% at 65% 68%,#2055ac,#0b2454 52%,#050c1c 100%)}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="sky" aria-hidden="true"></canvas><div class="shade"></div>
+<header><a class="brand" href="./" aria-label="누리홍 홈"><svg viewBox="0 0 44 40" aria-hidden="true"><path fill="white" d="M1 36 19 5H28L10 36ZM16 36 34 5H43L25 36Z"/><path fill="#ff612c" d="M5 25 41 14 15 27Z"/></svg>NURIHONG</a><nav><button id="about">팀 소개</button><a href="/#contact">송은채 연락처 ↗</a></nav></header>
+<div id="view"><div class="orbit"></div><div id="loading" role="status">3D 로켓을 불러오는 중…</div>
+<div id="tools"><button aria-label="확대" title="확대" id="plus">+</button><button aria-label="축소" title="축소" id="minus">−</button><button aria-label="처음 시점" title="처음 시점" id="reset">↺</button></div></div>
+<article aria-live="polite"><small id="tag">HONGIK UNIVERSITY ROCKET TEAM</small><h1>NURIHONG</h1><h2 id="heading">홍익대학교 로켓팀 누리홍</h2><p id="copy">로켓을 직접 설계하고 만듭니다.<br>기체를 돌려 보며 세 파트가 맡은 일을 살펴보세요.</p><button class="action" id="next">기체 살펴보기 <span>→</span></button></article>
+<div class="label">01 / CONCEPT MODEL</div>
+<footer><div class="tabs" aria-label="파트 선택"><button aria-pressed="true">전체</button><button aria-pressed="false">구조</button><button aria-pressed="false">전장</button><button aria-pressed="false">추진</button></div><div class="hint">드래그로 회전　·　스크롤 또는 핀치로 확대</div></footer>
+</main>
+<dialog id="intro"><button aria-label="닫기" onclick="this.parentNode.close()">×</button><small>ABOUT NURIHONG</small><h2>홍익대학교 로켓팀 누리홍</h2><p>구조 파트가 기체를 만들고, 전장 파트가 비행을 기록하고, 추진 파트가 추력을 연구합니다. 세 파트가 함께 부품의 배치와 연결 방식을 정하고 하나의 기체로 조립합니다.</p><p>화면의 로켓은 각 파트의 역할을 보여 주기 위한 3D 콘셉트 모델입니다.</p></dialog>
+<script>
+const $=id=>document.getElementById(id);
+$('about').onclick=()=>$('intro').showModal();
+function stars(){let c=$('sky'),g=c.getContext('2d');c.width=c.clientWidth;c.height=c.clientHeight;for(let i=0;i<c.width*.55;i++){g.fillStyle='rgba(220,235,255,'+Math.random()*.68+')';g.beginPath();g.arc(Math.random()*c.width,Math.random()*c.height,Math.random()**3*1.1+.2,0,7);g.fill()}}
+stars();window.addEventListener('resize',stars);
+let selected=0,choose=()=>{};
+const tabs=[...document.querySelectorAll('.tabs button')],info=[[$('tag').textContent,$('heading').textContent,$('copy').innerHTML],['01 / STRUCTURES','구조 · 기체의 뼈대','동체와 날개를 설계하고 제작합니다. 내부 부품을 단단히 고정하면서도 조립과 점검이 쉽도록 배치합니다.'],['02 / AVIONICS','전장 · 비행 기록','센서와 전자회로를 기체 안에 배치합니다. 고도와 가속도 데이터를 기록해 비행 과정을 분석합니다.'],['03 / PROPULSION','추진 · 로켓을 띄우는 힘','로켓이 내는 추력이 시간에 따라 어떻게 달라지는지 살펴보고, 시험 데이터를 바탕으로 추진 성능을 평가합니다.']];
+function select(i){selected=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));['tag','heading','copy'].forEach((k,j)=>$(k).innerHTML=info[i][j]);$('next').firstChild.textContent=['기체 살펴보기 ','전장 살펴보기 ','추진 살펴보기 ','전체 보기 '][i];choose(i)}
+tabs.forEach((b,i)=>b.onclick=()=>select(i));$('next').onclick=()=>select((selected+1)%4);
+</script>
+<script type="module">
+try{
+const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.0/build/three.module.js'));
+const v=$('view'),r=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,120),root=new T.Group(),ship=new T.Group();
+r.setPixelRatio(Math.min(devicePixelRatio,2));v.prepend(r.domElement);const canvas=r.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','3D 로켓. 방향키로 회전, 더하기와 빼기로 확대 및 축소, 0으로 초기화');
+scene.add(root);root.add(ship);cam.position.z=19;
+function light(color,n,x,y,z){let l=new T.DirectionalLight(color,n);l.position.set(x,y,z);scene.add(l)}
+scene.add(new T.HemisphereLight(0xd9eaff,0x56688d,1.45));light(0xfff7ec,3,-4,5,3);light(0x88bcff,4,3,1,-3);light(0xffffff,1,1,-2,4);
+const mat=(color,metalness=.16,roughness=.32)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide}),white=mat(0xf1f4fb),black=mat(0x101727),orange=mat(0xff4a0b,.08),silver=mat(0x9da7b7,.63),dark=mat(0x293244,.6),blue=mat(0x154b9a),gold=mat(0xf6af42,.5);
+function mesh(geo,m,y,x=0,z=0){let a=new T.Mesh(geo,m);a.position.set(x,y,z);ship.add(a);return a}
+function tube(top,base,h,y,m,open=false){return mesh(new T.CylinderGeometry(top,base,h,80,1,open),m,y)}
+function ring(y,h,m,rad=.445){return tube(rad,rad,h,y,m)}
+const profile=[];for(let j=0;j<=48;j++){let t=j/48;profile.push(new T.Vector2(.44*(1-t*t),2.72+1.84*t))}
+mesh(new T.LatheGeometry(profile,80),black,0);
+ring(2.66,.12,silver);ring(2.48,.24,orange);ring(2.325,.07,black);
+const cover=ring(1.59,1.4,white,.44);
+ring(.855,.07,silver);ring(.75,.14,black);ring(-1.08,3.52,white,.44);ring(-2.88,.08,black);ring(-3.36,.88,orange,.44);ring(-3.86,.12,silver);tube(.39,.31,.22,-4.03,dark);tube(.23,.34,.34,-4.31,silver,true);ring(-4.475,.035,black,.32);
+for(const y of [2.22,.96,.56,-2.71,-3.71])for(let j=0;j<12;j++){let a=j*Math.PI/6;mesh(new T.SphereGeometry(.019,8,6),dark,y,.44*Math.sin(a),.44*Math.cos(a))}
+for(let j=0;j<4;j++){let s=new T.Shape();s.moveTo(.41,-2.31);s.lineTo(1.13,-3.55);s.lineTo(1.13,-4.06);s.lineTo(.41,-3.79);s.closePath();let fin=mesh(new T.ExtrudeGeometry(s,{depth:.042,bevelThickness:.015,bevelSize:.014,bevelSegments:3}),j%2?orange:black,0);fin.rotation.y=j*Math.PI/2+.28}
+const decal=document.createElement('canvas');decal.width=1024;decal.height=256;const g=decal.getContext('2d');g.fillStyle='#101a30';g.font='900 153px Arial';g.textAlign='center';g.fillText('NURIHONG',512,179,997);let tex=new T.CanvasTexture(decal);tex.colorSpace=T.SRGBColorSpace;tex.center.set(.5,.5);tex.rotation=-Math.PI/2;tex.anisotropy=4;
+for(let a of [0,Math.PI])mesh(new T.CylinderGeometry(.443,.443,2.45,44,1,true,a-.69,1.38),new T.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false}),-.92);
+ring(-2.39,.09,orange);ring(-2.52,.04,black);
+function box(x,y,z,w,h,d,m){return mesh(new T.BoxGeometry(w,h,d),m,y,x,z)}
+box(0,1.58,0,.58,1.29,.08,blue);
+for(let x of [-.33,.33])mesh(new T.CylinderGeometry(.032,.032,1.4,12),silver,1.59,x);
+for(let j=0;j<3;j++){box(0,1.2+j*.35,.075,.27,.22,.08,black);for(let k=0;k<5;k++)for(let x of [-.19,.19])box(x,1.12+j*.35+k*.04,.06,.1,.018,.025,gold)}
+let pitch=.16,yaw=-.28,roll=-.65,zoom=1,focus=0,scale=1,target=0,tilt=roll,auto=true,last=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+choose=i=>{cover.visible=i!==2;target=[0,0,1.58,-3.26][i];tilt=[-.65,-.4,-.15,-.5][i];zoom=[1,1,3.2,2.5][i];pitch=i===3?.42:.13;yaw=i===2?0:-.28;auto=i===0;white.emissive.setHex(i===1?0x223766:0);orange.emissive.setHex(i===3?0x8c2100:0)};
+choose(selected);
+function fit(){let w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();root.scale.setScalar(Math.min(1.1,cam.aspect*1.37))}
+new ResizeObserver(fit).observe(v);fit();
+function magnify(f){zoom=Math.max(.6,Math.min(5,zoom*f))}
+$('plus').onclick=()=>magnify(1.25);$('minus').onclick=()=>magnify(.8);$('reset').onclick=()=>select(0);
+let pts=new Map();function distance(){let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);auto=false};
+canvas.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?distance():0;pts.set(e.pointerId,e);if(d)magnify(distance()/d);else{yaw+=(e.x-p.x)*.015;pitch+=(e.y-p.y)*.012}};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pts.delete(e.pointerId);
+canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))},{passive:false});
+canvas.onkeydown=e=>{let k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(k))return;e.preventDefault();auto=false;if(k==='0')select(0);else if(k.startsWith('Arrow')){pitch+=k==='ArrowUp'?-.15:k==='ArrowDown'?.15:0;yaw+=k==='ArrowLeft'?-.2:k==='ArrowRight'?.2:0}else magnify(k==='-'?.8:1.25)};
+function draw(t){let dt=Math.min(.05,(t-last)/1000);last=t;let a=reduced?1:1-Math.exp(-dt*10);if(auto&&!reduced)yaw+=dt*.13;focus+=(target-focus)*a;roll+=(tilt-roll)*a;scale+=(zoom-scale)*a;ship.position.y=-focus;root.rotation.set(pitch,yaw,roll,'ZXY');cam.zoom=scale;cam.updateProjectionMatrix();r.render(scene,cam);requestAnimationFrame(draw)}
+draw(0);$('loading').remove();
+}catch(e){$('loading').textContent='3D 모델을 열 수 없어요. WebGL과 인터넷 연결을 확인해 주세요.';$('loading').style.cssText='max-width:230px;text-align:center;z-index:2';$('tools').hidden=true;$('tools').style.display='none';console.error(e)}
+</script>
+</body></html>
