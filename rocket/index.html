@@ -35,6 +35,7 @@ dialog{background:white;color:#191f28;border:0;padding:32px}dialog::backdrop{bac
 #land{position:absolute;bottom:0;height:6%;width:100%;background:#c8ecd6;border-radius:55% 55% 0 0;display:none}
 .flying #flight{display:flex}.flying #tools{display:none}.flying #land{display:block}.flying #view{background:linear-gradient(#d6ebff,#f7fbff);overflow:hidden;border-radius:32px;inset:112px 6% 124px 55%;touch-action:auto}.flying #view canvas{cursor:default}.flying .tabs{opacity:.6}
 @media(max-width:800px){h1{font-size:14vw;margin:10px 0}.brand{font-size:16px}nav{font-size:13px;gap:12px}article{margin-top:86px}small{font-size:12px}.action{display:inline-flex;margin-top:12px;padding:12px 17px;font-size:14px;border-radius:12px}.flying #view{inset:auto;margin:12px 5% 115px;border-radius:22px}#flight{gap:14px;top:12px;font-size:12px}#flight b{font-size:16px}.hint{font-size:12px}#view{margin-bottom:110px;min-height:305px}.tabs button{padding:9px 15px}}
+@media(max-width:800px){.tabs button{padding:10px 11px;font-size:14px}.tabs{white-space:nowrap}}@media(max-width:360px){.tabs button{padding:9px 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -45,23 +46,24 @@ dialog{background:white;color:#191f28;border:0;padding:32px}dialog::backdrop{bac
 <div id="tools"><button aria-label="확대" title="확대" id="plus">+</button><button aria-label="축소" title="축소" id="minus">−</button><button aria-label="처음 시점" title="처음 시점" id="reset">↺</button></div></div>
 <article aria-live="polite"><small id="tag">HONGIK UNIVERSITY ROCKET TEAM</small><h1>NURIHONG</h1><h2 id="heading">홍익대학교 로켓팀 누리홍</h2><p id="copy">로켓을 돌려 보고, 가상 발사로<br>이륙부터 착륙까지 경험해 보세요.</p><button class="action" id="next">발사 시뮬레이션 <span>↑</span></button></article>
 <div class="label">01 / CONCEPT MODEL</div>
-<footer><div class="tabs" aria-label="파트 선택"><button aria-pressed="true">전체</button><button aria-pressed="false">구조</button><button aria-pressed="false">전장</button><button aria-pressed="false">추진</button></div><div class="hint">드래그로 회전　·　스크롤 또는 핀치로 확대</div></footer>
+<footer><div class="tabs" aria-label="파트 선택"><button aria-pressed="true">전체</button><button aria-pressed="false">구조</button><button aria-pressed="false">전장</button><button aria-pressed="false">추진</button><button aria-pressed="false">발사 콘솔</button></div><div class="hint">드래그로 회전　·　스크롤 또는 핀치로 확대</div></footer>
 </main>
-<dialog id="intro"><button aria-label="닫기" onclick="this.parentNode.close()">×</button><small>ABOUT NURIHONG</small><h2>홍익대학교 로켓팀 누리홍</h2><p>구조 파트가 기체를 만들고, 전장 파트가 비행을 기록하고, 추진 파트가 추력을 연구합니다. 세 파트가 함께 부품의 배치와 연결 방식을 정하고 하나의 기체로 조립합니다.</p><p>기체의 외형과 전장 위치는 설계 파일을 바탕으로 단순화했어요. 색상과 비행 수치는 체험용이에요.</p></dialog>
+<dialog id="intro"><button aria-label="닫기" onclick="this.parentNode.close()">×</button><small>ABOUT NURIHONG</small><h2>홍익대학교 로켓팀 누리홍</h2><p>구조 파트가 기체를 만들고, 전장 파트가 비행을 기록하고, 추진 파트가 추력을 연구합니다. 세 파트가 함께 부품의 배치와 연결 방식을 정하고 하나의 기체로 조립합니다.</p><p>기체의 외형과 전장 위치는 설계 파일을 바탕으로 단순화했어요. 콘솔은 외형을 단순화한 가상 조작 모델이에요. 색상과 비행 수치는 체험용이에요.</p></dialog>
 <script>
 const $=id=>document.getElementById(id);
 $('about').onclick=()=>$('intro').showModal();
 
 let selected=0,choose=()=>{};
 const tabs=[...document.querySelectorAll('.tabs button')],info=[[$('tag').textContent,$('heading').textContent,$('copy').innerHTML],['01 / STRUCTURES','구조 · 기체의 뼈대','동체와 날개를 설계하고 제작합니다. 내부 부품을 단단히 고정하면서도 조립과 점검이 쉽도록 배치합니다.'],['02 / AVIONICS','전장 · 비행 기록','센서와 전자회로를 기체 안에 배치합니다. 고도와 가속도 데이터를 기록해 비행 과정을 분석합니다.'],['03 / PROPULSION','추진 · 로켓을 띄우는 힘','로켓이 내는 추력이 시간에 따라 어떻게 달라지는지 살펴보고, 시험 데이터를 바탕으로 추진 성능을 평가합니다.']];
-function select(i){selected=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));['tag','heading','copy'].forEach((k,j)=>$(k).innerHTML=info[i][j]);$('next').firstChild.textContent='발사 시뮬레이션 ';choose(i)}
+info.push(['04 / LAUNCH CONSOLE','발사 콘솔','콘솔을 돌려 살펴보세요. 가운데 빨간 버튼을 누르면 12초간 가상 비행이 시작돼요.']);
+function select(i){selected=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));['tag','heading','copy'].forEach((k,j)=>$(k).innerHTML=info[i][j]);$('next').firstChild.textContent=i===4?'가상 발사하기 ':'발사 시뮬레이션 ';choose(i)}
 tabs.forEach((b,i)=>b.onclick=()=>select(i));$('next').disabled=true;
 </script>
 <script type="module">
 try{
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.0/build/three.module.js'));
 const v=$('view'),r=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,120),root=new T.Group(),ship=new T.Group();
-r.setPixelRatio(Math.min(devicePixelRatio,2));v.prepend(r.domElement);const canvas=r.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','3D 로켓. 방향키로 회전, 더하기와 빼기로 확대 및 축소, 0으로 초기화');
+r.setPixelRatio(Math.min(devicePixelRatio,2));v.prepend(r.domElement);const canvas=r.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','3D 로켓과 콘솔. 방향키로 회전, 더하기와 빼기로 확대 및 축소, 0으로 초기화');
 scene.add(root);root.add(ship);cam.position.z=19;
 function light(color,n,x,y,z){let l=new T.DirectionalLight(color,n);l.position.set(x,y,z);scene.add(l)}
 scene.add(new T.HemisphereLight(0xd9eaff,0x465570,1.1));light(0xfff7ec,2.1,-4,5,3);light(0x88bcff,4,3,1,-3);light(0xffffff,1,1,-2,4);
@@ -84,14 +86,39 @@ box(0,-.833,0,.46,1.74,.015,dark);
 for(let x of [-.21,.21])mesh(new T.CylinderGeometry(.018,.018,2.02,12),silver,-.833,x);
 for(let y of [-.4,-1.053]){box(0,y,.045,.36,.625,.025,blue);box(0,y+.15,.09,.30,.12,.04,black);box(0,y-.12,.079,.28,.16,.04,silver);for(let j=0;j<10;j++)box(-.135+j*.03,y+.065,.1,.012,.03,.02,gold)}
 for(let y of [.16,-1.83])ring(y,.045,silver,.269)
+const panel=new T.Group();root.add(panel);
+const graphite=mat(0x253349,.3),steel=mat(0xb0bed0,.36),red=mat(0xf23845,.08),glass=mat(0xa2cfff);glass.transparent=true;glass.opacity=.28;glass.depthWrite=false;
+function component(geo,m,x,y,z){let a=new T.Mesh(geo,m);a.position.set(x-187.5,y-97.5,z-32);panel.add(a);return a}
+function slab(x,y,z,w,h,d,m){return component(new T.BoxGeometry(w,h,d),m,x,y,z)}
+function disk(x,y,z,r,d,m){let a=component(new T.CylinderGeometry(r,r,d,48),m,x,y,z);a.rotation.x=Math.PI/2;return a}
+function printLabel(str,x,y,z,w,h,color='#fff'){let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.font='bold 94px Arial';g.textAlign='center';g.fillStyle=color;g.fillText(str,256,99,500);let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;component(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true}),x,y,z)}
+panel.scale.setScalar(.022);
+slab(187.5,97.5,28,375,195,56,graphite);slab(187.5,97.5,58,366,186,4,white);
+for(let x of [2,373])slab(x,97.5,60,5,195,10,graphite);
+for(let y of [2,193])slab(187.5,y,60,375,5,10,graphite);
+for(let x of [10,365])for(let y of [10,185]){slab(x,y,60,22,22,11,steel);disk(x,y,66,3,2,dark)}
+for(let x of [128,247])slab(x,-9,40,10,18,14,graphite);slab(187,-18,40,129,9,14,graphite);
+for(let x of [70,305]){slab(x,104,60.5,112,160,1,steel);slab(x,104,61.3,109,157,1,white);disk(x,72,65,19,6,graphite);disk(x,72,72,14,9,silver);slab(x,72,83,15,4,17,dark).rotation.z=.5;printLabel(x===70?'A':'B',x,41,62.1,14,10,'#344b68')}
+for(let x of [35,70,105]){slab(x,158,63,22,38,2,graphite);disk(x,158,67,7,8,silver);disk(x,158,79,2.8,20,dark).rotation.x=1.15;slab(x,179,74,20,6,24,black).rotation.x=-.4}
+slab(187.5,168,63,62,31,6,graphite);printLabel('00:12',187.5,168,66.5,52,23,'#6fe4fd');
+for(let j=0;j<3;j++){let x=155.5+j*32;disk(x,135,63,13,5,graphite);disk(x,135,67,9,5,mat([0x49dc9d,0x3182f6,0xffbd42][j]))}
+slab(187.5,68,61,92,92,2,graphite);slab(187.5,68,62.5,78,78,2,steel);
+for(let x=150;x<230;x+=15)for(let y of [26,110])slab(x,y,62.5,7,7,1.5,orange).rotation.z=-.3;
+disk(187.5,68,66,27,6,dark);disk(187.5,68,72,14,9,silver);
+const push=disk(187.5,68,84,21,16,red);
+slab(143,68,87,53,51,3,glass).rotation.y=.95;
+printLabel('NURIHONG',290,158,63,72,15,'#185cb8');disk(345,160,66,13,8,dark);for(let j=-2;j<=2;j++)slab(345,160+j*3,70.5,14,1,1,graphite);
+const ray=new T.Raycaster();let down;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+canvas.addEventListener('click',e=>{if(selected!==4||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;let b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height),cam);if(ray.intersectObjects(panel.children).find(hit=>hit.object.material!==glass)?.object===push)$('next').click()});
 let pitch=.16,yaw=-.28,roll=-.65,zoom=1,focus=0,scale=1,target=0,tilt=roll,auto=true,last=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-choose=i=>{band.visible=cover.visible=i!==2;target=[0,0,-.833,-3.66][i];tilt=[-.65,-.4,-.15,-.5][i];zoom=[1,1,3.2,2.5][i];pitch=i===3?.42:.13;yaw=i===2?0:-.28;auto=i===0;white.emissive.setHex(i===1?0x081425:0);orange.emissive.setHex(i===3?0x002d87:0)};
+choose=i=>{panel.visible=i===4;ship.visible=i!==4;if(i===4){target=focus=0;tilt=roll=-.09;zoom=scale=Math.min(1.07,cam.aspect*1.06/root.scale.x);pitch=-.57;yaw=.14;auto=false;return}band.visible=cover.visible=i!==2;target=[0,0,-.833,-3.66][i];tilt=[-.65,-.4,-.15,-.5][i];zoom=[1,1,3.2,2.5][i];pitch=i===3?.42:.13;yaw=i===2?0:-.28;auto=i===0;white.emissive.setHex(i===1?0x081425:0);orange.emissive.setHex(i===3?0x002d87:0)};
 choose(selected);
 function fit(){let w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();root.scale.setScalar(Math.min(1.1,cam.aspect*1.37))}
 new ResizeObserver(fit).observe(v);fit();
 function magnify(f){if(start!==null)return;zoom=Math.max(.6,Math.min(5,zoom*f))}
-$('plus').onclick=()=>magnify(1.25);$('minus').onclick=()=>magnify(.8);$('reset').onclick=()=>select(0);
+$('plus').onclick=()=>magnify(1.25);$('minus').onclick=()=>magnify(.8);$('reset').onclick=()=>select(selected===4?4:0);
 let pts=new Map();function distance(){let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{if(start!==null)return;canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);auto=false};
 canvas.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?distance():0;pts.set(e.pointerId,e);if(d)magnify(distance()/d);else{yaw+=(e.x-p.x)*.015;pitch+=(e.y-p.y)*.012}};
@@ -110,7 +137,7 @@ function leave(){start=null;done=false;main.classList.remove('flying');flame.vis
 tabs.forEach((b,i)=>b.onclick=()=>{if(start!==null)leave();select(i)});
 $('next').disabled=false;
 $('next').onclick=()=>{
-if(start!==null&&!done){leave();return}
+if(start!==null&&!done){leave();return}if(start===null&&selected!==4){select(4);return}
 select(0);start=performance.now();done=false;main.classList.add('flying');fit();$('tag').textContent='가상 비행 체험';$('heading').textContent='로켓이 날아오르고 있어요';$('copy').textContent='상승부터 낙하산 착륙까지 12초로 담았어요. 고도와 시간은 체험용으로 설정한 가상 수치예요.';$('next').textContent='체험 종료';hint.textContent='파트를 선택하면 기체 보기로 돌아가요';
 };
 function flight(t){
