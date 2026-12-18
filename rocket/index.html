@@ -118,6 +118,7 @@ disk(187.5,68,84,21,16,red);
 slab(143,68,87,53,51,3,glass).rotation.y=.95;
 printLabel('NURIHONG',290,158,63,72,15,'#185cb8');disk(345,160,66,13,8,dark);for(let j=-2;j<=2;j++)slab(345,160+j*3,70.5,14,1,1,graphite);
 const engine=new T.Group();root.add(engine);
+function part(group,geo,m,offset){let obj=new T.Mesh(geo,m);group.add(obj);obj.userData.offset=new T.Vector3(...offset);obj.userData.base=obj.position.clone();return obj}
 const grey=mat(0x60768e,.38);
 function shell(pts,m,y){return part(engine,new T.LatheGeometry(pts.map(([x,z])=>new T.Vector2(x,z)),64),m,[0,y,0])}
 function collar(y,r,h,m,d){let obj=part(engine,new T.CylinderGeometry(r,r,h,64),m,[0,d,0]);obj.position.y=y;obj.userData.base=obj.position.clone();return obj}
@@ -167,6 +168,21 @@ $('prev').onclick=()=>change(-1);$('following').onclick=()=>change(1);
 let visible=true;new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(v);
 function draw(t){if(!visible){requestAnimationFrame(draw);return}let dt=Math.min(.05,(t-last)/1000);last=t;let a=reduced?1:1-Math.exp(-dt*10);amount+=(goal-amount)*a;offset(amount);if(auto&&!reduced)yaw+=dt*.13;focus+=(target-focus)*a;roll+=(tilt-roll)*a;scale+=(zoom-scale)*a;ship.position.y=-focus;root.rotation.set(pitch,yaw,roll,'ZXY');cam.zoom=scale;cam.updateProjectionMatrix();r.render(scene,cam);requestAnimationFrame(draw)}
 draw(0);$('loading').remove();
-}catch(e){$('loading').textContent='3D 모델을 열 수 없어요. WebGL과 인터넷 연결을 확인해 주세요.';$('loading').style.cssText='max-width:230px;text-align:center;z-index:2';console.error(e)}
+ }catch(e){
+console.error(e);let v=$('view');v.replaceChildren();const c=document.createElement('canvas');c.width=800;c.height=600;v.append(c);
+let g=c.getContext('2d'),rot=0,z=1;
+function paint(i){
+g.clearRect(0,0,800,600);g.save();g.translate(400,300);g.scale(z,z);g.rotate(rot+(i===4?0:.55));
+function rect(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,Math.min(9,h/2));g.fill()}
+const blue='#2376ed',gray='#455d7c',pale='#bfd2e8',gap=openParts?45:0;
+if(i===4){rect(-255,-120+gap,510,262,gray);rect(-245,-115-gap,490,238,pale);for(let x of [-184,-134,-84])rect(x,-80-gap,26,56,blue);rect(-44,-90-gap,88,32,gray);for(let x of [-40,0,40])rect(x-10,-38-gap,20,20,blue);g.beginPath();g.arc(0,55-gap,38,0,7);g.fillStyle='#f04452';g.fill()}
+else if(i===3){rect(-85,-132+gap,170,246,gray);rect(-117,-184-gap,234,50,blue);rect(-63,92+gap,126,61,pale);rect(-87,140+gap,174,45,gray);for(let y of [-114,-72,56])rect(-99,y+gap,198,13,pale)}
+else if(i===2){rect(-81,-220,162,440,gray);for(let y of [-202,6]){rect(-69,y,138,186,blue);rect(-50,y+22,100,49,pale);rect(-50,y+100,100,60,gray)}}
+else{rect(-24,-170,48,326,pale);rect(-24,-20,48,42,blue);g.fillStyle=blue;g.beginPath();g.moveTo(-24,-171-gap);g.lineTo(0,-252-gap);g.lineTo(24,-171-gap);g.fill();for(let s of [-1,1]){g.save();g.scale(s,1);g.beginPath();g.moveTo(24+gap,122);g.lineTo(86+gap,165);g.lineTo(24+gap,192);g.fill();g.restore()}rect(-24,150+gap,48,40,gray)}
+g.restore()}
+for(let i of [0,2,3,4]){paint(i);$('thumb'+i).src=c.toDataURL()}
+choose=i=>paint(i);spread=()=>paint(selected);paint(selected);document.querySelector('.tip').textContent='간편 보기 · 드래그로 회전';
+$('prev').onclick=$('following').onclick=()=>select(selected===0?3:selected===3?4:0);$('plus').onclick=()=>{z=Math.min(2,z+.15);paint(selected)};$('minus').onclick=()=>{z=Math.max(.5,z-.15);paint(selected)};$('reset').onclick=()=>{rot=0;z=1;select(selected)};c.onpointerdown=e=>c.setPointerCapture(e.pointerId);c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){rot+=e.movementX*.01;paint(selected)}};
+}
 </script>
 </body></html>
