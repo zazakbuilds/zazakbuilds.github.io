@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스즈메 의자 로봇 — 송은채</title>
+<meta name="description" content="스즈메 의자 로봇 — 다리 세 개로 걷고, 뛰고, 삐지는 의자">
+<meta property="og:title" content="스즈메 의자 로봇 — 송은채">
+<meta property="og:description" content="다리 세 개로 걷고, 뛰고, 삐지는 의자">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://eunchae13.me/img/suzume-chair.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../work.css?v=7b3cec97">
+</head>
+<body>
+<header><div class="wrap nav"><a class="back" href="../atom/">← ATOM</a><a class="logo" href="../../">eunchae13<i>.</i>me</a></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="eyebrow rv"><span class="n">ATOM</span><span>2026.12–</span><span>Animatronic · 강화학습</span></div>
+    <h1 class="rv">스즈메 의자 로봇</h1>
+    <p class="tag rv">다리 세 개로 걷고, 뛰고, 삐지는 의자</p>
+    <p class="intro rv">영화 〈스즈메의 문단속〉에 나오는 다리 세 개짜리 의자를 진짜로 움직이게 만드는 프로젝트예요. 걷기만 하는 로봇이 아니라 살아 있는 캐릭터처럼 보이는 게 목표예요. 동작 56개를 Blender 애니메이션으로 먼저 만들고, 그 연기를 물리 시뮬레이션 안에서 넘어지지 않고 따라 하도록 강화학습 정책 하나를 학습시켰어요. 지금은 시뮬레이션 단계이고, 실물은 아직 만들기 전이에요.</p>
+    <div class="role rv"><b>맡은 일</b>기구 · 전장 설계, 모션, 강화학습</div>
+    <div class="chiprow rv"><span class="aw">제작 중 · 시뮬레이션 단계</span></div>
+    <div class="chiprow tech rv"><span>Fusion 360</span><span>Blender</span><span>MuJoCo Warp</span><span>JAX · Brax PPO</span><span>STS3215 서보 × 6</span><span>ESP32</span><span>BNO085 IMU</span></div>
+  </div>
+  <figure class="hero rv"><img src="../../img/suzume-chair.jpg" alt="시뮬레이션 안에서 몸을 옆으로 기울여 갸우뚱하는 노란 세 발 의자 로봇" decoding="async"><figcaption>갸우뚱하는 의자 (MuJoCo 시뮬레이션)</figcaption></figure>
+  <section class="arch rv" aria-label="시스템 구성"><h2>시스템 구성</h2><p class="t">애니메이션에서 다리까지</p><div class="flow"><div class="col"><div class="h"><b>D1</b><strong>연기</strong><em>Blender</em></div><div class="node"><b>모션 56개</b><span>걷기 · 달리기 · 감정 · 몸개그 · 일어나기</span></div><div class="node"><b>실행 가능성 계산</b><span>발 위치, 무게중심, 서보 속도 한계</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D2</b><strong>학습</strong><em>MuJoCo Warp · PPO</em></div><div class="node"><b>모션 추종 정책 1개</b><span>모든 동작과 그 사이 연결</span></div><div class="node"><b>랜덤화</b><span>마찰 · 무게 · 모터 · 지연 · 밀기 · 경사</span></div></div><div class="arrow" aria-hidden="true">→</div><div class="col"><div class="h"><b>D3</b><strong>실물 (예정)</strong><em>ESP32</em></div><div class="node"><b>IMU</b><span>BNO085로 자세 측정</span></div><div class="node"><b>정책 실행</b><span>보드 안에서 추론</span></div><div class="node"><b>서보 × 6</b><span>다리마다 옆 · 앞뒤 2축</span></div></div></div><p class="note">실물 단계는 아직 검증 전이에요</p></section>
+  <section class="blk rv"><span class="num">01</span><h2>움직이는 모습</h2><p class="lead">학습한 정책이 물리 시뮬레이션 안에서 직접 움직인 결과예요. 소리는 없어요.</p><figure class="fig"><video src="../../img/suzume-reel.mp4" poster="../../img/suzume-chair.jpg" aria-label="일어나기, 반가움, 놀람, 달리기, 갸우뚱, 시무룩, 화남, 총총, 졸기" controls muted loop playsinline preload="none" style="display:block;width:100%"></video><figcaption>일어나기, 반가움, 놀람, 달리기, 갸우뚱, 시무룩, 화남, 총총, 졸기</figcaption></figure><div class="stats"><div><b>56 / 56</b><span>무게 · 마찰 · 모터를 무작위로 바꾼 세 번의 시험에서 모두 합격한 동작</span></div><div><b>79 %</b><span>52개 동작을 5분 동안 쉬지 않고 이어서 했을 때 안 넘어진 비율</span></div><div><b>1.3°</b><span>연속 동작 중 원본 애니메이션과의 평균 관절 오차</span></div></div></section><section class="blk rv"><span class="num">02</span><h2>연기부터 만들기</h2><p class="lead">보상만 주고 걷게 하면 버티기는 해도 캐릭터처럼 보이지 않았어요. 그래서 순서를 뒤집어 연기를 먼저 만들었어요.</p><figure class="fig"><img src="../../img/suzume-motions.jpg" alt="Blender로 만든 원본 모션 중 감정 동작들" loading="lazy" decoding="async"><figcaption>Blender로 만든 원본 모션 중 감정 동작들</figcaption></figure><ol class="steps"><li><b>타메</b><span>천천히 웅크리며 힘을 모아요</span></li><li><b>스냅</b><span>첫 40% 시간에 82%를 움직여요</span></li><li><b>멈춤</b><span>흔들리지 않고 자세를 유지해요</span></li></ol><div class="insight"><b>인사이트</b>발을 바닥에 붙인 채로는 몸을 6–9°밖에 못 기울여서 감정이 읽히지 않았어요. 발을 먼저 옮겨 디디게 하자 13° 안팎까지 기울었고, 그제서야 인사와 시무룩이 구분됐어요.</div></section><section class="blk rv"><span class="num">03</span><h2>기구와 전장</h2><p class="lead">다리마다 서보 두 개의 축이 한 점에서 만나는 짐벌 고관절이에요. 앞왼쪽 다리는 영화처럼 비워 두고, 배터리를 가운데에 둬서 무게중심을 세 발 안쪽에 넣었어요.</p><figure class="fig"><img src="../../img/suzume-inside.jpg" alt="아래쪽에서 본 내부 배치 (CAD): 서보 6개, 2S 배터리, ESP32 서보 드라이버, 충전 보드" loading="lazy" decoding="async"><figcaption>아래쪽에서 본 내부 배치 (CAD): 서보 6개, 2S 배터리, ESP32 서보 드라이버, 충전 보드</figcaption></figure><dl class="spec"><div><dt>크기 · 무게</dt><dd>좌판 210 × 210 mm, 약 1.15 kg (설계값)</dd></div><div><dt>서보</dt><dd>Feetech STS3215-C044 × 6</dd></div><div><dt>보드</dt><dd>Waveshare Servo Driver with ESP32</dd></div><div><dt>센서</dt><dd>BNO085 IMU</dd></div><div><dt>전원</dt><dd>18650 2S, USB-C 충전</dd></div></dl></section><section class="blk rv"><span class="num">04</span><h2>문제와 해결</h2><div class="cards"><div class="card"><span class="k">Reward</span><h3>점수만 챙기는 정책</h3><p>가만히 버티면서 점수를 얻는 경우가 있어서, 시험은 생존율, 자세 오차, 이동 거리, 일어난 뒤의 자세까지 따로 채점해요.</p></div><div class="card"><span class="k">Get-up</span><h3>등으로 누웠을 때</h3><p>다리가 짧아 한 번에 못 일어나요. 몸을 앞뒤로 흔들어 반동을 모으는 동작을 탐색으로 찾았어요.</p></div><div class="card"><span class="k">Speed</span><h3>학습 속도</h3><p>물리 엔진을 MuJoCo Warp로 바꿔서 노트북급 GPU 한 장으로 1억 5천만 스텝을 20분 안팎에 돌려요.</p></div><div class="card"><span class="k">Slip</span><h3>발 미끄러짐</h3><p>달릴 때 발이 아직 초당 4–5 cm 쓸려요. 보상을 조정해 줄이는 중이에요.</p></div></div></section><section class="blk rv"><span class="num">05</span><h2>남은 작업</h2><ol class="steps"><li><b>제작</b><span>출력 · 조립, 실물 무게와 서보 응답 측정</span></li><li><b>보정</b><span>측정값으로 시뮬레이션 맞추기</span></li><li><b>이식</b><span>정책을 ESP32로 옮기기</span></li><li><b>촬영</b><span>내리막길 달리기</span></li></ol></section>
+</main>
+<footer><div class="wrap">© 2026 송은채 · <a href="../../">eunchae13.me</a></div></footer>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+</body>
+</html>

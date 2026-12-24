@@ -145,6 +145,7 @@ dict(
            ("insight","프로젝트를 직접 만드는 것과 동아리를 운영하는 건 다른 역량이었어요. 구성원들이 꾸준히 프로젝트를 이어갈 수 있는 환경을 유지하는 일도 엔지니어링만큼 중요했어요.")]),
   dict(h="프로젝트", lead="카드를 누르면 프로젝트별 구성과 과정을 볼 수 있어요.",
    blocks=[("linkcards",[
+     ("Animatronic","스즈메 의자 로봇","동작 56개를 연기하는 세 발 의자. 강화학습으로 움직여요.","../atom-suzume-chair/"),
      ("Robot arm","하모닉 드라이브 6축 로봇팔","35:1 · 24:1 하모닉 감속기를 3D 프린팅으로 직접 설계.","../atom-harmonic-arm/"),
      ("Quadruped","ALP 17자유도 강아지형 로봇","KRoC 2027 RED Show에 출품했어요.","../atom-alp/"),
      ("Quadruped","4족 보행 로봇개","실리콘 발바닥을 주조해 보행을 안정화했어요.","../atom-quadruped/"),
@@ -447,6 +448,8 @@ def block(b):
         return '<div class="figs">' + "".join(f'<figure><img src="../../img/{E(src)}" alt="{E(c)}" loading="lazy" decoding="async"><figcaption>{E(c)}</figcaption></figure>' for src, c in b[1]) + '</div>'
     if t == "fig":
         return f'<figure class="fig"><img src="../../img/{E(b[1])}" alt="{E(b[2])}" loading="lazy" decoding="async"><figcaption>{E(b[2])}</figcaption></figure>'
+    if t == "video":
+        return f'<figure class="fig"><video src="../../img/{E(b[1])}" poster="../../img/{E(b[2])}" aria-label="{E(b[3])}" controls muted loop playsinline preload="none" style="display:block;width:100%"></video><figcaption>{E(b[3])}</figcaption></figure>'
     if t == "table":
         head = "".join(f"<th>{E(h)}</th>" for h in b[1])
         rows = "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in r) + "</tr>" for r in b[2])
