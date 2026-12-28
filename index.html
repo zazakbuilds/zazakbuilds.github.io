@@ -215,7 +215,8 @@ const FEATURED = [
   { no:"03", slug:"atom", name:"ATOM", tags:["2025–26","임원진","메이커 동아리"],
     title:"메이커 동아리 운영과 팀 프로젝트",
     cap:"2025 관리부장 · 2026 기술부장",
-    list:["과학기술문화 대학동아리 자문단 위촉 (과학기술정보통신부, 2027년 활동)","스즈메 의자 로봇 (세 발 애니매트로닉 + 강화학습, 진행 중)","하모닉 드라이브 6축 로봇팔 (35:1 · 24:1 감속기 자체 설계, 진행 중)","ALP 17자유도 강아지형 로봇 (KRoC 2027 RED Show 출품)","4족 보행 로봇개 (실리콘 발바닥 주조로 보행 안정화)","SLAM Bot (ROS 2 · Cartographer · Nav2)","LeRobot 로봇팔 + 모방학습","CoreXY 3D 프린터 (RP2040 메인보드 자체 제작)"],
+    awards:["과학기술문화 대학동아리 자문단 위촉 (과학기술정보통신부, 2027년 활동)"],
+    list:["스즈메 의자 로봇 (세 발 애니매트로닉 + 강화학습, 진행 중)","하모닉 드라이브 6축 로봇팔 (35:1 · 24:1 감속기 자체 설계, 진행 중)","ALP 17자유도 강아지형 로봇 (KRoC 2027 RED Show 출품)","4족 보행 로봇개 (실리콘 발바닥 주조로 보행 안정화)","SLAM Bot (ROS 2 · Cartographer · Nav2)","LeRobot 로봇팔 + 모방학습","CoreXY 3D 프린터 (RP2040 메인보드 자체 제작)"],
     desc:"방학마다 팀 프로젝트를 기획하고 직접 만들었어요. 운영진으로 동아리 활동을 꾸리면서 로봇·자율주행 프로젝트를 이어 왔어요.",
     role:["동아리 운영 · 프로젝트 기획과 제작","SolidWorks · Fusion 360 · ROS 2"], need:"동아리 프로젝트 결과물 모음 사진 (사람 없이)",
     img:"img/atom.jpg", alt:"강의실을 가득 채운 ATOM 동아리원들이 노트북으로 세션을 듣는 모습", pos:"50% 50%" },
@@ -311,7 +312,7 @@ document.getElementById("work").innerHTML=FEATURED.map(p=>`
       <div class="meta"><span class="n">${p.no}</span>${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
       <h2 class="nm"><a href="work/${p.slug}/">${esc(p.name)}</a></h2>
       <div class="sub">${esc(p.title)}</div>
-      ${p.cap?`<div class="fact">${esc(p.cap)}</div>`:""}${(p.awards||p.list)?`<ul class="aw${p.awards?" win":""}">${(p.awards||p.list).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${p.cap?`<div class="fact">${esc(p.cap)}</div>`:""}${[[p.awards," win"],[p.list,""]].map(([a,c])=>a?`<ul class="aw${c}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"").join("")}
       <p>${esc(p.desc)}</p>
       <dl class="role"><div><dt>맡은 일</dt><dd>${esc(p.role[0])}</dd></div><div><dt>도구</dt><dd>${esc(p.role[1])}</dd></div></dl>
       <a class="go" href="work/${p.slug}/">자세히 보기 →</a>
